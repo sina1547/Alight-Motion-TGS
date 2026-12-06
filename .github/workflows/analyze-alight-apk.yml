@@ -97,19 +97,33 @@ jobs:
           cp analysis-output/apktool/AndroidManifest.xml analysis-output/AndroidManifest.xml
 
       - name: Decompile all DEX files
+        shell: bash
         run: |
-          set -euo pipefail
-          jadx --show-bad-code --decompilation-mode simple -d analysis-output/jadx "$APK_PATH"
+          set -uo pipefail
+          mkdir -p analysis-output/jadx
+          set +e
+          jadx --show-bad-code --decompilation-mode simple -d analysis-output/jadx "$APK_PATH" 2>&1 | tee analysis-output/jadx.log
+          jadx_status=${PIPESTATUS[0]}
+          set -e
+          echo "$jadx_status" > analysis-output/jadx-exit-code.txt
           find analysis-output/jadx -type f | wc -l > analysis-output/jadx-file-count.txt
+          if [ "$jadx_status" -ne 0 ]; then
+            echo "JADX reported recoverable decompilation errors; retaining partial output for inspection."
+          fi
 
       - name: Collect APK and DEX inventory
+        if: always()
         run: |
           set -euo pipefail
-          sha256sum "$APK_PATH" > analysis-output/apk-sha256.txt
-          unzip -l "$APK_PATH" > analysis-output/apk-archive-inventory.txt
-          find analysis-output -maxdepth 2 -type f -printf '%p\n' | sort > analysis-output/analysis-index.txt
+          mkdir -p analysis-output
+          if [ -n "${APK_PATH:-}" ] && [ -s "$APK_PATH" ]; then
+            sha256sum "$APK_PATH" > analysis-output/apk-sha256.txt
+            unzip -l "$APK_PATH" > analysis-output/apk-archive-inventory.txt
+          fi
+          find analysis-output -type f -printf '%p\n' | sort > analysis-output/analysis-index.txt
 
       - name: Upload decompilation report
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: alight-motion-apk-analysis-${{ github.run_id }}
