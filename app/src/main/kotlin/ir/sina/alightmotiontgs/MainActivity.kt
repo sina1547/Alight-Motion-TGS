@@ -184,7 +184,7 @@ private fun MotionApp() {
         confirmButton = {
             TextButton(onClick = {
                 val size = textSize.toFloatOrNull()?.coerceIn(8f, 400f) ?: 96f
-                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size }
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.textSize = size }
                 val path = Path()
                 paint.getTextPath(textValue, 0, textValue.length, 0f, 0f, path)
                 val measure = PathMeasure(path, false)
@@ -273,7 +273,7 @@ private fun MotionApp() {
                     }.pointerInput(s, revision) {
                         detectDragGestures(onDragStart = { s.beginGesture("Move selection") }, onDragEnd = { s.endGesture(); refresh() }, onDragCancel = { s.cancelGesture(); refresh() }) { change, drag ->
                             change.consume()
-                            s.dragBy(drag.x / size.width * doc.width, drag.y / size.height * doc.height)
+                            s.dragBy((drag.x / size.width * doc.width).toDouble(), (drag.y / size.height * doc.height).toDouble())
                             refresh()
                         }
                     })
