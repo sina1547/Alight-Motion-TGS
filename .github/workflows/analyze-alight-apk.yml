@@ -111,6 +111,10 @@ jobs:
             echo "JADX reported recoverable decompilation errors; retaining partial output for inspection."
           fi
 
+      - name: Generate structural source report
+        if: always()
+        run: python3 scripts/summarize_alight_apk.py analysis-output
+
       - name: Collect APK and DEX inventory
         if: always()
         run: |
