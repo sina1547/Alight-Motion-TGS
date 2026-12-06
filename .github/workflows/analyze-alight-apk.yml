@@ -3,10 +3,6 @@ name: Analyze supplied Alight Motion APK
 on:
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: "Private GitHub Release tag containing the five APK parts"
-        required: true
-        type: string
       apk_filename:
         description: "Reconstructed APK filename"
         required: true
@@ -24,7 +20,7 @@ permissions:
 jobs:
   decompile:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Install analysis tools
         run: |
@@ -36,66 +32,78 @@ jobs:
           echo "/opt/jadx/bin" >> "$GITHUB_PATH"
           jadx --version
           apktool --version
+          gh --version
 
-      - name: Download and reconstruct APK from private release assets
+      - name: Download five ZIP assets and reconstruct APK
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
           APK_FILENAME: ${{ inputs.apk_filename }}
+        shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/input"
-          gh release download "$RELEASE_TAG" --repo "$GH_REPO" --pattern 'AlightAPK.part*' --dir "$RUNNER_TEMP/input"
-          shopt -s nullglob
-          parts=("$RUNNER_TEMP"/input/AlightAPK.part*)
-          if [ "${#parts[@]}" -ne 5 ]; then
-            echo "Expected exactly 5 split APK parts; found ${#parts[@]}."
-            printf '%s\n' "${parts[@]}"
-            exit 1
-          fi
-          printf '%s\n' "${parts[@]}" | sort -V > "$RUNNER_TEMP/input/parts.list"
-          expected=(AlightAPK.part00 AlightAPK.part01 AlightAPK.part02 AlightAPK.part03 AlightAPK.part04)
-          index=0
-          while IFS= read -r part; do
-            actual="$(basename "$part")"
-            if [ "$actual" != "${expected[$index]}" ]; then
-              echo "Missing or out-of-order part: expected ${expected[$index]}, got $actual"
+          set -euo pipefail
+          work="$RUNNER_TEMP/alight-apk-input"
+          mkdir -p "$work"
+          parts=(00 01 02 03 04)
+
+          for part_id in "${parts[@]}"; do
+            tag="alight-apk-part-$part_id"
+            asset="AlightAPK.part$part_id.zip"
+            zip_dir="$work/$part_id"
+            mkdir -p "$zip_dir"
+
+            echo "Downloading $asset from $tag"
+            gh release download "$tag" --repo "$GH_REPO" --pattern "$asset" --dir "$zip_dir"
+
+            zip_path="$zip_dir/$asset"
+            test -s "$zip_path"
+            entries="$(unzip -Z1 "$zip_path")"
+            if [ "$entries" != "AlightAPK.part$part_id" ]; then
+              echo "Unexpected ZIP contents in $asset:"
+              printf '%s\n' "$entries"
               exit 1
             fi
-            index=$((index + 1))
-          done < "$RUNNER_TEMP/input/parts.list"
-          while IFS= read -r part; do cat "$part"; done < "$RUNNER_TEMP/input/parts.list" > "$RUNNER_TEMP/input/$APK_FILENAME"
-          test -s "$RUNNER_TEMP/input/$APK_FILENAME"
-          ls -lh "$RUNNER_TEMP/input/$APK_FILENAME"
+            unzip -p "$zip_path" "AlightAPK.part$part_id" > "$work/AlightAPK.part$part_id"
+            test -s "$work/AlightAPK.part$part_id"
+          done
+
+          cat \
+            "$work/AlightAPK.part00" \
+            "$work/AlightAPK.part01" \
+            "$work/AlightAPK.part02" \
+            "$work/AlightAPK.part03" \
+            "$work/AlightAPK.part04" \
+            > "$work/$APK_FILENAME"
+
+          test -s "$work/$APK_FILENAME"
+          ls -lh "$work/$APK_FILENAME"
+          echo "APK_PATH=$work/$APK_FILENAME" >> "$GITHUB_ENV"
 
       - name: Verify forensic baseline hash
         env:
-          APK_FILENAME: ${{ inputs.apk_filename }}
           EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
         run: |
-          echo "$EXPECTED_SHA256  $RUNNER_TEMP/input/$APK_FILENAME" | sha256sum --check -
+          set -euo pipefail
+          echo "$EXPECTED_SHA256  $APK_PATH" | sha256sum --check -
           mkdir -p analysis-output
 
       - name: Decode APK manifest and resources
-        env:
-          APK_FILENAME: ${{ inputs.apk_filename }}
         run: |
-          apktool d -f "$RUNNER_TEMP/input/$APK_FILENAME" -o analysis-output/apktool
+          set -euo pipefail
+          apktool d -f "$APK_PATH" -o analysis-output/apktool
           cp analysis-output/apktool/AndroidManifest.xml analysis-output/AndroidManifest.xml
 
       - name: Decompile all DEX files
-        env:
-          APK_FILENAME: ${{ inputs.apk_filename }}
         run: |
-          jadx --show-bad-code --decompilation-mode simple -d analysis-output/jadx "$RUNNER_TEMP/input/$APK_FILENAME"
+          set -euo pipefail
+          jadx --show-bad-code --decompilation-mode simple -d analysis-output/jadx "$APK_PATH"
           find analysis-output/jadx -type f | wc -l > analysis-output/jadx-file-count.txt
 
       - name: Collect APK and DEX inventory
-        env:
-          APK_FILENAME: ${{ inputs.apk_filename }}
         run: |
-          sha256sum "$RUNNER_TEMP/input/$APK_FILENAME" > analysis-output/apk-sha256.txt
-          unzip -l "$RUNNER_TEMP/input/$APK_FILENAME" > analysis-output/apk-archive-inventory.txt
+          set -euo pipefail
+          sha256sum "$APK_PATH" > analysis-output/apk-sha256.txt
+          unzip -l "$APK_PATH" > analysis-output/apk-archive-inventory.txt
           find analysis-output -maxdepth 2 -type f -printf '%p\n' | sort > analysis-output/analysis-index.txt
 
       - name: Upload decompilation report
