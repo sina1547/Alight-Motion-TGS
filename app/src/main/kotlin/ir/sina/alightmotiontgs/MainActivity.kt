@@ -75,7 +75,7 @@ private fun TgsTransferScreen() {
         if (uri != null) {
             runCatching {
                 val bytes = pendingExport ?: error("خروجی آماده نیست")
-                appContext().contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
                     ?: error("فایل خروجی ایجاد نشد")
                 status = "خروجی TGS ذخیره شد؛ ${bytes.size} بایت"
             }.onFailure { status = "خطا در ذخیره خروجی: ${it.message}" }
@@ -123,7 +123,7 @@ private fun TgsTransferScreen() {
                             },
                             update = { view ->
                                 view.setAnimationFromJson(animationJson, null)
-                                view.repeatCount = LottieAnimationView.INFINITE
+                                view.repeatCount = LottieDrawable.INFINITE
                                 view.playAnimation()
                             }
                         )
