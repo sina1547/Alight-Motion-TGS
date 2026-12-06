@@ -1,0 +1,87 @@
+name: Analyze supplied Alight Motion APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Private GitHub Release tag containing the original APK"
+        required: true
+        type: string
+      apk_filename:
+        description: "Exact APK asset filename in that release"
+        required: true
+        type: string
+        default: "AMZP_BETA_CLONE_27NOV.apk"
+      expected_sha256:
+        description: "Expected SHA-256 of the original APK"
+        required: true
+        type: string
+        default: "ff0009f51918920f314f57ff246a12b1225663fd6d8ad30c20ac6dbfcfb04630"
+
+permissions:
+  contents: read
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool unzip wget
+          wget -q https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip -O "$RUNNER_TEMP/jadx.zip"
+          sudo mkdir -p /opt/jadx
+          sudo unzip -q "$RUNNER_TEMP/jadx.zip" -d /opt/jadx
+          echo "/opt/jadx/bin" >> "$GITHUB_PATH"
+          jadx --version
+          apktool --version
+
+      - name: Download original APK from private release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          APK_FILENAME: ${{ inputs.apk_filename }}
+        run: |
+          gh release download "$RELEASE_TAG" --repo "$GH_REPO" --pattern "$APK_FILENAME" --dir "$RUNNER_TEMP/input"
+          test -s "$RUNNER_TEMP/input/$APK_FILENAME"
+
+      - name: Verify forensic baseline hash
+        env:
+          APK_FILENAME: ${{ inputs.apk_filename }}
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
+        run: |
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/input/$APK_FILENAME" | sha256sum --check -
+          mkdir -p analysis-output
+
+      - name: Decode APK manifest and resources
+        env:
+          APK_FILENAME: ${{ inputs.apk_filename }}
+        run: |
+          apktool d -f "$RUNNER_TEMP/input/$APK_FILENAME" -o analysis-output/apktool
+          aapt dump badging "$RUNNER_TEMP/input/$APK_FILENAME" > analysis-output/aapt-badging.txt
+          apkanalyzer manifest print "$RUNNER_TEMP/input/$APK_FILENAME" > analysis-output/AndroidManifest.xml
+
+      - name: Decompile all DEX files
+        env:
+          APK_FILENAME: ${{ inputs.apk_filename }}
+        run: |
+          jadx --show-bad-code --decompilation-mode fallback -d analysis-output/jadx "$RUNNER_TEMP/input/$APK_FILENAME"
+          find analysis-output/jadx -type f | wc -l > analysis-output/jadx-file-count.txt
+
+      - name: Collect APK and DEX inventory
+        env:
+          APK_FILENAME: ${{ inputs.apk_filename }}
+        run: |
+          sha256sum "$RUNNER_TEMP/input/$APK_FILENAME" > analysis-output/apk-sha256.txt
+          unzip -l "$RUNNER_TEMP/input/$APK_FILENAME" > analysis-output/apk-archive-inventory.txt
+          find analysis-output -maxdepth 2 -type f -printf '%p\n' | sort > analysis-output/analysis-index.txt
+
+      - name: Upload decompilation report
+        uses: actions/upload-artifact@v6
+        with:
+          name: alight-motion-apk-analysis-${{ github.run_id }}
+          path: analysis-output/
+          if-no-files-found: error
+          retention-days: 14
