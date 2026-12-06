@@ -13,6 +13,7 @@ The user explicitly accepted a separately signed APK (new signing identity) if t
 ## APK baseline inspected
 
 - File: `AMZP_BETA_CLONE_27NOV.apk`
+- SHA-256: `ff0009f51918920f314f57ff246a12b1225663fd6d8ad30c20ac6dbfcfb04630` (forensic baseline; preserve this exact input)
 - Package: `com.alightcreative.motioo`
 - Version name: `10.0.1.1`
 - Version code: `9999999`
