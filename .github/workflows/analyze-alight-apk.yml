@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Private GitHub Release tag containing the original APK"
+        description: "Private GitHub Release tag containing the five APK parts"
         required: true
         type: string
       apk_filename:
-        description: "Exact APK asset filename in that release"
+        description: "Reconstructed APK filename"
         required: true
         type: string
         default: "AMZP_BETA_CLONE_27NOV.apk"
@@ -37,15 +37,36 @@ jobs:
           jadx --version
           apktool --version
 
-      - name: Download original APK from private release asset
+      - name: Download and reconstruct APK from private release assets
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           APK_FILENAME: ${{ inputs.apk_filename }}
         run: |
-          gh release download "$RELEASE_TAG" --repo "$GH_REPO" --pattern "$APK_FILENAME" --dir "$RUNNER_TEMP/input"
+          mkdir -p "$RUNNER_TEMP/input"
+          gh release download "$RELEASE_TAG" --repo "$GH_REPO" --pattern 'AlightAPK.part*' --dir "$RUNNER_TEMP/input"
+          shopt -s nullglob
+          parts=("$RUNNER_TEMP"/input/AlightAPK.part*)
+          if [ "${#parts[@]}" -ne 5 ]; then
+            echo "Expected exactly 5 split APK parts; found ${#parts[@]}."
+            printf '%s\n' "${parts[@]}"
+            exit 1
+          fi
+          printf '%s\n' "${parts[@]}" | sort -V > "$RUNNER_TEMP/input/parts.list"
+          expected=(AlightAPK.part00 AlightAPK.part01 AlightAPK.part02 AlightAPK.part03 AlightAPK.part04)
+          index=0
+          while IFS= read -r part; do
+            actual="$(basename "$part")"
+            if [ "$actual" != "${expected[$index]}" ]; then
+              echo "Missing or out-of-order part: expected ${expected[$index]}, got $actual"
+              exit 1
+            fi
+            index=$((index + 1))
+          done < "$RUNNER_TEMP/input/parts.list"
+          while IFS= read -r part; do cat "$part"; done < "$RUNNER_TEMP/input/parts.list" > "$RUNNER_TEMP/input/$APK_FILENAME"
           test -s "$RUNNER_TEMP/input/$APK_FILENAME"
+          ls -lh "$RUNNER_TEMP/input/$APK_FILENAME"
 
       - name: Verify forensic baseline hash
         env:
