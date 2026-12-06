@@ -30,9 +30,12 @@ jobs:
           sudo mkdir -p /opt/jadx
           sudo unzip -q "$RUNNER_TEMP/jadx.zip" -d /opt/jadx
           echo "/opt/jadx/bin" >> "$GITHUB_PATH"
-          jadx --version
           apktool --version
           gh --version
+
+      - name: Verify JADX installation
+        run: |
+          jadx --version
 
       - name: Download five ZIP assets and reconstruct APK
         env:
