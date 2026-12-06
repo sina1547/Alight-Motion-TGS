@@ -60,14 +60,13 @@ jobs:
           APK_FILENAME: ${{ inputs.apk_filename }}
         run: |
           apktool d -f "$RUNNER_TEMP/input/$APK_FILENAME" -o analysis-output/apktool
-          aapt dump badging "$RUNNER_TEMP/input/$APK_FILENAME" > analysis-output/aapt-badging.txt
-          apkanalyzer manifest print "$RUNNER_TEMP/input/$APK_FILENAME" > analysis-output/AndroidManifest.xml
+          cp analysis-output/apktool/AndroidManifest.xml analysis-output/AndroidManifest.xml
 
       - name: Decompile all DEX files
         env:
           APK_FILENAME: ${{ inputs.apk_filename }}
         run: |
-          jadx --show-bad-code --decompilation-mode fallback -d analysis-output/jadx "$RUNNER_TEMP/input/$APK_FILENAME"
+          jadx --show-bad-code --decompilation-mode simple -d analysis-output/jadx "$RUNNER_TEMP/input/$APK_FILENAME"
           find analysis-output/jadx -type f | wc -l > analysis-output/jadx-file-count.txt
 
       - name: Collect APK and DEX inventory
