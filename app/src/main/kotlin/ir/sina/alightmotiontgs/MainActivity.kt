@@ -27,8 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.airbnb.lottie.LottieAnimationView
+import com.airbnb.lottie.LottieDrawable
 import ir.sina.tgsstudio.document.LottieDocument
 import ir.sina.tgsstudio.export.Validator
 import ir.sina.tgsstudio.parser.TgsCodec
@@ -42,6 +44,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TgsTransferScreen() {
+    val context = LocalContext.current
     var document by remember { mutableStateOf<LottieDocument?>(null) }
     var json by remember { mutableStateOf<String?>(null) }
     var sourceName by remember { mutableStateOf<String?>(null) }
@@ -54,7 +57,7 @@ private fun TgsTransferScreen() {
             runCatching {
                 val bytes = uri.let { contextUri ->
                     // The content resolver is supplied by the activity through the current Android context.
-                    appContext().contentResolver.openInputStream(contextUri)?.use { it.readBytes() }
+                    context.contentResolver.openInputStream(contextUri)?.use { it.readBytes() }
                         ?: error("فایل قابل خواندن نیست")
                 }
                 val parsed = TgsCodec.read(bytes)
@@ -114,7 +117,7 @@ private fun TgsTransferScreen() {
                             factory = { context ->
                                 LottieAnimationView(context).apply {
                                     setAnimationFromJson(animationJson, null)
-                                    repeatCount = LottieAnimationView.INFINITE
+                                    repeatCount = LottieDrawable.INFINITE
                                     playAnimation()
                                 }
                             },
@@ -141,5 +144,3 @@ private fun TgsTransferScreen() {
     }
 }
 
-@Composable
-private fun appContext() = androidx.compose.ui.platform.LocalContext.current
