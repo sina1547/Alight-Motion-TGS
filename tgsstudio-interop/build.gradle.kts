@@ -1,19 +1,16 @@
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
 }
 
-kotlin {
-    sourceSets {
-        getByName("main") {
-            kotlin.srcDir("../tgsstudio-source/app/src/main/kotlin")
-            kotlin.include(
-                "ir/sina/tgsstudio/AlightMotionXmlImporter.kt",
-                "ir/sina/tgsstudio/AlightMotionXmlExporter.kt",
-                "ir/sina/tgsstudio/AbsentMotionTgsInterop.kt",
-            )
-        }
+val syncTgsStudioInteropSources = tasks.register<Sync>("syncTgsStudioInteropSources") {
+    from("../tgsstudio-source/app/src/main/kotlin") {
+        include(
+            "ir/sina/tgsstudio/AlightMotionXmlImporter.kt",
+            "ir/sina/tgsstudio/AlightMotionXmlExporter.kt",
+            "ir/sina/tgsstudio/AbsentMotionTgsInterop.kt",
+        )
     }
+    into(layout.buildDirectory.dir("generated/tgsstudio-interop/kotlin"))
 }
 
 android {
@@ -24,9 +21,21 @@ android {
         minSdk = 24
     }
 
+    sourceSets {
+        getByName("main") {
+            kotlin.directories += layout.buildDirectory.dir("generated/tgsstudio-interop/kotlin").get().asFile
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+tasks.configureEach {
+    if (name.startsWith("compile") && name.endsWith("Kotlin")) {
+        dependsOn(syncTgsStudioInteropSources)
     }
 }
 
