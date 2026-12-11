@@ -9,6 +9,9 @@ android {
 
     defaultConfig {
         minSdk = 24
+        // Library modules do not receive VERSION_NAME automatically.
+        // Keep this aligned with tgsstudio-source/app's versionName.
+        buildConfigField("String", "VERSION_NAME", "\"0.43.6\"")
     }
 
     compileOptions {
