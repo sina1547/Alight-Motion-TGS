@@ -130,6 +130,7 @@ android {
     sourceSets {
         named("main") {
             kotlin.directories += "../shared/kotlin"
+            kotlin.directories += "../vendor/tgsstudio/app/src/main/kotlin"
             res.directories += "../shared/res"
         }
         named("compat") {
@@ -224,6 +225,15 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    implementation(project(":document"))
+    implementation(project(":parser"))
+    implementation(project(":renderer"))
+    implementation(project(":editor"))
+    implementation(project(":export"))
+    implementation("com.airbnb.android:lottie:6.6.7")
+    implementation("dev.ffmpegkit-maintained:ffmpeg-kit-video:7.1.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

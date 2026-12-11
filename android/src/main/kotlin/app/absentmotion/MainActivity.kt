@@ -631,7 +631,7 @@ class MainActivity : ComponentActivity() {
                     for (uri in uris) try {
                         if (isTgsUri(uri)) {
                             withContext(Dispatchers.Main) {
-                                startActivity(Intent(this@MainActivity, TgsEditorActivity::class.java).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                                startActivity(Intent(this@MainActivity, TgsStudioEditorActivity::class.java).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
                             }
                             continue
                         }

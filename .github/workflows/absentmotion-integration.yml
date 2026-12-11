@@ -24,6 +24,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: false
+      - name: Restore pinned TGS Studio engine
+        run: |
+          git submodule update --init --depth 1 vendor/tgsstudio
       - name: Configure Git workspace trust
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install Android SDK
@@ -90,6 +93,9 @@ jobs:
           fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
           fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
           git -C third_party/ncnn submodule update --init --recursive
+      - name: Restore pinned TGS Studio engine
+        run: |
+          git submodule update --init --depth 1 vendor/tgsstudio
       - name: Prepare Gradle
         run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia for ARM64

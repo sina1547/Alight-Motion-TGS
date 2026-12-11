@@ -7,3 +7,7 @@
 [submodule "third_party/FFamp"]
 	path = third_party/FFamp
 	url = ../FFamp.git
+
+[submodule "vendor/tgsstudio"]
+	path = vendor/tgsstudio
+	url = https://github.com/sina1547/tgsstudio.git
