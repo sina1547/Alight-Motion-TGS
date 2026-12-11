@@ -3282,5 +3282,5 @@
     <string name="export_hardware_interpolation_hint">NvOFFRUC, NVIDIA Optical Flow ile kare hızını ikiye katlar. Dosya süresi değişmez; eski NVIDIA kartları normal kodlamaya döner.</string>
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">TGS dışa aktarılamadı: %1$s</string>
-    <string name="home_import_tgs">Telegram TGS'i içe aktar</string>
+    <string name="home_import_tgs">Telegram TGS\'i içe aktar</string>
 </resources>

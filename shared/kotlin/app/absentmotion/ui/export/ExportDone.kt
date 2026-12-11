@@ -82,6 +82,7 @@ internal fun shareLabel(kind: ExportKind) = when (kind) {
     ExportKind.Xml -> R.string.export_share_xml
     ExportKind.Package -> R.string.export_share
     ExportKind.Audio -> R.string.export_share_audio
+    ExportKind.Tgs -> R.string.export_share
 }
 
 @Composable

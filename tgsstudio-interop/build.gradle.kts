@@ -1,5 +1,19 @@
 plugins {
     id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+}
+
+kotlin {
+    sourceSets {
+        getByName("main") {
+            kotlin.srcDir("../tgsstudio-source/app/src/main/kotlin")
+            kotlin.include(
+                "ir/sina/tgsstudio/AlightMotionXmlImporter.kt",
+                "ir/sina/tgsstudio/AlightMotionXmlExporter.kt",
+                "ir/sina/tgsstudio/AbsentMotionTgsInterop.kt",
+            )
+        }
+    }
 }
 
 android {
@@ -8,17 +22,6 @@ android {
 
     defaultConfig {
         minSdk = 24
-    }
-
-    sourceSets {
-        getByName("main") {
-            java.srcDir("../tgsstudio-source/app/src/main/kotlin")
-            java.include(
-                "ir/sina/tgsstudio/AlightMotionXmlImporter.kt",
-                "ir/sina/tgsstudio/AlightMotionXmlExporter.kt",
-                "ir/sina/tgsstudio/AbsentMotionTgsInterop.kt",
-            )
-        }
     }
 
     compileOptions {

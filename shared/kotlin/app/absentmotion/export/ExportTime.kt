@@ -105,7 +105,7 @@ class ExportSizes(context: Context) {
                 ExportKind.Gif -> "gif"
                 ExportKind.Sequence -> "sequence.$how.${s.image.name}"
                 ExportKind.Audio -> if (s.audioFormat == AudioFormat.Wav16 || s.audioFormat == AudioFormat.Wav24) null else "audio.$how.${s.audioFormat.name}"
-                ExportKind.Frame, ExportKind.FrameAs, ExportKind.Package, ExportKind.Xml -> null
+                ExportKind.Frame, ExportKind.FrameAs, ExportKind.Package, ExportKind.Xml, ExportKind.Tgs -> null
             }
         }
     }

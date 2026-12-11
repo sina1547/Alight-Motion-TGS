@@ -67,7 +67,7 @@ internal fun DeskExportPreview(kind: ExportKind, uris: List<Uri>, large: Boolean
             ExportKind.Video, ExportKind.Gif -> MoviePreview(uris.first(), !full)
             ExportKind.Frame, ExportKind.FrameAs -> PicturePreview(uris.first())
             ExportKind.Sequence -> SequencePreview(uris)
-            ExportKind.Package, ExportKind.Xml, ExportKind.Audio -> FilePreview(uris.first())
+            ExportKind.Package, ExportKind.Xml, ExportKind.Audio, ExportKind.Tgs -> FilePreview(uris.first())
         }
         menuAt?.let { at ->
             DeskPopupMenu(AtPosition(at), { menuAt = null }, 160.dp) {
