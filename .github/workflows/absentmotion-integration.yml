@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/absentmotion-base
+      - feature/native-tgs-integration-2026-12-11
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
