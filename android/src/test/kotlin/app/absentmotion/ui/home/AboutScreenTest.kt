@@ -56,4 +56,19 @@ class AboutScreenTest {
         val copyrights = listOf("Copyright (c) 2017, Mozilla", "Copyright (c) 2007-2017, Jean-Marc Valin", "Copyright (c) 2003-2004, Mark Borgerding")
         assertEquals(copyrights, reflow(copyrights))
     }
+
+    @Test fun visibleResourceStringsUseTheTgsMotionBrand() {
+        val root = java.io.File(TestData.project, "shared/res")
+        val files = root.walkTopDown().filter { it.isFile && it.name == "strings.xml" }.toList()
+        assertTrue("No translated string resources found", files.isNotEmpty())
+        for (file in files) {
+            val xml = file.readText()
+            org.junit.Assert.assertFalse(
+                "${file.relativeTo(root)} still exposes the old app name",
+                "AbsentMotion" in xml || "absentmotion.com" in xml,
+            )
+        }
+        assertTrue(java.io.File(root, "values/strings.xml").readText().contains("TGS Motion"))
+    }
+
 }
