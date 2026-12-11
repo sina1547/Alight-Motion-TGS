@@ -68,6 +68,7 @@ import app.absentmotion.library.Recovery
 import app.absentmotion.library.RecoveryHandler
 import app.absentmotion.library.RecoveryOffer
 import app.absentmotion.library.ImportFailed
+import android.provider.OpenableColumns
 import app.absentmotion.library.HomeImportBatch
 import app.absentmotion.library.ProjectLinkImportFailure
 import app.absentmotion.library.stoppableImport
@@ -134,6 +135,7 @@ import java.io.File
 import app.absentmotion.ui.editor.MediaPicks
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.enterZoom
+import app.absentmotion.tgs.TgsCodec
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.home.HomeProjectFileTypes
 
@@ -596,6 +598,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun isTgsUri(uri: Uri): Boolean {
+        val mime = contentResolver.getType(uri)?.lowercase().orEmpty()
+        if (mime == "application/x-tgsticker" || mime == "application/gzip") return true
+        val name = runCatching {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }.getOrNull()
+        return name?.endsWith(".tgs", ignoreCase = true) == true
+    }
+
     private suspend fun importHomeFiles(uris: List<Uri>, assets: Boolean): List<UiText> {
         val batch = HomeImportBatch(assets, this)
         importProjectFiles(uris, homeBatch = batch)
@@ -617,6 +630,12 @@ class MainActivity : ComponentActivity() {
                     val importer = Importer.forApp(applicationContext, store, asElement = homeBatch?.assets)
                     val presets = app.absentmotion.library.PresetStore(applicationContext)
                     for (uri in uris) try {
+                        if (isTgsUri(uri)) {
+                            withContext(Dispatchers.Main) {
+                                startActivity(Intent(this@MainActivity, TgsEditorActivity::class.java).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                            }
+                            continue
+                        }
                         val items = importer.import { contentResolver.openInputStream(uri)?.stoppableImport(job) }
                         withContext(Dispatchers.Main) { addedEffects.confirmImported(items, store) }
                         reports += items.map { it.copy(bundledEffects = emptyMap()) }.mapNotNull {
