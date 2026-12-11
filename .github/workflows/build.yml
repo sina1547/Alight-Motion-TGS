@@ -44,6 +44,22 @@ jobs:
         with:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
+      - name: Restore pinned AbsentMotion source submodules
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -100,6 +116,22 @@ jobs:
         with:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
+      - name: Restore pinned AbsentMotion source submodules
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -154,6 +186,22 @@ jobs:
         with:
           submodules: recursive
           path: ${{ inputs.subdir || '.' }}
+      - name: Restore pinned AbsentMotion source submodules
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -209,6 +257,22 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git log -1 --format='%H %s'
+      - name: Restore pinned AbsentMotion source submodules
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
       - name: Install the Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
