@@ -1,6 +1,5 @@
 package app.absentmotion.tgs.json
 
-/** Lossless JSON tree used by the TGS document model. Unknown Lottie fields remain intact. */
 sealed interface JsonValue
 data object JsonNull : JsonValue
 data class JsonBool(val value: Boolean) : JsonValue
