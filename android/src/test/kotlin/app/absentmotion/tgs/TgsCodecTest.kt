@@ -38,6 +38,16 @@ class TgsCodecTest {
         assertTrue(roundTrip.root.obj("custom")?.has("keep") == true)
     }
 
+    @Test fun layerOrderingAndRemovalRemainEditable() {
+        val document = TgsCodec.fromJson(sample)
+        val extra = app.absentmotion.tgs.json.JsonObj().apply { putString("nm", "second"); putInt("ty", 4) }
+        document.addLayer(extra)
+        document.layers.items.add(0, document.layers.items.removeAt(1))
+        assertEquals("second", document.layerAt(0)?.string("nm"))
+        document.removeLayer(0)
+        assertEquals(1, document.layerCount)
+    }
+
     @Test fun rejectsNonLottieJson() {
         val error = runCatching { TgsCodec.fromJson("""{"w":512,"h":512}""") }.exceptionOrNull()
         assertTrue(error is IllegalArgumentException)
