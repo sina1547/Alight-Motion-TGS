@@ -1,6 +1,5 @@
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -10,6 +9,7 @@ android {
 
     defaultConfig {
         minSdk = 24
+        buildConfigField("String", "VERSION_NAME", "\"0.43.6\"")
     }
 
     compileOptions {
@@ -17,7 +17,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions { jvmTarget = "17" }
 
     buildFeatures {
         compose = true
@@ -26,8 +25,8 @@ android {
 
     sourceSets {
         getByName("main") {
-            java.srcDir("../tgsstudio-source/app/src/main/kotlin")
-            res.srcDir("../tgsstudio-source/app/src/main/res")
+            kotlin.directories += "../tgsstudio-source/app/src/main/kotlin"
+            res.directories += "../tgsstudio-source/app/src/main/res"
         }
     }
 }
@@ -40,6 +39,7 @@ dependencies {
     api(project(":export"))
 
     implementation("com.airbnb.android:lottie:6.6.7")
+    implementation("dev.ffmpegkit-maintained:ffmpeg-kit-video:7.1.7")
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
