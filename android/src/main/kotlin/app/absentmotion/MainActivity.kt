@@ -84,6 +84,7 @@ import app.absentmotion.model.formatFloats
 import app.absentmotion.model.fontNames
 import app.absentmotion.fonts.FontName
 import kotlinx.coroutines.job
+import kotlinx.coroutines.ensureActive
 import app.absentmotion.ui.home.EmbedRequest
 import app.absentmotion.ui.home.TemplateEditor
 import app.absentmotion.model.Scene
@@ -137,6 +138,9 @@ import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.enterZoom
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.home.HomeProjectFileTypes
+import ir.sina.tgsstudio.AbsentMotionTgsInterop
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 
 class MainActivity : ComponentActivity() {
     private val visualPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -148,6 +152,9 @@ class MainActivity : ComponentActivity() {
         if (uri != null) app.absentmotion.platform.LinkedMediaTrees.picked(applicationContext, uri)
     }
     private val projectPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) importUris(it) }
+    private val tgsPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importUris(listOf(uri))
+    }
     internal lateinit var store: ProjectStore
     internal lateinit var settings: AppSettings
     private lateinit var templates: TemplateStore
@@ -357,6 +364,7 @@ class MainActivity : ComponentActivity() {
                                             onHistory = { historyFor = Triple(it.id, it.title, it.damaged) }, onSettings = deskMenu::openSettings, changes = projectsChanged,
                                             newTick = deskNewTick, onCollect = ::collectMedia, engine = { engine },
                                             onImportLink = { if (!opening && !openingProject) projectLinkInput = "" },
+                                             onImportTgs = ::pickTgs,
                                             dropEnabled = projectLinkInput == null && editingTemplate == null && exportingFromList == null && !opening && deskSheet == null,
                                         )
                                     }
@@ -368,6 +376,7 @@ class MainActivity : ComponentActivity() {
                                 onTemplate = ::openTemplate, onTemplateProject = ::projectFromTemplate,
                                 onHistory = { historyFor = Triple(it.id, it.title, it.damaged) }, onCollect = ::collectMedia, changes = projectsChanged, engine = { engine },
                                 onImportLink = { if (!opening && !openingProject) projectLinkInput = "" },
+                                             onImportTgs = ::pickTgs,
                                 dropEnabled = projectLinkInput == null && editingTemplate == null && exportingFromList == null && !opening,
                             )
                         }
@@ -608,6 +617,11 @@ class MainActivity : ComponentActivity() {
         return name?.endsWith(".tgs", ignoreCase = true) == true
     }
 
+    private fun pickTgs() {
+        if (opening || openingProject || editor != null) return
+        tgsPicker.launch(arrayOf("application/x-tgsticker", "application/gzip", "application/octet-stream"))
+    }
+
     private suspend fun importHomeFiles(uris: List<Uri>, assets: Boolean): List<UiText> {
         val batch = HomeImportBatch(assets, this)
         importProjectFiles(uris, homeBatch = batch)
@@ -629,13 +643,30 @@ class MainActivity : ComponentActivity() {
                     val importer = Importer.forApp(applicationContext, store, asElement = homeBatch?.assets)
                     val presets = app.absentmotion.library.PresetStore(applicationContext)
                     for (uri in uris) try {
-                        if (isTgsUri(uri)) {
-                            withContext(Dispatchers.Main) {
-                                startActivity(Intent(this@MainActivity, TgsEditorActivity::class.java).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                            }
-                            continue
-                        }
-                        val items = importer.import { contentResolver.openInputStream(uri)?.stoppableImport(job) }
+                        val items = if (isTgsUri(uri)) {
+                            val tgsBytes = contentResolver.openInputStream(uri)?.stoppableImport(job)?.use { input ->
+                                val output = ByteArrayOutputStream()
+                                val buffer = ByteArray(32 * 1024)
+                                var total = 0L
+                                while (true) {
+                                    job.ensureActive()
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    total += count
+                                    require(total <= AbsentMotionTgsInterop.MAX_TGS_BYTES) { "TGS file exceeds the 64 MB import limit." }
+                                    output.write(buffer, 0, count)
+                                }
+                                output.toByteArray()
+                            } ?: error("TGS file could not be opened.")
+                            val displayName = runCatching {
+                                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                                }
+                            }.getOrNull()?.substringBeforeLast('.').orEmpty().ifBlank { "Telegram Sticker" }
+                            val converted = AbsentMotionTgsInterop.toAbsentMotionProject(tgsBytes, displayName)
+                            if (converted.skippedLayers > 0) Log.w("AMImport", "TGS import skipped ${converted.skippedLayers} unsupported layers")
+                            importer.import { ByteArrayInputStream(converted.projectXml) }
+                        } else importer.import { contentResolver.openInputStream(uri)?.stoppableImport(job) }
                         withContext(Dispatchers.Main) { addedEffects.confirmImported(items, store) }
                         reports += items.map { it.copy(bundledEffects = emptyMap()) }.mapNotNull {
                             afterImport()
