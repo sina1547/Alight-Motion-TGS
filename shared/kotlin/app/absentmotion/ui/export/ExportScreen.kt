@@ -322,7 +322,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     val sounds = remember(appSettings.soundFolder) { app.absentmotion.platform.bundleStore(context, appSettings.soundFolder) }
     val defaultStore = remember(context) { MediaStoreExport(context) }
     val exporter = remember(context, engine, bundles, videos, sounds) { Exporter(context, engine, defaultStore, bundles = bundles, videos = videos, sounds = sounds) }
-    val kinds = remember { if (preset != null) listOf(ExportKind.Package) else listOf(ExportKind.Video, ExportKind.Audio, ExportKind.Package, ExportKind.Frame, ExportKind.FrameAs, ExportKind.Sequence, ExportKind.Gif) + if (fromProjectList) listOf(ExportKind.Xml) else emptyList() }
+    val kinds = remember { if (preset != null) listOf(ExportKind.Package) else listOf(ExportKind.Video, ExportKind.Audio, ExportKind.Package, ExportKind.Frame, ExportKind.FrameAs, ExportKind.Sequence, ExportKind.Gif, ExportKind.Tgs) + if (fromProjectList) listOf(ExportKind.Xml) else emptyList() }
     var kind by remember { mutableStateOf(if (preset != null) ExportKind.Package else ExportKind.Video) }
     val exportName = remember(scene.title) { ExportName(scene.title) }
     val prefs = remember { ExportPrefs(context) }
@@ -975,6 +975,7 @@ private fun ExportKind.title() = when (this) {
     ExportKind.Sequence -> R.string.export_kind_sequence
     ExportKind.Gif -> R.string.gif
     ExportKind.Xml -> R.string.export_kind_xml
+    ExportKind.Tgs -> R.string.export_kind_tgs
     ExportKind.Audio -> R.string.export_kind_audio_only
 }
 
@@ -984,7 +985,7 @@ private fun ExportKind.icon(): ImageVector? = when (this) {
     ExportKind.Frame, ExportKind.FrameAs -> ExportIcons.Frame
     ExportKind.Sequence -> ExportIcons.Sequence
     ExportKind.Gif -> null
-    ExportKind.Xml -> ExportIcons.Xml
+    ExportKind.Xml, ExportKind.Tgs -> ExportIcons.Xml
     ExportKind.Audio -> ChromeIcons.AudioTab
 }
 
@@ -1606,7 +1607,7 @@ internal fun tooSlowToSample(drawMs: Double, scene: app.absentmotion.model.Scene
     val sampled = app.absentmotion.export.videoSizeSample(frames, settings.fps, width.toLong() * height)?.size ?: frames
     return drawMs * sampled > SizeSampleBudgetMs
 }
-private val MeasuredKinds = setOf(ExportKind.Frame, ExportKind.FrameAs, ExportKind.Audio, ExportKind.Package, ExportKind.Xml)
+private val MeasuredKinds = setOf(ExportKind.Frame, ExportKind.FrameAs, ExportKind.Audio, ExportKind.Package, ExportKind.Xml, ExportKind.Tgs)
 
 @Composable
 private fun rememberNotifyAsk(): NotifyAsk {
