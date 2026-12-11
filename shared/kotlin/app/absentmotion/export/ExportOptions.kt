@@ -14,7 +14,7 @@ import java.util.Locale
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-enum class ExportKind { Video, Package, Frame, FrameAs, Sequence, Gif, Xml, Audio }
+enum class ExportKind { Video, Package, Frame, FrameAs, Sequence, Gif, Xml, Tgs, Audio }
 
 data class Resolution(val label: String, val shortSide: Int)
 
@@ -249,6 +249,7 @@ fun optionNote(kind: ExportKind, scene: Scene, s: ExportSettings): UiText? = whe
     ExportKind.Gif -> exportSize(scene, s.shortSide, false).let { txt(R.string.export_note_gif, "${it.first}", "${it.second}", "${s.fps}") }
     ExportKind.Package -> txt(R.string.export_note_package)
     ExportKind.Xml -> txt(R.string.export_note_xml)
+    ExportKind.Tgs -> null
     ExportKind.Audio -> audioOnlySummary(s)
     ExportKind.Frame -> null
     ExportKind.FrameAs -> if (s.image.lossy) txt(R.string.export_note_image_quality, txt(s.image.label), "${s.imageQuality}") else txt(s.image.label)
@@ -268,6 +269,7 @@ fun estimateBytes(kind: ExportKind, scene: Scene, s: ExportSettings, hasAudio: B
         ExportKind.Frame -> (scene.width.toLong() * scene.height * ImageKind.Png.bytesPerPixel).toLong()
         ExportKind.FrameAs -> (scene.width.toLong() * scene.height * s.image.bytesPerPixel).toLong()
         ExportKind.Xml -> scene.savedNode().xmlBytes()
+        ExportKind.Tgs -> scene.savedNode().xmlBytes()
         ExportKind.Audio -> (audioBytesPerSecond(s) * seconds).toLong() + 4096
         ExportKind.Package -> scene.savedNode().xmlBytes() + scene.packageBytes()
     }
