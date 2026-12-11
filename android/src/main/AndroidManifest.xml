@@ -117,6 +117,8 @@
                 <data android:mimeType="application/xml" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/json" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-tgsticker" />
                 <data android:mimeType="application/x-abmfx" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
@@ -140,6 +142,8 @@
                 <data android:pathPattern=".*\\..*\\.abmfx" />
                 <data android:pathPattern=".*\\.json" />
                 <data android:pathPattern=".*\\..*\\.json" />
+                <data android:pathPattern=".*\\.tgs" />
+                <data android:pathPattern=".*\\..*\\.tgs" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
