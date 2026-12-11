@@ -2,156 +2,125 @@ package app.absentmotion
 
 import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import app.absentmotion.tgs.TgsCodec
-import app.absentmotion.tgs.TgsDocument
-import app.absentmotion.tgs.json.JsonBool
-import app.absentmotion.tgs.json.JsonObj
+import ir.sina.tgsstudio.data.AppPrefs
+import ir.sina.tgsstudio.data.ProjectStore
+import ir.sina.tgsstudio.editor.EditorSession
+import ir.sina.tgsstudio.parser.TgsCodec
+import ir.sina.tgsstudio.ui.EditorScreen
+import ir.sina.tgsstudio.ui.EditorState
+import ir.sina.tgsstudio.ui.Lang
+import ir.sina.tgsstudio.ui.StudioTextSettings
+import ir.sina.tgsstudio.ui.StudioTheme
+import ir.sina.tgsstudio.ui.WithLanguage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class TgsEditorActivity : ComponentActivity() {
-    private var document by mutableStateOf<TgsDocument?>(null)
-    private var failure by mutableStateOf<String?>(null)
-    private var changed by mutableStateOf(0)
+private const val MAX_TGS_IMPORT_BYTES = 64 * 1024 * 1024
 
-    private val exportDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("application/x-tgsticker")) { target ->
-        val current = document ?: return@registerForActivityResult
-        if (target != null) lifecycleScope.launch {
-            runCatching {
-                val bytes = withContext(Dispatchers.Default) { TgsCodec.writeTgs(current) }
-                withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(target, "wt")?.use { it.write(bytes) }
-                        ?: error("Cannot open the selected export location")
-                }
-            }.onSuccess { failure = "TGS exported successfully" }
-                .onFailure { failure = it.message ?: "TGS export failed" }
-        }
-    }
+class TgsEditorActivity : ComponentActivity() {
+    private var editorState by mutableStateOf<EditorState?>(null)
+    private var failure by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val source = intent.data
-        if (source == null) failure = "No TGS file was selected" else load(source)
+        val prefs = AppPrefs(this)
+        val store = ProjectStore(this)
+        val lang = prefs.language()
+        StudioTextSettings.configure(prefs.uiFontScale, prefs.uiFontFamily)
+
         setContent {
-            MaterialTheme {
+            var theme by remember { mutableStateOf(prefs.themeSetting) }
+            var accent by remember { mutableStateOf(prefs.themeAccent) }
+            StudioTheme(theme, accent) {
+                val current = editorState
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    val current = document
-                    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("TGS Studio", style = MaterialTheme.typography.headlineSmall)
-                            TextButton(onClick = { finish() }) { Text("Close") }
-                        }
-                        if (current == null) {
-                            Text(failure ?: "Opening TGS…")
-                        } else {
-                            OutlinedTextField(
-                                value = current.name.orEmpty(),
-                                onValueChange = { current.name = it; changed++ },
-                                label = { Text("Animation name") },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
-                            Text("${current.width} × ${current.height} px  •  ${current.frameRate} FPS  •  ${"%.2f".format(current.durationSeconds)} s")
-                            Text("Layers: ${current.layerCount}", style = MaterialTheme.typography.titleMedium)
-                            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                itemsIndexed(current.layers.items.toList(), key = { index, item ->
-                                    (item as? JsonObj)?.int("ind")?.toString() ?: "layer-$index"
-                                }) { index, item ->
-                                    val layer = item as? JsonObj
-                                    if (layer != null) {
-                                        Column(Modifier.fillMaxWidth().padding(8.dp)) {
-                                            OutlinedTextField(
-                                                value = layer.string("nm") ?: "Layer ${index + 1}",
-                                                onValueChange = { layer.putString("nm", it); changed++ },
-                                                label = { Text("Layer name") },
-                                                modifier = Modifier.fillMaxWidth(),
-                                                singleLine = true,
-                                            )
-                                            val type = when (layer.int("ty")) {
-                                                0 -> "Precomposition"
-                                                1 -> "Solid"
-                                                2 -> "Image"
-                                                3 -> "Null"
-                                                4 -> "Shape"
-                                                5 -> "Text"
-                                                6 -> "Audio"
-                                                else -> "Lottie layer"
-                                            }
-                                            Text("$type  •  index ${layer.int("ind") ?: index + 1}")
-                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                TextButton(onClick = {
-                                                    if (index > 0) {
-                                                        current.layers.items.add(index - 1, current.layers.items.removeAt(index))
-                                                        changed++
-                                                    }
-                                                }, enabled = index > 0) { Text("Move up") }
-                                                TextButton(onClick = {
-                                                    if (index < current.layers.items.lastIndex) {
-                                                        current.layers.items.add(index + 1, current.layers.items.removeAt(index))
-                                                        changed++
-                                                    }
-                                                }, enabled = index < current.layers.items.lastIndex) { Text("Move down") }
-                                                TextButton(onClick = {
-                                                    layer["hd"] = JsonBool(layer["hd"] != JsonBool(true))
-                                                    changed++
-                                                }) { Text(if (layer["hd"] == JsonBool(true)) "Show" else "Hide") }
-                                                TextButton(onClick = {
-                                                    current.removeLayer(index)
-                                                    changed++
-                                                }) { Text("Delete") }
-                                            }
-                                        }
-                                    } else {
-                                        Text("Unsupported layer entry at ${index + 1}")
-                                    }
+                    if (current == null) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            val message = failure
+                            if (message == null) {
+                                CircularProgressIndicator()
+                            } else {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.padding(24.dp),
+                                ) {
+                                    Text(message, color = MaterialTheme.colorScheme.error)
+                                    TextButton(onClick = { finish() }) { Text(if (lang == Lang.FA) "بستن" else "Close") }
                                 }
                             }
-                            Button(onClick = {
-                                exportDocument.launch((current.name?.takeIf { it.isNotBlank() } ?: "telegram-sticker") + ".tgs")
-                            }, modifier = Modifier.fillMaxWidth()) { Text("Export TGS") }
-                            Text("Edits: $changed", style = MaterialTheme.typography.labelSmall)
                         }
-                        failure?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+                    } else {
+                        WithLanguage(lang) {
+                            EditorScreen(current, store, lang) { finish() }
+                        }
                     }
                 }
             }
         }
+
+        val source = intent.data
+        if (source == null) {
+            failure = if (lang == Lang.FA) "فایل TGS برای بازکردن دریافت نشد." else "No TGS file was provided."
+        } else {
+            loadTgs(source, store, prefs, lang)
+        }
     }
 
-    private fun load(uri: Uri) {
+    private fun loadTgs(uri: Uri, store: ProjectStore, prefs: AppPrefs, lang: Lang) {
         lifecycleScope.launch {
             runCatching {
-                withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.use { stream -> TgsCodec.read(stream) }
-                        ?: error("Cannot read the selected file")
+                val displayName = withContext(Dispatchers.IO) {
+                    contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                        if (cursor.moveToFirst()) cursor.getString(0) else null
+                    } ?: "Imported.tgs"
                 }
-            }.onSuccess { document = it }
-                .onFailure { failure = it.message ?: "The selected file is not a valid TGS/Lottie document" }
+                val bytes = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        val output = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(64 * 1024)
+                        var total = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            require(total <= MAX_TGS_IMPORT_BYTES) { "TGS file exceeds the 64 MB import limit." }
+                            output.write(buffer, 0, count)
+                        }
+                        output.toByteArray()
+                    } ?: error("Cannot read the selected TGS file.")
+                }
+                val document = withContext(Dispatchers.Default) { TgsCodec.read(bytes) }
+                val name = displayName.substringBeforeLast('.').takeIf { it.isNotBlank() } ?: "Imported TGS"
+                document.name = name
+                val info = withContext(Dispatchers.IO) { store.create(document, name) }
+                EditorState(info.id, info.name, EditorSession(document), prefs)
+            }.onSuccess { editorState = it }
+                .onFailure {
+                    failure = it.message ?: if (lang == Lang.FA) "بازکردن فایل TGS ناموفق بود." else "Could not open the TGS file."
+                }
         }
     }
 }

@@ -13,5 +13,11 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "AbsentMotion"
-include(":app")
+include(":app", ":document", ":parser", ":renderer", ":editor", ":export", ":tgsstudio-ui")
 project(":app").projectDir = file("android")
+project(":document").projectDir = file("tgsstudio-source/document")
+project(":parser").projectDir = file("tgsstudio-source/parser")
+project(":renderer").projectDir = file("tgsstudio-source/renderer")
+project(":editor").projectDir = file("tgsstudio-source/editor")
+project(":export").projectDir = file("tgsstudio-source/export")
+project(":tgsstudio-ui").projectDir = file("tgsstudio-ui")
