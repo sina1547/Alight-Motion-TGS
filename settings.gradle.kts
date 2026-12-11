@@ -1,9 +1,17 @@
 pluginManagement {
-    repositories { google(); mavenCentral(); gradlePluginPortal() }
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories { google(); mavenCentral() }
+    repositories {
+        google()
+        mavenCentral()
+    }
 }
-rootProject.name = "AlightMotionTGS"
-include(":app", ":document", ":parser", ":renderer", ":editor", ":export")
+rootProject.name = "AbsentMotion"
+include(":app")
+project(":app").projectDir = file("android")
