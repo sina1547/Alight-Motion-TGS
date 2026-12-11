@@ -12,7 +12,6 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import java.util.zip.ZipException
 
-/** Reads/writes Telegram TGS (gzip-compressed Lottie JSON) and plain Lottie JSON. */
 object TgsCodec {
     const val MAX_JSON_BYTES = 32 * 1024 * 1024
     fun isGzip(bytes: ByteArray) = bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()
