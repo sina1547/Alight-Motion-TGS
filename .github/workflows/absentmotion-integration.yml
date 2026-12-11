@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - integration/absentmotion-base
+      - feature/tgsstudio-engine-embed-2026-12-11
 
 permissions:
   contents: read

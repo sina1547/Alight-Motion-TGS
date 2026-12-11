@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.7] - 2026-12-11
+
+### Added
+- TGS files now open in the integrated TGS Studio editor workspace, with its editable canvas, layer controls, timeline, keyframes, properties and TGS export, while AbsentMotion remains the host application.
+
+
 ## [5.5.4] - 2026-12-07
 
 ### Added

@@ -1,0 +1,1 @@
+TGS files now open in the integrated TGS Studio editor workspace. Edit the canvas, layers, animation timeline, keyframes and properties, then export the updated TGS file.
