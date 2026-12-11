@@ -41,7 +41,7 @@ jobs:
         working-directory: /
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-17-jdk-headless openjdk-21-jdk-headless
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
@@ -71,10 +71,21 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
       - name: Build Skia
         run: tools/build_skia.sh
       - name: Build the foss APK
@@ -113,7 +124,7 @@ jobs:
         working-directory: /
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-17-jdk-headless openjdk-21-jdk-headless
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
@@ -143,10 +154,21 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
       - name: Build Skia for Android 8
         run: |
           tools/build_skia.sh compat
@@ -183,7 +205,7 @@ jobs:
         working-directory: /
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-17-jdk-headless openjdk-21-jdk-headless
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
@@ -213,10 +235,21 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
       - name: Build Skia for x86_64
         run: |
           tools/build_skia.sh x64
@@ -251,7 +284,7 @@ jobs:
         working-directory: /
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl unzip python3 python3-numpy python3-pil python3-fonttools nodejs clang openjdk-17-jdk-headless openjdk-21-jdk-headless
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip python3 python3-numpy python3-pil python3-fonttools nodejs clang openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ inputs.verify_ref || '' }}
@@ -284,10 +317,21 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
       - name: Quick checks (static checks, foss compile, unit tests)
         id: quick
         run: |
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
           sh tools/check.sh --quick
       - name: Write the unit test report reader
         if: ${{ !cancelled() }}
