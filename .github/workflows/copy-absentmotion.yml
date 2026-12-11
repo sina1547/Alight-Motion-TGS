@@ -1,0 +1,43 @@
+name: Copy AbsentMotion base
+on:
+  push:
+    branches:
+      - integration/absentmotion-base
+    paths:
+      - .github/workflows/copy-absentmotion.yml
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout destination branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/absentmotion-base
+          fetch-depth: 0
+      - name: Copy AbsentMotion source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$RUNNER_TEMP/absentmotion"
+          git clone --depth 1 https://github.com/Comett1225/AbsentMotion.git "$tmp"
+          rsync -a --delete --exclude='.git' "$tmp/" "$GITHUB_WORKSPACE/"
+          test -f LICENSE
+          test -f NOTICE
+          test -f settings.gradle.kts || test -f settings.gradle
+          git status --short
+      - name: Commit copied source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+            exit 0
+          fi
+          git commit -m "Replace app base with AbsentMotion source"
+          git push origin HEAD:integration/absentmotion-base
