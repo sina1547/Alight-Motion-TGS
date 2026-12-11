@@ -2,7 +2,6 @@ package app.absentmotion.tgs.json
 
 class JsonParseException(message: String, val position: Int) : Exception("$message at offset $position")
 
-/** Bounded-depth recursive-descent JSON parser with no external dependencies. */
 object JsonParser {
     private const val MAX_DEPTH = 256
     fun parse(text: String): JsonValue {
