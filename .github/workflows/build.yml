@@ -74,8 +74,7 @@ jobs:
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
-          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64
-org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia
         run: tools/build_skia.sh
       - name: Build the foss APK
@@ -147,8 +146,7 @@ org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradl
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
-          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64
-org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia for Android 8
         run: |
           tools/build_skia.sh compat
@@ -218,8 +216,7 @@ org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradl
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
-          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64
-org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia for x86_64
         run: |
           tools/build_skia.sh x64
@@ -290,8 +287,7 @@ org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradl
       - name: Quick checks (static checks, foss compile, unit tests)
         id: quick
         run: |
-          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64
-org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
           sh tools/check.sh --quick
       - name: Write the unit test report reader
         if: ${{ !cancelled() }}
