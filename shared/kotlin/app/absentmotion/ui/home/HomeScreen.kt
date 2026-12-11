@@ -207,6 +207,7 @@ fun HomeScreen(
     changes: Int = 0,
     engine: (() -> app.absentmotion.engine.EngineThread)? = null,
     onImportLink: (() -> Unit)? = null,
+    onImportTgs: (() -> Unit)? = null,
     dropEnabled: Boolean = true,
 ) {
     var projects by remember { mutableStateOf<List<ProjectInfo>>(emptyList()) }
@@ -294,6 +295,12 @@ fun HomeScreen(
                 else if (page == 2) ToolsTab(fill, store, settings, customizingTools, { customizingTools = it }, onImportLink = { onImportLink?.invoke() }) { id -> version++; onOpen(id) }
                 else if (page == 1) TemplatesTab(version + changes, onTemplate, onTemplateProject, fill, query, engine) else {
                     val assets = tab == 1
+                    if (!assets && onImportTgs != null) HomeImportRow(
+                        assets = false,
+                        onClick = null,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        onTgsClick = onImportTgs,
+                    )
                     val drop = homeFileDropArea(dropEnabled && !drawer.isOpen && !settingsOpen && !creating && deletingMany == null && toReport.isEmpty()) {
                         pills.receive(it, assets, onHomeImport)
                     }
