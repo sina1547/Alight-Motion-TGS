@@ -21,7 +21,7 @@ jobs:
       ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
     steps:
       - name: Install build dependencies
-        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 python3-fonttools python3-pil nodejs build-essential clang lld ninja-build openjdk-21-jdk-headless
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 python3-fonttools python3-pil nodejs build-essential clang lld ninja-build openjdk-17-jdk-headless openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: true
@@ -37,7 +37,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
       - name: Prepare Gradle
-        run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+        run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64
+org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradle.properties
       - name: Run static checks, compilation and unit tests
         run: sh tools/check.sh --quick
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -61,7 +62,7 @@ jobs:
       ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
     steps:
       - name: Install build dependencies
-        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-17-jdk-headless openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: true
@@ -92,7 +93,8 @@ jobs:
           fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
           git -C third_party/ncnn submodule update --init --recursive
       - name: Prepare Gradle
-        run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+        run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64
+org.gradle.java.installations.paths=/usr/lib/jvm/java-17-openjdk-amd64' >> gradle.properties
       - name: Build Skia for ARM64
         run: tools/build_skia.sh
       - name: Build installable debug APK
