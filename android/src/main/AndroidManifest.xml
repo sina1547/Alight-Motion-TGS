@@ -92,6 +92,8 @@
                 <data android:mimeType="application/xml" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/json" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-tgsticker" />
                 <data android:mimeType="application/x-abmfx" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
