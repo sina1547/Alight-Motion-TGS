@@ -528,6 +528,7 @@
     <string name="home_create_project_failed">Could not create the project. Free some storage space.</string>
     <string name="home_import_failed">Import Failed\n%1$s</string>
     <string name="home_import_project_row">Import project (XML, .absproj)</string>
+    <string name="home_import_tgs">Import Telegram TGS</string>
     <string name="home_import_link_row">Import link or QR code</string>
     <string name="home_import_asset_row">Import asset (XML, .absproj)</string>
     <string name="home_import_pill_one">Imported %1$s</string>
@@ -2240,6 +2241,8 @@
     <string name="layer_tool_model_options">Model Options</string>
     <string name="export_kind_audio_only">Audio Only</string>
     <string name="export_kind_xml">XML</string>
+    <string name="export_kind_tgs">Telegram TGS</string>
+    <string name="export_tgs_invalid">TGS export failed: %1$s</string>
     <string name="export_not_available">Not Available</string>
     <string name="export_nothing_title">Nothing to Export</string>
     <string name="export_not_supported_title">Not Supported</string>
