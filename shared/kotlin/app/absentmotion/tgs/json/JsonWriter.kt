@@ -1,6 +1,5 @@
 package app.absentmotion.tgs.json
 
-/** Compact JSON writer; preserves object order and numeric integer/decimal representation. */
 object JsonWriter {
     fun write(value: JsonValue): String = StringBuilder().also { append(it, value) }.toString()
     private fun append(out: StringBuilder, value: JsonValue) {
