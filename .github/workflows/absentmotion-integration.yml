@@ -7,7 +7,7 @@ on:
       - feature/tgsstudio-ui-build-fixes-2026-12-11
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -103,8 +103,24 @@ jobs:
           test -n "$APK"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$APK"
           echo "Verified signed APK: $APK"
+      - name: Rename verified APK for direct download
+        run: |
+          VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
+          VERSION_CODE="$(sed -n 's/^versionCode=//p' version.properties)"
+          APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          mv "$APK" "android/build/outputs/apk/foss/debug/Alight-Motion-TGS-v${VERSION_NAME}_${VERSION_CODE}.apk"
+          test -s "android/build/outputs/apk/foss/debug/Alight-Motion-TGS-v${VERSION_NAME}_${VERSION_CODE}.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: absentmotion-tgs-arm64-debug-signed
-          path: android/build/outputs/apk/foss/debug/*.apk
+          path: android/build/outputs/apk/foss/debug/Alight-Motion-TGS-v*.apk
           if-no-files-found: error
+      - name: Publish direct APK download
+        if: github.ref == 'refs/heads/integration/absentmotion-base'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: tgsstudio-build-${{ github.run_number }}
+          name: Alight Motion TGS 5.5.7 (build ${{ github.run_number }})
+          prerelease: true
+          files: android/build/outputs/apk/foss/debug/Alight-Motion-TGS-v*.apk
