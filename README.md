@@ -5,8 +5,8 @@
 # TGS Motion
 
 <p align="center">
-  <a href="https://github.com/Comett1225/TGS Motion/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Comett1225/TGS Motion?label=latest%20version&style=for-the-badge&color=f07850"></a>
-  <a href="https://github.com/Comett1225/TGS Motion/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Comett1225/TGS Motion/total?label=downloads&style=for-the-badge&color=2b2b33"></a>
+  <a href="https://github.com/sina1547/Alight-Motion-TGS/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Comett1225/TGS Motion?label=latest%20version&style=for-the-badge&color=f07850"></a>
+  <a href="https://github.com/sina1547/Alight-Motion-TGS/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Comett1225/TGS Motion/total?label=downloads&style=for-the-badge&color=2b2b33"></a>
   <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-2b2b33?style=for-the-badge"></a>
   <a href="#requirements"><img alt="Android 8 and newer" src="https://img.shields.io/badge/Android-8%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white"></a>
 </p>
@@ -17,7 +17,7 @@
   <a href="https://forms.gle/6bY8KBPMKc2iUypV6"><img alt="Report a bug" src="https://img.shields.io/badge/Report-a%20bug-2b2b33?style=for-the-badge"></a>
   <a href="https://forms.gle/5ZohVpB2eBPvzhu4A"><img alt="Suggest a feature" src="https://img.shields.io/badge/Suggest-a%20feature-2b2b33?style=for-the-badge"></a>
   <a href="https://github.com/sina1547/Alight-Motion-TGS/releases/effects/index.html"><img alt="All effects" src="https://img.shields.io/badge/All-effects-2b2b33?style=for-the-badge"></a>
-  <a href="https://github.com/Comett1225/TGS Motion/releases"><img alt="All versions" src="https://img.shields.io/badge/All-versions-2b2b33?style=for-the-badge"></a>
+  <a href="https://github.com/sina1547/Alight-Motion-TGS/releases"><img alt="All versions" src="https://img.shields.io/badge/All-versions-2b2b33?style=for-the-badge"></a>
 </p>
 <p align="center">
   <a href="https://discord.gg/xXEHj8Sx8X"><img alt="Join the Discord" src="https://img.shields.io/badge/Discord-join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
@@ -272,7 +272,7 @@ There will be weekly updates at minimum, whether it's bug patches, improvement t
 TGS Motion is a young project. Please know these before you rely on it:
 
 - **Some Alight Motion effects are still missing.** - Please if you're able to, make sure to make an issue for anything that isn't implemented correctly or is broken. If you can't or don't want to use GitHub issues, use the [bug report form](https://forms.gle/6bY8KBPMKc2iUypV6) instead.
-- **It's a new project, so it needs lots of feedback.** Tell us what breaks, what is confusing and what is missing: [GitHub issues](https://github.com/Comett1225/TGS Motion/issues), the [bug report form](https://forms.gle/6bY8KBPMKc2iUypV6) or the [feature request form](https://forms.gle/5ZohVpB2eBPvzhu4A). Check the [roadmap](https://github.com/sina1547/Alight-Motion-TGS/releases/roadmap.html) before suggesting something, it might already be planned.
+- **It's a new project, so it needs lots of feedback.** Tell us what breaks, what is confusing and what is missing: [GitHub issues](https://github.com/sina1547/Alight-Motion-TGS/issues), the [bug report form](https://forms.gle/6bY8KBPMKc2iUypV6) or the [feature request form](https://forms.gle/5ZohVpB2eBPvzhu4A). Check the [roadmap](https://github.com/sina1547/Alight-Motion-TGS/releases/roadmap.html) before suggesting something, it might already be planned.
 
 ## Why?
 
@@ -301,7 +301,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
   (`-windows-x64-setup.exe`). Files made by other projects that ship inside the app are not signed with this certificate:
   the Java runtime's files are signed by JetBrains and Microsoft, and Skiko's `skiko-windows-x64.dll` (JetBrains) comes
   unsigned from its project.
-- **Committers and reviewers:** the [repository](https://github.com/Comett1225/TGS Motion) owner. Changes from anyone else
+- **Committers and reviewers:** the [repository](https://github.com/sina1547/Alight-Motion-TGS) owner. Changes from anyone else
   come as pull requests and are reviewed by the owner before they are merged.
 - **Approvers:** the repository owner approves every release signing request by hand.
 - **Privacy:** see the [privacy policy](PRIVACY.md) and the [code signing page](https://github.com/sina1547/Alight-Motion-TGS/releases/code-signing.html).
@@ -316,10 +316,10 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. To repo
 Thanks to [TrueMotion](https://github.com/Mushroom65/TrueMotion) by Mushroom65, a project based on TGS Motion, for feature
 ideas, including the Particles effect planned for 4.4.
 
-Thanks to [Absent Motion Pro](https://github.com/duplexspy/TGS Motion-pro) by duplexspy, a project based on TGS Motion,
+Thanks to [Absent Motion Pro](https://github.com/duplexspy/AbsentMotion-pro) by duplexspy, a project based on TGS Motion,
 for suggesting online font search.
 
-Thanks to [dexkaua](https://github.com/dexkaua/TGS Motionteste/tree/codex/font-library-desktop) for the desktop font library
+Thanks to [dexkaua](https://github.com/dexkaua/AbsentMotionteste/tree/codex/font-library-desktop) for the desktop font library
 work that informed the font import fixes.
 
 Thanks to platinumcm ([discord.gg/devizon](https://discord.gg/devizon)) for the preview cache and editing speed-ups they measured
@@ -329,7 +329,7 @@ and shared, and for the ideas behind the sharp paused frame, the Smart Edge mask
 
 TGS Motion 5.5 and later is released under the [Apache License 2.0](LICENSE). You may use, change and share it, also in
 closed-source apps, as long as you keep [`NOTICE`](NOTICE) and show its credit, "Based on TGS Motion by the TGS Motion
-authors, https://github.com/Comett1225/TGS Motion", where your app lists licences or credits. Versions 5.0 to 5.4.6 were
+authors, https://github.com/sina1547/Alight-Motion-TGS", where your app lists licences or credits. Versions 5.0 to 5.4.6 were
 released under the GNU General Public License v3.0 (GPL-3.0) and stay under it; 4.x and earlier were released under the
 Apache License 2.0. Some media decoders in FFamp are based on FFmpeg and stay under the LGPL (listed in FFamp's
 `LGPL_FILES.md`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the third-party software it uses (Skia,
