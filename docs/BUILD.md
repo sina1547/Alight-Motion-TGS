@@ -1,4 +1,4 @@
-# Building AbsentMotion
+# Building TGS Motion
 
 From a fresh checkout to a running Android app and the release files. The project is a Kotlin/Compose user interface
 with a C++ engine on top of Skia, which is built from source.
@@ -34,7 +34,7 @@ About 15 GB free (Skia with its dependencies, the Gradle cache, the Android SDK 
 | C++ compiler | `clang++` (the Xcode command line tools, or the `clang` package) | The host tests in `tools/check.sh`. |
 | git | system | Fetching Skia and its dependencies. |
 
-The Gradle wrapper downloads **Gradle 9.8.2** itself. The build files pin the Android Gradle Plugin 9.4.1, Kotlin 2.4.21
+The Gradle wrapper downloads **Gradle 9.8.1** itself. The build files pin the Android Gradle Plugin 9.4.1, Kotlin 2.5.0
 and the Compose BOM 2026.09.00.
 
 **Homebrew:**
@@ -154,7 +154,7 @@ Outputs: `android/build/outputs/apk/<flavour>/<type>/app-<flavour>-<type>.apk`, 
   `tools/smoke_check.py` and `tools/compat/export_smoke.py` (GIF and MP4) on it and deletes it again.
 - **The 32-bit Compatible build (`compat32`):** the `compat` build for 32-bit ARM (`armeabi-v7a`, `minSdk = 26`), for phones with a 32-bit system
   such as many Android Go phones, on any Android from 8. Same sources, features, app id and key; the updater names its file
-  `AbsentMotion-<version>-compatible-32bit.apk`. CMake links `out/android-arm-compat` when `ANDROID_ABI` is `armeabi-v7a`; the NEON paths of
+  `TGS Motion-<version>-compatible-32bit.apk`. CMake links `out/android-arm-compat` when `ANDROID_ABI` is `armeabi-v7a`; the NEON paths of
   `absent_bg` and the faster caption library are arm64 only, so 32-bit runs the portable code. Apple silicon cannot run 32-bit ARM, so emulators
   there cannot run it: check it with `tools/api_floor.py --abi armeabi-v7a --min 26` and `tools/apk_check.py`, and test it on a real 32-bit phone.
 - **Drawing back ends:** the engine (`shared/cpp/engine.cpp`) starts Skia's Graphite on Vulkan 1.1. When Vulkan cannot start, or when
@@ -183,7 +183,7 @@ Outputs: `android/build/outputs/apk/<flavour>/<type>/app-<flavour>-<type>.apk`, 
   `AM_PACKAGE=<app id>` points the device tools at a debug copy installed under another app id (an `applicationIdSuffix`), so a
   device that has the real app can be tested without touching it.
 - **A test copy beside the real app:** add `-PamTest=true` to any Android build (for example
-  `./gradlew -PamTest=true :app:assembleFossDebug`). The APK is `app.absentmotion.test`, named **AbsentMotion Test**, with `-test` after the
+  `./gradlew -PamTest=true :app:assembleFossDebug`). The APK is `app.absentmotion.test`, named **TGS Motion Test**, with `-test` after the
   version. It installs next to the normal app with its own projects and settings, so a test build never touches the real one, and it cannot
   update itself. Pair it with `AM_PACKAGE=app.absentmotion.test` for the device tools.
 
@@ -227,7 +227,7 @@ The unit test tasks name what the tests read as inputs (the shared assets and te
 `version.properties`), so Gradle runs the tests again when one of those changes and skips them otherwise. A test that reads another file needs
 its own `inputs` line in `android/build.gradle.kts` or `pc/build.gradle.kts`.
 
-`tools/publish_check.sh` also refuses a commit or tag that is not signed as `AbsentMotion <noreply@absentmotion.invalid>` (commits made on
+`tools/publish_check.sh` also refuses a commit or tag that is not signed as `TGS Motion <noreply@absentmotion.invalid>` (commits made on
 GitHub's website carry GitHub as committer), an attribution line (`Co-Authored-By:`) in a commit or tag message, a link whose target names a
 refused word, and a file name it cannot read back (a quote, a backslash or a control character).
 
@@ -236,10 +236,10 @@ version), runs `tools/check.sh --quick` so that a missing changelog or a failing
 of every flavour (signed as described in section 6), runs the full `tools/check.sh` against those builds, and then `tools/api_floor.py`,
 `tools/apk_check.py` and `tools/publish_check.sh --apk` on every APK. When a step fails, a bumped version is put back. Results:
 
-- `build/release/AbsentMotion-<version>-foss.apk` (the `foss` flavour; 4.x Play installs update to this file, see below)
-- `build/release/AbsentMotion-<version>-compatible.apk` (the `compat` flavour, Android 8 to 12)
-- `build/release/AbsentMotion-<version>-compatible-32bit.apk` (the `compat32` flavour, phones with a 32-bit system, Android 8 or newer)
-- `build/release/AbsentMotion-<version>-foss-x86_64.apk` and `-compatible-x86_64.apk` (the same two for `x86_64`: Chromebooks with Intel or AMD chips)
+- `build/release/TGS Motion-<version>-foss.apk` (the `foss` flavour; 4.x Play installs update to this file, see below)
+- `build/release/TGS Motion-<version>-compatible.apk` (the `compat` flavour, Android 8 to 12)
+- `build/release/TGS Motion-<version>-compatible-32bit.apk` (the `compat32` flavour, phones with a 32-bit system, Android 8 or newer)
+- `build/release/TGS Motion-<version>-foss-x86_64.apk` and `-compatible-x86_64.apk` (the same two for `x86_64`: Chromebooks with Intel or AMD chips)
 
 The in-app updater picks the file by flavour and, for `foss` and `compat`, adds `-x86_64` when the device's first ABI (`Build.SUPPORTED_ABIS`)
 is `x86_64`; a release without that file only links to the release page.
@@ -282,7 +282,7 @@ FFamp's H.264 decoder. The app reads, plays, exports and converts media with FFa
     cd pc
     ./gradlew run                    # start the app
     ./gradlew test                   # desktop tests
-    ./gradlew createDistributable    # AbsentMotion.app / the Windows or Linux app folder
+    ./gradlew createDistributable    # TGS Motion.app / the Windows or Linux app folder
 
 **Linux.** `linux/Dockerfile` is the build machine: Ubuntu 24.04 with Temurin 21.0.13, clang 18, CMake, Ninja, patchelf,
 `dpkg-deb`, Xvfb, Mesa's software Vulkan driver (so the tests also run the Vulkan path) and appimagetool 1.9.1 with the AppImage
@@ -303,7 +303,7 @@ any such checkout through `SKIA_DIR`), and applies the patches in `tools/skia-pa
 source can be read-only when `SKIA_OUT` points elsewhere and the patches are already applied).
 The native library links libstdc++ statically and `linux/native/glibc_compat.c` maps the C23 `strtol` and `scanf` names,
 `fmod` and `arc4random` that Ubuntu 24.04's headers pick to older glibc symbols, so the build needs only glibc 2.35 (Ubuntu
-22.04, Debian 12 or newer). `linux/package.sh` writes `pc/build/linux-release/AbsentMotion-<version>-linux-<arm64|x86_64>.deb`,
+22.04, Debian 12 or newer). `linux/package.sh` writes `pc/build/linux-release/TGS Motion-<version>-linux-<arm64|x86_64>.deb`,
 `.AppImage` and `.tar.gz` (`linux/README.md` lists what it changes in the Compose `.deb` and what the start script
 `linux/start.sh` and the per-user `linux/install.sh` in the `.tar.gz` do). The `.deb` installs to `/opt/absentmotion`
 with a menu entry and the `.absproj` file type. The packaging tasks always run again, because Compose does not notice
@@ -349,14 +349,14 @@ restart. It saves the open project, closes, replaces itself and opens again. Not
 
 | System | Installed by | What the update installs | How it is applied |
 |---|---|---|---|
-| Windows | the setup (`-windows-x64-setup.exe`) | `AbsentMotion-<v>-windows-x64.ampack` | a copy of the installed `AbsentMotionSetup.exe` runs with `--update`: it unpacks and checks the new version next to the app, waits for the app to close, swaps the folders and opens the app again (`windows/README.md`) |
-| Windows, installed from an MSI (5.4.3 and older) | per-user MSI | from 5.3: `AbsentMotion-<v>-windows-x64-setup.exe`; 5.0.3 to 5.2.3: none, releases no longer carry an MSI | from 5.3 the downloaded setup runs with `--update` and moves the install off Windows Installer; 5.0.3 to 5.2.3 download the setup and open it, and the setup takes over the MSI install |
-| macOS | DMG, app in a user-writable folder | `AbsentMotion-<v>-macos-<arch>-update.zip` (the signed `.app`, made with `ditto -c -k --keepParent`) | the app is unpacked next to the installed one, checked with `codesign --verify`, then a shell script swaps the folders and runs `open` |
-| Linux, user install (`install.sh`) | `.tar.gz` | `AbsentMotion-<v>-linux-<arch>.tar.gz` | the folder `~/.local/opt/absentmotion` is swapped and `install.sh` refreshes the menu entry |
-| Linux AppImage | `.AppImage` | `AbsentMotion-<v>-linux-<arch>.AppImage` | the file is replaced in place |
-| Linux `.deb` | package | `AbsentMotion-<v>-linux-<arch>.deb` | after the app has closed, `pkexec apt-get install -y <file>` asks for the password in the system dialog and the app is started again; without `pkexec` the file is opened for the package installer |
+| Windows | the setup (`-windows-x64-setup.exe`) | `TGS Motion-<v>-windows-x64.ampack` | a copy of the installed `TGS MotionSetup.exe` runs with `--update`: it unpacks and checks the new version next to the app, waits for the app to close, swaps the folders and opens the app again (`windows/README.md`) |
+| Windows, installed from an MSI (5.4.3 and older) | per-user MSI | from 5.3: `TGS Motion-<v>-windows-x64-setup.exe`; 5.0.3 to 5.2.3: none, releases no longer carry an MSI | from 5.3 the downloaded setup runs with `--update` and moves the install off Windows Installer; 5.0.3 to 5.2.3 download the setup and open it, and the setup takes over the MSI install |
+| macOS | DMG, app in a user-writable folder | `TGS Motion-<v>-macos-<arch>-update.zip` (the signed `.app`, made with `ditto -c -k --keepParent`) | the app is unpacked next to the installed one, checked with `codesign --verify`, then a shell script swaps the folders and runs `open` |
+| Linux, user install (`install.sh`) | `.tar.gz` | `TGS Motion-<v>-linux-<arch>.tar.gz` | the folder `~/.local/opt/absentmotion` is swapped and `install.sh` refreshes the menu entry |
+| Linux AppImage | `.AppImage` | `TGS Motion-<v>-linux-<arch>.AppImage` | the file is replaced in place |
+| Linux `.deb` | package | `TGS Motion-<v>-linux-<arch>.deb` | after the app has closed, `pkexec apt-get install -y <file>` asks for the password in the system dialog and the app is started again; without `pkexec` the file is opened for the package installer |
 | macOS in a protected folder, Windows without a launcher path | manual | the usual installer, opened for the user | as before (open the file) |
-| Android | APK | `AbsentMotion-<v>-foss.apk` and the other APKs | `PackageInstaller` with `USER_ACTION_NOT_REQUIRED`: no dialog on Android 12+ when the OS allows it, a notification opens the app afterwards |
+| Android | APK | `TGS Motion-<v>-foss.apk` and the other APKs | `PackageInstaller` with `USER_ACTION_NOT_REQUIRED`: no dialog on Android 12+ when the OS allows it, a notification opens the app afterwards |
 
 The helper scripts are small and live in the app (`DeskUpdateInstall.kt`), so every release carries the updater that installs
 the next one. A release that needs a newer updater sets `minUpdater` in the signed list; older apps then tell the user to
