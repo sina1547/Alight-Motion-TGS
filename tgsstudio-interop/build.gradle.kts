@@ -23,7 +23,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            kotlin.directories += layout.buildDirectory.dir("generated/tgsstudio-interop/kotlin").get().asFile
+            kotlin.directories.add(layout.buildDirectory.dir("generated/tgsstudio-interop/kotlin").get().asFile.absolutePath)
         }
     }
 
