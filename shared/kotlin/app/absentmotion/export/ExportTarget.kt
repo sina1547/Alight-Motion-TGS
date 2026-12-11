@@ -94,6 +94,7 @@ internal fun ExportKind.outputMime(settings: ExportSettings): String = when (thi
     ExportKind.FrameAs, ExportKind.Sequence -> settings.image.mime
     ExportKind.Package -> "application/octet-stream"
     ExportKind.Xml -> "text/xml"
+    ExportKind.Tgs -> "application/x-tgsticker"
 }
 
 internal fun exportSpaceAt(dir: File, location: String = dir.path, useParent: Boolean = true): ExportSpace =
