@@ -125,7 +125,7 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - Timeline: while a clip is trimmed or moved, the top of the timeline shows its Start, End and Duration, its In and Out points in the source, and the Change in length.
 
 ### Changed
-- Licence: 5.5 and later are released under the Apache License 2.0, with a NOTICE whose credit ("Based on TGS Motion by the TGS Motion authors") must be kept and shown by anyone who builds on TGS Motion. 5.0 to 5.4.6 stay under GPL-3.0. FFamp's own code is Apache-2.0 too; its FFmpeg-based decoders, LAME, mpg123 and libde265 stay under the LGPL.
+- Licence: 5.5 and later are released under the Apache License 2.0, with a NOTICE whose credit ("Based on AbsentMotion by the AbsentMotion authors") must be kept and shown by anyone who builds on this project. 5.0 to 5.4.6 stay under GPL-3.0. FFamp's own code is Apache-2.0 too; its FFmpeg-based decoders, LAME, mpg123 and libde265 stay under the LGPL.
 
 - Export: FFamp's own H.264 encoder replaces x264 where a device has no encoder of its own; the graphics card's encoder is used first everywhere; Linux exports H.264 on the graphics card (VA-API); H.265 / HEVC uses only the device's own encoder and the app says when there is none; FFamp's own MPEG-4 Part 2 (DivX, Xvid) and MPEG-1/2 decoders replace Xvid and libmpeg2.
 - The Edit Drawing panel opens taller and slides up and down.
