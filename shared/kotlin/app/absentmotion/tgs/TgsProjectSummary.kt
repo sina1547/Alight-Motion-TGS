@@ -1,6 +1,5 @@
 package app.absentmotion.tgs
 
-/** Small immutable metadata view used by import/open flows without discarding the editable document. */
 data class TgsProjectSummary(
     val title: String,
     val width: Int,
