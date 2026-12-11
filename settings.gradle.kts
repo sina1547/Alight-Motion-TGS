@@ -12,7 +12,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "AbsentMotion"
+rootProject.name = "TGS Motion"
 include(":app", ":document", ":parser", ":renderer", ":editor", ":export", ":tgsstudio-interop")
 project(":app").projectDir = file("android")
 project(":document").projectDir = file("tgsstudio-source/document")
