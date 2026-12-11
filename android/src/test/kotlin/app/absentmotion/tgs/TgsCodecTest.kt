@@ -1,9 +1,6 @@
 package app.absentmotion.tgs
 
-import app.absentmotion.tgs.json.JsonObj
-import app.absentmotion.tgs.json.JsonStr
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
