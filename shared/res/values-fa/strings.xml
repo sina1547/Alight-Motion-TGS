@@ -527,6 +527,7 @@
     <string name="home_create_project_failed">پروژه ساخته نشد. مقداری از فضای ذخیره‌سازی را آزاد کنید.</string>
     <string name="home_import_failed">وارد کردن ناموفق بود\n%1$s</string>
     <string name="home_import_project_row">وارد کردن پروژه (XML, .absproj)</string>
+    <string name="home_import_tgs">وارد کردن فایل TGS تلگرام</string>
     <string name="home_import_link_row">وارد کردن پیوند یا کد QR</string>
     <string name="home_import_asset_row">وارد کردن دارایی (XML, .absproj)</string>
     <string name="home_import_pill_one">‏%1$s وارد شد</string>
@@ -2215,6 +2216,8 @@
     <string name="layer_tool_model_options">تنظیمات مدل</string>
     <string name="export_kind_audio_only">فقط صدا</string>
     <string name="export_kind_xml">XML</string>
+    <string name="export_kind_tgs">استیکر تلگرام (TGS)</string>
+    <string name="export_tgs_invalid">خروجی TGS انجام نشد: %1$s</string>
     <string name="export_not_available">در دسترس نیست</string>
     <string name="export_nothing_title">چیزی برای خروجی نیست</string>
     <string name="export_not_supported_title">پشتیبانی نمی‌شود</string>
