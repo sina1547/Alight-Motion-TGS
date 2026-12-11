@@ -135,7 +135,6 @@ import java.io.File
 import app.absentmotion.ui.editor.MediaPicks
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.enterZoom
-import app.absentmotion.tgs.TgsCodec
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.home.HomeProjectFileTypes
 
