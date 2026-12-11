@@ -4,10 +4,6 @@ import app.absentmotion.tgs.json.JsonArr
 import app.absentmotion.tgs.json.JsonObj
 import app.absentmotion.tgs.json.JsonValue
 
-/**
- * Lossless editable Lottie/TGS document wrapper.
- * The JSON tree remains authoritative so unsupported Lottie features are never discarded.
- */
 class TgsDocument(val root: JsonObj) {
     init { require(root.arr("layers") != null) { "Not a Lottie animation: missing 'layers' array" } }
 
