@@ -75,6 +75,8 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".TgsEditorActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".ImportActivity"
             android:exported="true"
