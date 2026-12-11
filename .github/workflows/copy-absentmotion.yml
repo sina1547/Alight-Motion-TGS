@@ -7,7 +7,6 @@ on:
       - .github/workflows/copy-absentmotion.yml
 permissions:
   contents: write
-  workflows: write
 jobs:
   copy:
     runs-on: ubuntu-latest
@@ -24,7 +23,7 @@ jobs:
           set -euo pipefail
           tmp="$RUNNER_TEMP/absentmotion"
           git clone --depth 1 https://github.com/Comett1225/AbsentMotion.git "$tmp"
-          rsync -a --delete --exclude='.git' "$tmp/" "$GITHUB_WORKSPACE/"
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/**' "$tmp/" "$GITHUB_WORKSPACE/"
           test -f LICENSE
           test -f NOTICE
           test -f settings.gradle.kts || test -f settings.gradle
