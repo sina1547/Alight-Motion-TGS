@@ -67,6 +67,14 @@ jobs:
         with:
           name: foss-apk
           path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+      - name: Build installable debug APK
+        run: ./gradlew :app:assembleFossDebug --no-daemon
+      - name: Verify debug APK signature
+        run: "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose android/build/outputs/apk/foss/debug/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: foss-debug-signed-apk
+          path: android/build/outputs/apk/foss/debug/*.apk
       - name: Check the lowest Android version the native libraries need
         run: python3 tools/api_floor.py android/build/outputs/apk/foss/release/*.apk
 
