@@ -35,7 +35,7 @@ android {
     defaultConfig {
         applicationId = if (testCopy) "app.absentmotion.test" else "app.absentmotion"
         if (testCopy) versionNameSuffix = "-test"
-        manifestPlaceholders["appLabel"] = if (testCopy) "Alight Motion TGS Test" else "Alight Motion TGS"
+        manifestPlaceholders["appLabel"] = if (testCopy) "TGS Motion Test" else "TGS Motion"
         minSdk = 33
         targetSdk = 37
         versionCode = appVersion.getProperty("versionCode").toInt()
