@@ -23,6 +23,7 @@ import app.absentmotion.model.mediaName
 import app.absentmotion.model.storedMediaUris
 import app.absentmotion.model.writeUtf8
 import app.absentmotion.model.xmlBytes
+import ir.sina.tgsstudio.AbsentMotionTgsInterop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -123,6 +124,15 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
                         save(saved, null, "$name.xml", "text/xml") { it.writeUtf8(scene::writeXml) }
                         ExportResult(saved, "text/xml", store.location("Documents/$AppFolder"))
                     }
+                    ExportKind.Tgs -> {
+                        val bytes = try {
+                            makeTgs(scene, name)
+                        } catch (error: IllegalArgumentException) {
+                            throw ExportError(txt(R.string.export_tgs_invalid, error.message ?: "Unsupported project content."), error)
+                        }
+                        save(saved, null, "$name.tgs", "application/x-tgsticker", targetFor(kind)) { it.write(bytes) }
+                        ExportResult(saved, "application/x-tgsticker", store.location("Documents/$AppFolder"))
+                    }
                     ExportKind.Package -> {
                         val effects = if (includeAddedEffects) withContext(Dispatchers.IO) {
                             val added = AddedEffectStore(context.filesDir)
@@ -147,6 +157,7 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
     suspend fun measureBytes(kind: ExportKind, scene: Scene, s: ExportSettings, frame: Int, community: CommunityDetails? = null, includeAddedEffects: Boolean = true): Long = withContext(Dispatchers.Default) {
         when (kind) {
             ExportKind.Xml -> scene.savedNode().xmlBytes()
+            ExportKind.Tgs -> makeTgs(scene, scene.title).size.toLong()
             ExportKind.Frame, ExportKind.FrameAs -> {
                 val shape = if (kind == ExportKind.Frame) s.copy(image = ImageKind.Png) else s
                 checkPicture(scene.width, scene.height)
@@ -165,6 +176,9 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
             else -> error("${kind.name} is measured elsewhere")
         }
     }
+
+    private fun makeTgs(scene: Scene, name: String): ByteArray =
+        AbsentMotionTgsInterop.fromAbsentMotionProject(scene.toXml().toByteArray(Charsets.UTF_8), name).tgsBytes
 
     private fun streamLength(uri: String): Long? =
         runCatching { context.contentResolver.openAssetFileDescriptor(Uri.parse(uri), "r")?.use { it.length } }.getOrNull()?.takeIf { it >= 0 }
