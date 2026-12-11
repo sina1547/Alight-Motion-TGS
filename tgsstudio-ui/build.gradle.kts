@@ -16,7 +16,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions { jvmTarget = "17" }
 
     buildFeatures {
         compose = true
@@ -25,8 +24,8 @@ android {
 
     sourceSets {
         getByName("main") {
-            java.srcDir("../tgsstudio-source/app/src/main/kotlin")
-            res.srcDir("../tgsstudio-source/app/src/main/res")
+            kotlin.directories += "../tgsstudio-source/app/src/main/kotlin"
+            res.directories += "../tgsstudio-source/app/src/main/res"
         }
     }
 }
