@@ -25,11 +25,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: false
+      - name: Configure Git workspace trust
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Restore pinned TGS Studio engine
         run: |
           git submodule update --init --depth 1 vendor/tgsstudio
-      - name: Configure Git workspace trust
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -68,6 +68,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: false
+      - name: Configure Git workspace trust
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install Android SDK
         run: |
           mkdir -p "$ANDROID_HOME/cmdline-tools"
