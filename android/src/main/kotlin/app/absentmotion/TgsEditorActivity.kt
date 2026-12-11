@@ -1,7 +1,5 @@
 package app.absentmotion
 
-import android.app.Activity
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -25,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -38,10 +35,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * First native TGS workspace: edits the lossless Lottie layer tree and exports a valid
- * Telegram gzip document. Unsupported Lottie properties remain untouched in the JSON tree.
- */
 class TgsEditorActivity : ComponentActivity() {
     private var document by mutableStateOf<TgsDocument?>(null)
     private var failure by mutableStateOf<String?>(null)
@@ -155,7 +148,7 @@ class TgsEditorActivity : ComponentActivity() {
         lifecycleScope.launch {
             runCatching {
                 withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.use(TgsCodec::read)
+                    contentResolver.openInputStream(uri)?.use { stream -> TgsCodec.read(stream) }
                         ?: error("Cannot read the selected file")
                 }
             }.onSuccess { document = it }
