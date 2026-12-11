@@ -5,6 +5,7 @@ on:
     branches:
       - integration/absentmotion-base
       - feature/tgsstudio-ui-build-fixes-2026-12-11
+      - release
 
 permissions:
   contents: write
@@ -141,7 +142,7 @@ jobs:
           path: android/build/outputs/apk/foss/debug/Alight-Motion-TGS-v*.apk
           if-no-files-found: error
       - name: Publish direct APK download
-        if: github.ref == 'refs/heads/integration/absentmotion-base'
+        if: github.ref == 'refs/heads/release'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: tgsstudio-build-${{ github.run_number }}
