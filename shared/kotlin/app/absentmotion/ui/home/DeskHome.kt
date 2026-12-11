@@ -145,6 +145,7 @@ internal fun DeskHome(
     onCollect: ((String) -> Unit)? = null,
     engine: (() -> app.absentmotion.engine.EngineThread)? = null,
     onImportLink: () -> Unit = {},
+    onImportTgs: (() -> Unit)? = null,
     dropEnabled: Boolean = true,
 ) {
     var projects by remember { mutableStateOf<List<ProjectInfo>>(emptyList()) }
@@ -216,8 +217,9 @@ internal fun DeskHome(
                         DeskSection.Tools -> ToolsTab(Modifier, store, settings, customizingTools, { customizingTools = it }, onImportLink = onImportLink) { id -> version++; onOpen(id) }
                         DeskSection.Community -> CommunityTab(Modifier.fillMaxSize(), engine) { onImportFiles(listOf(Uri.fromFile(it))) }
                         else -> Column(Modifier.fillMaxSize()) {
-                            if (app.absentmotion.platform.PlatformFeatures.desktop || settings.xmlUpload) HomeImportRow(
+                            if (app.absentmotion.platform.PlatformFeatures.desktop || settings.xmlUpload || (!assets && onImportTgs != null)) HomeImportRow(
                                 assets, importToSection, Modifier.padding(start = GridPad, end = GridPad, top = 8.dp).then(WideCard), onImportLink,
+                                onTgsClick = if (!assets) onImportTgs else null,
                             )
                             ProjectsPane(
                                 Modifier.weight(1f), shown, loaded, assets, query, settings, version, selected, { selected = it },
