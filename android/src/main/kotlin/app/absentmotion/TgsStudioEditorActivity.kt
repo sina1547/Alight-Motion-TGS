@@ -19,11 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.lifecycleScope
+import androidx.compose.ui.unit.dp
 import ir.sina.tgsstudio.data.AppPrefs
-import ir.sina.tgsstudio.data.ProjectInfo
 import ir.sina.tgsstudio.data.ProjectStore
-import ir.sina.tgsstudio.document.LottieDocument
 import ir.sina.tgsstudio.editor.EditorSession
 import ir.sina.tgsstudio.parser.TgsCodec
 import ir.sina.tgsstudio.ui.EditorScreen
@@ -88,7 +86,7 @@ class TgsStudioEditorActivity : ComponentActivity() {
                     } else {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             if (failure == null) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(androidx.compose.ui.unit.dp(12))) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     CircularProgressIndicator()
                                     Text("Opening TGS in TGS Studio…")
                                 }
