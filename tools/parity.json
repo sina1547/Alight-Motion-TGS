@@ -1747,6 +1747,10 @@
     }
   ],
   "android_only": {
+    "app/absentmotion/TgsEditorActivity.kt": {
+      "desktop": null,
+      "reason": "Android TGS document editor entry point; desktop uses its separate editor shell and has no Android Activity counterpart."
+    },
     "app/absentmotion/platform/Peripherals.kt": {
       "desktop": null,
       "feature": "plat.keyboard",
