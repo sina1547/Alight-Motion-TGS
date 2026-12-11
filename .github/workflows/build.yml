@@ -18,6 +18,8 @@ on:
         default: '3'
   pull_request:
   push:
+    branches:
+      - integration/absentmotion-base
     tags:
       - 'v*'
 
