@@ -51,10 +51,17 @@ import kotlinx.coroutines.sync.withLock
 internal val HomeProjectFileTypes = arrayOf("text/xml", "application/xml", "application/zip", "application/json", "application/gzip", "application/x-tgsticker", "application/octet-stream")
 
 @Composable
-internal fun HomeImportRow(assets: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier, onLink: (() -> Unit)? = null) {
+internal fun HomeImportRow(
+    assets: Boolean,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    onLink: (() -> Unit)? = null,
+    onTgsClick: (() -> Unit)? = null,
+) {
     val link = onLink?.takeIf { !assets }
     Row(modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onClick != null) HomeImportButton(HomeIcons.ImportFile, stringResource(if (assets) R.string.home_import_asset_row else R.string.home_import_project_row), Modifier.weight(1f), onClick)
+        if (onTgsClick != null && !assets) HomeImportButton(HomeIcons.ImportFile, stringResource(R.string.home_import_tgs), Modifier.weight(1f), onTgsClick)
         if (link != null) HomeImportButton(HomeIcons.Link, stringResource(R.string.home_import_link_row), Modifier.weight(1f), link)
     }
 }
