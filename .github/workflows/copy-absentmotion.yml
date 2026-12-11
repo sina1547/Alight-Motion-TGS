@@ -7,6 +7,7 @@ on:
       - .github/workflows/copy-absentmotion.yml
 permissions:
   contents: write
+  workflows: write
 jobs:
   copy:
     runs-on: ubuntu-latest
