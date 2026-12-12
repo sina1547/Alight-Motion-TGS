@@ -9,6 +9,7 @@ on:
       - feature/tgs-motion-release-2026-12-11
       - fix/tgs-motion-ci-release-2026-12-12
       - fix/tgs-import-path-geometry-2026-12-12
+      - fix/tgs-import-timeline-geometry-gradient
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
