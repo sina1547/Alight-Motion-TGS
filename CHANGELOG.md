@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.12] - 2026-12-12
+
+### Fixed
+- Restores native rectangle, ellipse, rounded-rectangle, star and polygon geometry during TGS import so supported shape layers render on the canvas and produce project previews.
+
+
 ## [5.5.10] - 2026-12-11
 
 ### Added
