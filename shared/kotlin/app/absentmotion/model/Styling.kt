@@ -134,7 +134,18 @@ object StyleColors {
 
 fun formatNumber(v: Float): String = floatText(v)
 
-data class GradientStyle(val type: String, val startColor: Int, val endColor: Int, val x0: Float, val y0: Float, val x1: Float, val y1: Float)
+data class GradientStop(val position: Float, val color: Int)
+
+data class GradientStyle(
+    val type: String,
+    val startColor: Int,
+    val endColor: Int,
+    val x0: Float,
+    val y0: Float,
+    val x1: Float,
+    val y1: Float,
+    val stops: List<GradientStop> = listOf(GradientStop(0f, startColor), GradientStop(1f, endColor)),
+)
 
 val Layer.gradient: GradientStyle
     get() {
@@ -145,21 +156,37 @@ val Layer.gradient: GradientStyle
         }
         val a = point("start", 0f, 0f)
         val b = point("end", 1f, 1f)
-        return GradientStyle(g?.get("type") ?: "linear", parseColor(g?.get("startColor")) ?: StyleColors.Black,
-            parseColor(g?.get("endColor")) ?: StyleColors.White, a.first, a.second, b.first, b.second)
+        val fallbackStart = parseColor(g?.get("startColor")) ?: StyleColors.Black
+        val fallbackEnd = parseColor(g?.get("endColor")) ?: StyleColors.White
+        val parsedStops = g?.get("stops")?.split(';')?.mapNotNull { entry ->
+            val parts = entry.split(':', limit = 2)
+            val position = parts.getOrNull(0)?.trim()?.toFloatOrNull()?.takeIf { it.isFinite() } ?: return@mapNotNull null
+            val color = parseColor(parts.getOrNull(1)) ?: return@mapNotNull null
+            GradientStop(position.coerceIn(0f, 1f), color)
+        }?.sortedBy { it.position }.orEmpty()
+        val stops = parsedStops.takeIf { it.size >= 2 }
+            ?: listOf(GradientStop(0f, fallbackStart), GradientStop(1f, fallbackEnd))
+        return GradientStyle(g?.get("type") ?: "linear", stops.first().color, stops.last().color,
+            a.first, a.second, b.first, b.second, stops)
     }
 
-fun Layer.withGradient(g: GradientStyle): Layer = copy(
-    node = node.withChild(
-        "gradient",
-        XmlNode(
+fun Layer.withGradient(g: GradientStyle): Layer {
+    val stops = g.stops.sortedBy { it.position }.take(9).let {
+        if (it.size >= 2) it else listOf(GradientStop(0f, g.startColor), GradientStop(1f, g.endColor))
+    }
+    return copy(
+        node = node.withChild(
             "gradient",
-            linkedMapOf(
-                "type" to g.type, "startColor" to formatColor(g.startColor), "endColor" to formatColor(g.endColor),
-                "start" to "${g.x0},${g.y0}", "end" to "${g.x1},${g.y1}",
+            XmlNode(
+                "gradient",
+                linkedMapOf(
+                    "type" to g.type, "startColor" to formatColor(stops.first().color), "endColor" to formatColor(stops.last().color),
+                    "stops" to stops.joinToString(";") { "${formatNumber(it.position)}:${formatColor(it.color)}" },
+                    "start" to "${g.x0},${g.y0}", "end" to "${g.x1},${g.y1}",
+                ),
             ),
         ),
-    ),
-)
+    )
+}
 
 internal fun strokeCapIndex(cap: String): Int = listOf("butt", "round", "square").indexOf(cap).takeIf { it >= 0 } ?: 1
