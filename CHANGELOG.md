@@ -8,6 +8,13 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.13] - 2026-12-12
+
+### Fixed
+- Restores nested and animated Lottie vector paths during TGS import, so editable Bezier geometry is retained instead of producing empty layers.
+- Applies nested shape-group transforms and parent-layer transforms in the native renderer; preserves layer visibility and compositing order.
+- Release publishing now requires a permanent keystore and verifies the APK certificate fingerprint, package, version and ARM64 native libraries before upload.
+
 ## [5.5.12] - 2026-12-12
 
 ### Fixed

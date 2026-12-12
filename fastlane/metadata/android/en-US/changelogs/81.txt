@@ -1,0 +1,1 @@
+Fixes Telegram TGS imports that previously opened with empty canvas previews. Nested static and animated Bezier vector paths are now retained, group transforms and parent-layer transforms are applied, and layer visibility and order are preserved. Release publishing now verifies a permanent signing certificate and ARM64 APK metadata.
