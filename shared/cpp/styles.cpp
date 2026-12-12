@@ -1520,9 +1520,11 @@ void DrawContent(SkCanvas* canvas, const std::vector<Layer>& siblings, const Lay
     const std::vector<std::pair<SkPath, float>> regions = copies
         ? CopyOutlines(l, *copies, [&](float at, const SkMatrix& placed) { return regionAt(at, placed, EdgePath(l, at), drawn); })
         : std::vector<std::pair<SkPath, float>>{{regionAt(t, m, Cropped(l, t, path), drawn), t}};
+    float minimumGradientAlpha = std::min(l.gradient.startColor[0], l.gradient.endColor[0]);
+    for (const auto& stop : l.gradient.stops) minimumGradientAlpha = std::min(minimumGradientAlpha, stop.color[0]);
     const auto seeThrough = [&](float at) {
         const bool fill = l.fillType == "color" ? ColorAt(l.fillColor, at, kWhite, alpha).fA < 1
-                        : l.fillType == "gradient" && std::min(l.gradient.startColor[0], l.gradient.endColor[0]) * alpha < 1;
+                        : l.fillType == "gradient" && minimumGradientAlpha * alpha < 1;
         return fill || (l.stroke.present && l.stroke.enabled && ColorAt(l.stroke.color, at, kBlack, alpha).fA < 1);
     };
     const bool hollow = std::any_of(regions.begin(), regions.end(), [&](const auto& r) { return seeThrough(r.second); }) ||
