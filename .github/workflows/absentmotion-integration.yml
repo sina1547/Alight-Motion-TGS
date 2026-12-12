@@ -74,7 +74,7 @@ jobs:
 
   android-apk:
     needs: verify
-    name: Build, sign and verify installable ARM64 APK
+    name: Build test APK and permanent-key release APK
     runs-on: ubuntu-latest
     timeout-minutes: 180
     container: debian:trixie
@@ -132,7 +132,7 @@ jobs:
         run: tools/build_skia.sh
       - name: Build installable debug APK
         run: ./gradlew :app:assembleFossDebug --no-daemon
-      - name: Verify APK signature
+      - name: Verify debug test APK signature
         run: |
           APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
@@ -145,18 +145,18 @@ jobs:
           APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$VERSION_NAME" && test -n "$VERSION_CODE" && test -n "$APK"
           "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
-      - name: Rename verified APK for direct download
+      - name: Rename debug test APK
         run: |
           VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
           VERSION_CODE="$(sed -n 's/^versionCode=//p' version.properties)"
           APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
-          mv "$APK" "android/build/outputs/apk/foss/debug/TGS-Motion-v${VERSION_NAME}_${VERSION_CODE}.apk"
+          mv "$APK" "android/build/outputs/apk/foss/debug/TGS-Motion-DEBUG-v${VERSION_NAME}_${VERSION_CODE}.apk"
           test -s "android/build/outputs/apk/foss/debug/TGS-Motion-v${VERSION_NAME}_${VERSION_CODE}.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: tgs-motion-arm64-debug-test
-          path: android/build/outputs/apk/foss/debug/TGS-Motion-v*.apk
+          path: android/build/outputs/apk/foss/debug/TGS-Motion-DEBUG-v*.apk
           if-no-files-found: error
       - name: Read APK release metadata
         id: app_version
@@ -242,7 +242,7 @@ jobs:
           BADGING="$("$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -F "package: name='app.absentmotion'"
           printf '%s\n' "$BADGING" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
-          unzip -l "$APK" | grep -q 'lib/arm64-v8a/'
+          unzip -l "$APK" | grep 'lib/arm64-v8a/' > /dev/null
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.ref == 'refs/heads/release'
         with:
