@@ -152,7 +152,7 @@ jobs:
           APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
           mv "$APK" "android/build/outputs/apk/foss/debug/TGS-Motion-DEBUG-v${VERSION_NAME}_${VERSION_CODE}.apk"
-          test -s "android/build/outputs/apk/foss/debug/TGS-Motion-v${VERSION_NAME}_${VERSION_CODE}.apk"
+          test -s "android/build/outputs/apk/foss/debug/TGS-Motion-DEBUG-v${VERSION_NAME}_${VERSION_CODE}.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: tgs-motion-arm64-debug-test
