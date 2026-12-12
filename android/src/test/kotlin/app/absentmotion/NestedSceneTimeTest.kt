@@ -81,4 +81,36 @@ class NestedSceneTimeTest {
         assertEquals(4, updated.gradient.stops.size)
     }
 
+
+    @Test fun tgsInteropPreservesTimelinePrimitivePlacementAndAllGradientStops() {
+        val json = """{"v":"5.5.0","fr":60,"ip":0,"op":180,"w":512,"h":512,"layers":[
+            {"ddd":0,"ind":1,"ty":4,"nm":"Gradient rectangle","sr":1,
+             "ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[256,256,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},
+             "ip":0,"op":180,"st":0,"bm":0,"shapes":[
+               {"ty":"gr","nm":"Group","it":[
+                 {"ty":"rc","d":1,"s":{"a":0,"k":[40,20]},"p":{"a":0,"k":[20,30]},"r":{"a":0,"k":0},"nm":"Rectangle"},
+                 {"ty":"gf","nm":"Gradient Fill","o":{"a":0,"k":100},"r":1,"bm":0,"t":1,
+                  "g":{"p":3,"k":{"a":0,"k":[0,1,0,0,0.5,0,1,0,1,0,0,1,0,1,0.5,1,1,1]}},
+                  "s":{"a":0,"k":[-100,0]},"e":{"a":0,"k":[100,0]}},
+                 {"ty":"tr","a":{"a":0,"k":[0,0]},"p":{"a":0,"k":[100,100]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}
+               ]}
+             ]}
+        ]}"""
+        val compressed = java.io.ByteArrayOutputStream().also { output ->
+            java.util.zip.GZIPOutputStream(output).use { it.write(json.toByteArray(Charsets.UTF_8)) }
+        }.toByteArray()
+
+        val converted = ir.sina.tgsstudio.AbsentMotionTgsInterop.toAbsentMotionProject(compressed, "Interop regression")
+        val xml = String(converted.projectXml, Charsets.UTF_8)
+        val scene = Scene.parse(xml)
+
+        assertEquals(1, converted.importedLayers)
+        assertEquals(60, scene.fps)
+        assertEquals(3000, scene.totalTime)
+        assertEquals(3000, scene.layers.single().endTime)
+        assertEquals("gradient", scene.layers.single().fillType)
+        assertEquals(3, scene.layers.single().gradient.stops.size)
+        assertTrue(xml.contains("""d="M 100.000000 120.000000"""))
+    }
+
 }
