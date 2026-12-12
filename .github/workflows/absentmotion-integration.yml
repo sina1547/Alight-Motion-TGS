@@ -72,6 +72,7 @@ jobs:
           if-no-files-found: ignore
 
   android-apk:
+    needs: verify
     name: Build, sign and verify installable ARM64 APK
     runs-on: ubuntu-latest
     timeout-minutes: 180
