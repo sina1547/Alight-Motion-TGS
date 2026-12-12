@@ -9,6 +9,7 @@ on:
       - feature/tgs-motion-release-2026-12-11
       - fix/tgs-motion-ci-release-2026-12-12
       - fix/tgs-import-path-geometry-2026-12-12
+      - ci/android-instrumentation-2026-12-12
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
@@ -264,3 +265,84 @@ jobs:
           name: TGS Motion v${{ steps.app_version.outputs.version_name }}
           prerelease: false
           files: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
+
+  android-instrumentation:
+    name: Android instrumentation on x86_64 emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_NDK: /usr/local/lib/android/sdk/ndk/30.0.16248370
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: true
+      - name: Install Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Restore pinned engine source submodules
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
+          git -C third_party/ncnn submodule update --init --recursive
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
+      - name: Prepare Gradle
+        run: |
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
+      - name: Build Skia for x86_64 emulator
+        run: tools/build_skia.sh x64
+      - name: Run Android instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          force-avd-creation: true
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-boot-timeout: 600
+          script: ./gradlew -PamAbi=x86_64 :app:connectedFossDebugAndroidTest --no-daemon
+      - name: Upload instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-instrumentation-reports
+          path: |
+            android/build/outputs/androidTest-results
+            android/build/reports/androidTests
+            android/build/outputs/logs
+          if-no-files-found: ignore
