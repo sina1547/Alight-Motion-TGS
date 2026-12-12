@@ -56,4 +56,43 @@ class TgsInteropImportTest {
         assertEquals(".circle", scene.layers.single { it.node["label"] == "Ellipse" }.node["s"])
         assertTrue(scene.layers.all { it.node.child("fillColor") != null })
     }
+
+    @Test
+    fun importsNestedAndAnimatedLottieBezierPathsIntoNativeSceneXml() {
+        val json = """
+            {
+              "v":"5.7.0","fr":60,"ip":0,"op":60,"w":512,"h":512,"nm":"Path import regression",
+              "layers":[{
+                "ty":4,"ind":1,"nm":"Vector artwork","ip":0,"op":60,
+                "ks":{"a":0,"k":{"a":[0,0],"p":[256,256],"s":[100,100],"r":0,"o":100}},
+                "shapes":[{
+                  "ty":"gr","nm":"Nested group","it":[
+                    {"ty":"sh","nm":"Animated path","ks":{"a":1,"k":[
+                      {"t":0,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[0,0],[10,0],[10,10]],"c":true}],"o":{"x":0.333,"y":0},"i":{"x":0.667,"y":1}},
+                      {"t":60,"s":[{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[0,0],[20,0],[20,20]],"c":true}]}
+                    ]}},
+                    {"ty":"sh","nm":"Static path","ks":{"a":0,"k":{"i":[[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0]],"v":[[30,30],[40,30],[40,40]],"c":true}}},
+                    {"ty":"fl","c":{"a":0,"k":[1,0,0,1]}},
+                    {"ty":"tr","a":{"a":0,"k":[0,0]},"p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}
+                  ]
+                }]
+              }]
+            }
+        """.trimIndent()
+        val compressed = ByteArrayOutputStream().also { output ->
+            GZIPOutputStream(output).use { it.write(json.toByteArray(Charsets.UTF_8)) }
+        }.toByteArray()
+
+        val converted = AbsentMotionTgsInterop.toAbsentMotionProject(compressed, "Path regression")
+        val xml = converted.projectXml.toString(Charsets.UTF_8)
+        assertEquals(1, converted.importedLayers)
+        assertEquals(0, converted.skippedLayers)
+        assertTrue("Animated Bezier geometry must not be discarded", xml.contains("<contour"))
+        assertTrue("Static nested vertex arrays must produce a path", xml.contains("<path d=") && xml.contains("M 30.000000 30.000000"))
+
+        val scene = Scene(XmlNode.parse(xml))
+        assertEquals(1, scene.layers.size)
+        assertTrue("Native scene parser must retain the editable contour", scene.layers.single().node.children.any { it.name == "contour" })
+        assertTrue("Native scene parser must retain the static path", scene.layers.single().node.children.any { it.name == "path" })
+    }
 }
