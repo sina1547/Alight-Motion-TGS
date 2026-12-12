@@ -6,6 +6,7 @@ on:
       - integration/absentmotion-base
       - feature/native-tgs-integration-2026-12-11
       - feature/tgs-motion-release-2026-12-11
+      - fix/tgs-motion-ci-release-2026-12-12
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
@@ -143,11 +144,19 @@ jobs:
           name: tgs-motion-arm64-signed
           path: android/build/outputs/apk/foss/debug/TGS-Motion-v*.apk
           if-no-files-found: error
+      - name: Read APK release metadata
+        id: app_version
+        run: |
+          VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
+          VERSION_CODE="$(sed -n 's/^versionCode=//p' version.properties)"
+          test -n "$VERSION_NAME" && test -n "$VERSION_CODE"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
       - name: Publish direct APK download
-        if: github.ref == 'refs/heads/feature/tgs-motion-release-2026-12-11' || github.ref == 'refs/heads/release'
+        if: github.ref == 'refs/heads/release'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: tgs-motion-build-${{ github.run_number }}
-          name: TGS Motion 5.5.10 (build ${{ github.run_number }})
+          tag_name: v${{ steps.app_version.outputs.version_name }}-build${{ github.run_number }}
+          name: TGS Motion v${{ steps.app_version.outputs.version_name }}
           prerelease: false
           files: android/build/outputs/apk/foss/debug/TGS-Motion-v*.apk
