@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import app.absentmotion.R
 import app.absentmotion.editor.EditorState
 import app.absentmotion.model.GradientStyle
+import app.absentmotion.model.GradientStop
 import app.absentmotion.model.Layer
 import app.absentmotion.model.gradient
 import app.absentmotion.model.withGradient
@@ -46,8 +47,32 @@ private val Dark get() = Am.FieldHi
 @Composable
 internal fun GradientPanel(state: EditorState, layer: Layer, modifier: Modifier) {
     val g = layer.gradient
+    val stops = g.stops.sortedBy { it.position }
     var editing by remember { mutableIntStateOf(-1) }
+    var selectedStop by remember { mutableIntStateOf(0) }
     fun change(next: GradientStyle, key: Any? = null) = state.editSelected(key) { it.withGradient(next) }
+    fun withStops(next: List<GradientStop>, key: Any? = null) {
+        val sorted = next.sortedBy { it.position }
+        if (sorted.size < 2) return
+        change(g.copy(startColor = sorted.first().color, endColor = sorted.last().color, stops = sorted), key)
+    }
+    fun addStop() {
+        if (stops.size >= 9) return
+        val gap = stops.zipWithNext().maxByOrNull { (a, b) -> b.position - a.position } ?: return
+        val position = (gap.first.position + gap.second.position) / 2f
+        val color = averageColor(gap.first.color, gap.second.color)
+        val next = (stops + GradientStop(position, color)).sortedBy { it.position }
+        selectedStop = next.indexOfFirst { it.position == position }
+        withStops(next)
+        editing = selectedStop
+    }
+    fun removeStop() {
+        if (stops.size <= 2 || selectedStop !in stops.indices) return
+        val next = stops.filterIndexed { index, _ -> index != selectedStop }
+        selectedStop = selectedStop.coerceAtMost(next.lastIndex)
+        withStops(next)
+        editing = -1
+    }
     Box(modifier) {
         Row(Modifier.offset(198.px, 205.px).size(513.px, 77.px).clip(PanelShape), Arrangement.spacedBy(3.px)) {
             Types.forEachIndexed { i, t ->
@@ -62,19 +87,47 @@ internal fun GradientPanel(state: EditorState, layer: Layer, modifier: Modifier)
             }
         }
         Canvas(Modifier.offset(97.px, 384.px).size(718.px, 34.px)) {
-            drawRect(Brush.horizontalGradient(listOf(Color(g.startColor), Color(g.endColor))))
+            val colorStops = stops.map { it.position.coerceIn(0f, 1f) to Color(it.color) }.toTypedArray()
+            drawRect(Brush.horizontalGradient(colorStops = colorStops))
         }
-        ColourSwatch(g.startColor, 69.px, Modifier.offset(42.px, 367.px)) { editing = 0 }
-        ColourSwatch(g.endColor, 69.px, Modifier.offset(801.px, 367.px)) { editing = 1 }
+        Row(Modifier.offset(97.px, 425.px).size(680.px, 58.px), Arrangement.spacedBy(8.px), Alignment.CenterVertically) {
+            stops.forEachIndexed { index, stop ->
+                ColourSwatch(stop.color, 48.px, Modifier, onClick = {
+                    selectedStop = index
+                    editing = index
+                })
+            }
+        }
+        Canvas(Modifier.offset(795.px, 430.px).size(42.px).clickable { addStop() }) {
+            val center = Offset(size.width / 2, size.height / 2)
+            val half = 7.px.toPx()
+            val stroke = 2.px.toPx()
+            drawLine(Am.OnDark, Offset(center.x - half, center.y), Offset(center.x + half, center.y), stroke)
+            drawLine(Am.OnDark, Offset(center.x, center.y - half), Offset(center.x, center.y + half), stroke)
+        }
+        Canvas(Modifier.offset(850.px, 430.px).size(42.px).clickable { removeStop() }) {
+            val center = Offset(size.width / 2, size.height / 2)
+            val half = 7.px.toPx()
+            drawLine(Am.OnDark, Offset(center.x - half, center.y), Offset(center.x + half, center.y), 2.px.toPx())
+        }
         if (editing >= 0) {
             Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { editing = -1 })
             key(editing) {
-                ColorPicker(state, layer, Modifier.offset(28.px, 0.px).size(856.px, 359.px), if (editing == 0) g.startColor else g.endColor) { c, key ->
-                    change(if (editing == 0) g.copy(startColor = c) else g.copy(endColor = c), key)
+                val color = stops.getOrNull(editing)?.color ?: g.startColor
+                ColorPicker(state, layer, Modifier.offset(28.px, 0.px).size(856.px, 359.px), color) { nextColor, key ->
+                    val updated = stops.mapIndexed { index, stop ->
+                        if (index == editing) stop.copy(color = nextColor) else stop
+                    }
+                    withStops(updated, key)
                 }
             }
         }
     }
+}
+
+private fun averageColor(a: Int, b: Int): Int {
+    fun channel(shift: Int) = (((a ushr shift) and 0xff) + ((b ushr shift) and 0xff)) / 2
+    return (channel(24) shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
 }
 
 private fun DrawScope.typePicture(type: String) {
