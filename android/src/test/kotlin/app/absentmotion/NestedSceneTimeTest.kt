@@ -54,4 +54,31 @@ class NestedSceneTimeTest {
             assertEquals(host, long.nestedHostTime(inner, 60), 1.0)
         }
     }
+
+    @Test fun importedIntegerTimelineMetadataRetainsTheFullSceneAndLayerDuration() {
+        val imported = Scene.parse("""<scene width="512" height="512" fps="60" totalTime="3000">
+            <shape id="1" startTime="0" endTime="3000"/>
+        </scene>""")
+        assertEquals(60, imported.fps)
+        assertEquals(3000, imported.totalTime)
+        assertEquals(3000, imported.layers.single().endTime)
+    }
+
+    @Test fun multiStopGradientModelRetainsEveryStopWhenEditedAndSaved() {
+        val imported = Scene.parse("""<scene width="512" height="512" fps="60" totalTime="3000">
+            <shape id="1" startTime="0" endTime="3000" fillType="gradient">
+                <gradient type="linear" startColor="#FFFF0000" endColor="#FF0000FF"
+                    stops="0.000000:#FFFF0000;0.500000:#FF00FF00;1.000000:#FF0000FF" start="0,0" end="1,0"/>
+            </shape>
+        </scene>""")
+        val layer = imported.layers.single()
+        assertEquals(3, layer.gradient.stops.size)
+        assertEquals(0xFF00FF00.toInt(), layer.gradient.stops[1].color)
+
+        val updated = layer.withGradient(layer.gradient.copy(stops = layer.gradient.stops + GradientStop(0.75f, 0xFFFFFF00.toInt())))
+        val encoded = updated.node.child("gradient")?.get("stops")
+        assertTrue(encoded.orEmpty().contains("0.75"))
+        assertEquals(4, updated.gradient.stops.size)
+    }
+
 }
