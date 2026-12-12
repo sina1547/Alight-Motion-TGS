@@ -82,11 +82,17 @@ struct Edge {
     Anim color, size, opacity, hardness, offset;
 };
 
+struct GradientStop {
+    float position = 0;
+    std::array<float, 4> color = {1, 0, 0, 0};
+};
+
 struct Gradient {
     bool present = false;
     std::string type = "linear";
     float startColor[4] = {1, 0, 0, 0}, endColor[4] = {1, 1, 1, 1};
     float start[2] = {0, 0}, end[2] = {1, 1};
+    std::vector<GradientStop> stops;
 };
 
 struct TextLayout;
