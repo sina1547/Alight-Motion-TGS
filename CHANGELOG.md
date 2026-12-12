@@ -21,6 +21,7 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ### Fixed
 - Corrects release metadata and effect-release catalog entries so source checks match the shipped app version.
+- Replaces the last visible AbsentMotion title on the Home screen with TGS Motion.
 - Aligns the Community release URL test with the configured repository owner.
 - Keeps direct APK publication restricted to the release branch and derives the release label from version metadata.
 
