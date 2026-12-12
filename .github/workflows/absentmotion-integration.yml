@@ -136,6 +136,14 @@ jobs:
           test -n "$APK"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
           echo "Verified signed APK: $APK"
+      - name: Verify APK version metadata
+        env:
+          VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
+        run: |
+          APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
       - name: Rename verified APK for direct download
         run: |
           VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
