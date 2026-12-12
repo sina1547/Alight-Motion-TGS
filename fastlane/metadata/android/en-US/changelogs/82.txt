@@ -1,0 +1,1 @@
+Fixes TGS imports that previously collapsed to a single frame, restoring full project duration, layer spans and playback. Preserves primitive positions and nested group transforms, and adds up to nine editable gradient color and alpha stops.
