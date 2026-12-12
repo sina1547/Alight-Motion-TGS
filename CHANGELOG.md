@@ -8,6 +8,23 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.10] - 2026-12-11
+
+### Added
+- Integrates the TGS Studio editing engine into TGS Motion for native Telegram TGS project editing and export.
+
+### Fixed
+- Release packaging now produces an installable ARM64 APK and verifies its APK signature before publishing.
+
+
+## [5.5.11] - 2026-12-12
+
+### Fixed
+- Corrects release metadata and effect-release catalog entries so source checks match the shipped app version.
+- Aligns the Community release URL test with the configured repository owner.
+- Keeps direct APK publication restricted to the release branch and derives the release label from version metadata.
+
+
 ## [5.5.9] - 2026-12-11
 
 ### Added
