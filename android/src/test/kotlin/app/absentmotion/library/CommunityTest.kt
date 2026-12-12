@@ -28,7 +28,7 @@ class CommunityTest {
         fun withAsset(value: String) = item(",\"asset\":" + org.json.JSONObject.quote(value))
         val release = withAsset("effect-fun-pack.abmfx")
         assertEquals("effect-fun-pack.abmfx", release.asset)
-        assertEquals("https://github.com/Comett1225/AbsentMotion-Community/releases/download/items/effect-fun-pack.abmfx", communityDownloadUrl(release))
+        assertEquals(CommunityReleaseSource.asset("items", "effect-fun-pack.abmfx"), communityDownloadUrl(release))
         assertNotNull(withAsset("x".repeat(120)).asset)
         val invalid = listOf("", "../asset", "a b", "a%2Fb", "..", "x".repeat(121)).map(::withAsset)
         for (raw in invalid + listOf(item(""), item(",\"asset\":42"), item(",\"asset\":null"))) {
