@@ -92,7 +92,8 @@ class TgsInteropImportTest {
 
         val scene = Scene(XmlNode.parse(xml))
         assertEquals(1, scene.layers.size)
-        assertTrue("Native scene parser must retain the editable contour", scene.layers.single().node.children.any { it.name == "contour" })
-        assertTrue("Native scene parser must retain the static path", scene.layers.single().node.children.any { it.name == "path" })
+        val paths = scene.layers.single().node.children.filter { it.name == "path" }
+        assertTrue("Native scene parser must retain the editable contour", paths.any { it.child("contour") != null })
+        assertTrue("Native scene parser must retain the static SVG path", paths.any { it["d"]?.contains("M 30.000000 30.000000") == true })
     }
 }
