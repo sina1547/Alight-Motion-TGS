@@ -87,7 +87,7 @@ class TgsInteropImportTest {
         val xml = converted.projectXml.toString(Charsets.UTF_8)
         assertEquals(1, converted.importedLayers)
         assertEquals(0, converted.skippedLayers)
-        assertTrue("Animated Bezier geometry must not be discarded", xml.contains("<contour"))
+        assertTrue("Animated Bezier geometry must not be discarded", xml.contains("<path><contour"))
         assertTrue("Static nested vertex arrays must produce a path", xml.contains("<path d=") && xml.contains("M 30.000000 30.000000"))
 
         val scene = Scene(XmlNode.parse(xml))
