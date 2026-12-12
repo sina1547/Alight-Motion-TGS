@@ -1,0 +1,1 @@
+TGS Motion 5.5.11 fixes release metadata, the effect-release catalog and Community URL validation tests. Direct APK publication is restricted to the release branch.
