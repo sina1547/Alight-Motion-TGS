@@ -11,6 +11,10 @@ on:
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
+concurrency:
+  group: tgs-motion-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
