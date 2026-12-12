@@ -1,125 +1,409 @@
-name: Android Build
+name: build
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-
-permissions:
-  contents: write
+    inputs:
+      subdir:
+        description: Directory to build in, relative to the workspace
+        default: '.'
+      diagnostic:
+        description: Only run the verify job, keep going after failures and repeat the compat unit tests
+        type: boolean
+        default: false
+      verify_ref:
+        description: Branch, tag or commit for the verify job to check out (empty means the workflow ref)
+        default: ''
+      repeat:
+        description: Extra compat unit test runs in diagnostic mode
+        default: '3'
+  pull_request:
+  push:
+    branches:
+      - integration/absentmotion-base
+    tags:
+      - 'v*'
 
 jobs:
-  test-and-build:
+  foss-apk:
+    if: ${{ !inputs.diagnostic }}
     runs-on: ubuntu-latest
+    timeout-minutes: 170
+    container: debian:trixie
+    defaults:
+      run:
+        working-directory: ${{ inputs.subdir || '.' }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v5
-        with:
-          gradle-version: 8.9
-
-      - name: Read app version
-        id: app_version
-        shell: bash
+      - name: Install packages
+        working-directory: /
         run: |
-          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
-          VERSION_CODE="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n 1)"
-          test -n "$VERSION_NAME" && test -n "$VERSION_CODE"
-          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
-          echo "Building Alight Motion TGS v$VERSION_NAME (versionCode $VERSION_CODE)"
-
-      - name: Run shared engine tests and build Android app
-        run: gradle --no-daemon --stacktrace :document:test :parser:test :renderer:test :editor:test :export:test :app:assembleDebug
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v6
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          name: Alight-Motion-TGS-v${{ steps.app_version.outputs.version_name }}-debug
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
-      - name: Check release signing secrets
-        id: signing
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        env:
-          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        shell: bash
+          submodules: recursive
+          path: ${{ inputs.subdir || '.' }}
+      - name: Restore pinned AbsentMotion source submodules
         run: |
-          missing=()
-          [ -n "$SIGNING_KEYSTORE_BASE64" ] || missing+=("SIGNING_KEYSTORE_BASE64")
-          [ -n "$SIGNING_STORE_PASSWORD" ] || missing+=("SIGNING_STORE_PASSWORD")
-          [ -n "$SIGNING_KEY_ALIAS" ] || missing+=("SIGNING_KEY_ALIAS")
-          [ -n "$SIGNING_KEY_PASSWORD" ] || missing+=("SIGNING_KEY_PASSWORD")
-          if [ "${#missing[@]}" -gt 0 ]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "Release signing skipped; missing repository Actions secrets: ${missing[*]}"
-          else
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Validate release keystore
-        id: signing_file
-        if: steps.signing.outputs.available == 'true'
-        env:
-          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-        shell: bash
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
+      - name: Install the Android SDK
         run: |
-          KEYSTORE="$RUNNER_TEMP/alight-motion-tgs-release.jks"
-          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-          test -s "$KEYSTORE"
-          keytool -list -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" >/dev/null
-          chmod 600 "$KEYSTORE"
-          echo "store_file=$KEYSTORE" >> "$GITHUB_OUTPUT"
-
-      - name: Build signed release APK
-        if: steps.signing.outputs.available == 'true'
-        env:
-          SIGNING_STORE_FILE: ${{ steps.signing_file.outputs.store_file }}
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: gradle --no-daemon --stacktrace :app:assembleRelease
-
-      - name: Verify and rename signed APK
-        if: steps.signing.outputs.available == 'true'
-        env:
-          VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
-          VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
-        shell: bash
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
         run: |
-          RELEASE_APK="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
-          test -n "$RELEASE_APK"
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          test -n "$APKSIGNER"
-          "$APKSIGNER" verify --verbose --print-certs "$RELEASE_APK"
-          mkdir -p app/build/outputs/apk/named
-          cp "$RELEASE_APK" "app/build/outputs/apk/named/Alight-Motion-TGS_v${VERSION_NAME}_${VERSION_CODE}.apk"
-          test -s "app/build/outputs/apk/named/Alight-Motion-TGS_v${VERSION_NAME}_${VERSION_CODE}.apk"
-
-      - name: Upload signed release APK
-        if: steps.signing.outputs.available == 'true'
-        uses: actions/upload-artifact@v6
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
+      - name: Build Skia
+        run: tools/build_skia.sh
+      - name: Build the foss APK
+        run: ./gradlew :app:assembleFossRelease --no-daemon
+      - name: Check unsigned APK packaging
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Alight-Motion-TGS-v${{ steps.app_version.outputs.version_name }}-signed
-          path: app/build/outputs/apk/named/*.apk
-          if-no-files-found: error
-
-      - name: Publish signed release
-        if: steps.signing.outputs.available == 'true'
-        uses: softprops/action-gh-release@v3
+          name: foss-apk
+          path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+      - name: Build installable debug APK
+        run: ./gradlew :app:assembleFossDebug --no-daemon
+      - name: Verify debug APK signature
+        run: "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose android/build/outputs/apk/foss/debug/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          tag_name: v${{ steps.app_version.outputs.version_name }}-build${{ github.run_number }}
-          name: Alight Motion TGS v${{ steps.app_version.outputs.version_name }}
-          prerelease: true
-          fail_on_unmatched_files: true
-          files: app/build/outputs/apk/named/*.apk
+          name: foss-debug-signed-apk
+          path: android/build/outputs/apk/foss/debug/*.apk
+      - name: Check the lowest Android version the native libraries need
+        run: python3 tools/api_floor.py android/build/outputs/apk/foss/release/*.apk
+
+  compat-apk:
+    if: ${{ !inputs.diagnostic }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    container: debian:trixie
+    defaults:
+      run:
+        working-directory: ${{ inputs.subdir || '.' }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+          path: ${{ inputs.subdir || '.' }}
+      - name: Restore pinned AbsentMotion source submodules
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
+      - name: Build Skia for Android 8
+        run: |
+          tools/build_skia.sh compat
+          tools/build_skia.sh compat32
+      - name: Build the compat APKs
+        run: ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
+      - name: Check unsigned APK packaging
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: compat-apk
+          path: |
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat32/release/*.apk
+      - name: Check that the native libraries load on Android 8
+        run: |
+          python3 tools/api_floor.py --min 26 android/build/outputs/apk/compat/release/*.apk
+          python3 tools/api_floor.py --abi armeabi-v7a --min 26 android/build/outputs/apk/compat32/release/*.apk
+
+  x86_64-apk:
+    if: ${{ !inputs.diagnostic }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    container: debian:trixie
+    defaults:
+      run:
+        working-directory: ${{ inputs.subdir || '.' }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+          path: ${{ inputs.subdir || '.' }}
+      - name: Restore pinned AbsentMotion source submodules
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
+      - name: Prepare the source as F-Droid does
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
+      - name: Build Skia for x86_64
+        run: |
+          tools/build_skia.sh x64
+          tools/build_skia.sh compat-x64
+      - name: Build the x86_64 APKs
+        run: |
+          ./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
+          for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
+      - name: Check unsigned APK packaging
+        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: x86_64-apk
+          path: |
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+      - name: Check the lowest Android version the native libraries need
+        run: |
+          python3 tools/api_floor.py --abi x86_64 android/build/outputs/apk/foss/release/*.apk
+          python3 tools/api_floor.py --abi x86_64 --min 26 android/build/outputs/apk/compat/release/*.apk
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip python3 python3-numpy python3-pil python3-fonttools nodejs clang openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.verify_ref || '' }}
+      - name: Show the checked out source
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git log -1 --format='%H %s'
+      - name: Restore pinned AbsentMotion source submodules
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
+      - name: Quick checks (static checks, foss compile, unit tests)
+        id: quick
+        run: |
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
+          sh tools/check.sh --quick
+      - name: Write the unit test report reader
+        if: ${{ !cancelled() }}
+        working-directory: /
+        run: |
+          cat > /tmp/test_failures.py <<'PY'
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = pathlib.Path(sys.argv[1])
+          cases = []
+          failed = []
+          skipped = []
+          for f in sorted(root.rglob("*.xml")):
+              try:
+                  tree = ET.parse(f)
+              except ET.ParseError:
+                  continue
+              for case in tree.iter("testcase"):
+                  name = case.get("classname", "") + "." + case.get("name", "")
+                  cases.append((float(case.get("time", "0") or 0), name, f))
+                  for kind in ("failure", "error"):
+                      for node in case.findall(kind):
+                          failed.append((name, kind, node.get("message", ""), node.text or "", f))
+                  if case.find("skipped") is not None:
+                      skipped.append(name)
+          print(f"{root}: {len(cases)} test cases, {len(failed)} failed, {len(skipped)} skipped")
+          for name in skipped:
+              print(f"SKIPPED {name}")
+          for name, kind, message, text, f in failed:
+              print(f"::error title=Unit test {kind}::{name}: {message[:300]}")
+              print(f"FAILED {name} ({kind}) in {f}")
+              print("\n".join(text.splitlines()[:80]))
+          for t, name, f in sorted(cases, reverse=True)[:15]:
+              print(f"SLOW {t:.3f}s {name}")
+          sys.exit(1 if failed else 0)
+          PY
+      - name: Compat unit tests
+        id: compat
+        if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
+        run: ./gradlew :app:testCompatDebugUnitTest -q
+      - name: Lint of both builds
+        if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        run: ./gradlew :app:lintFossDebug :app:lintCompatDebug -q
+      - name: Failed unit tests
+        if: ${{ !cancelled() }}
+        run: python3 /tmp/test_failures.py android/build/test-results
+      - name: Repeat the compat unit tests
+        if: ${{ !cancelled() && inputs.diagnostic && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        env:
+          REPEAT: ${{ inputs.repeat || '0' }}
+        run: |
+          mkdir -p build/test-repeats
+          cp -r android/build/test-results/testCompatDebugUnitTest build/test-repeats/run-0 2>/dev/null || true
+          status=0
+          i=1
+          while [ "$i" -le "$REPEAT" ]; do
+            ./gradlew :app:testCompatDebugUnitTest --rerun -q || status=1
+            cp -r android/build/test-results/testCompatDebugUnitTest "build/test-repeats/run-$i"
+            python3 /tmp/test_failures.py "build/test-repeats/run-$i" || true
+            i=$((i + 1))
+          done
+          python3 /tmp/test_failures.py build/test-repeats
+          exit $status
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results
+          if-no-files-found: ignore
+          path: |
+            android/build/test-results
+            android/build/reports/tests
+            android/build/reports/lint-results-*.xml
+            build/test-repeats
