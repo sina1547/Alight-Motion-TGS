@@ -157,6 +157,13 @@ jobs:
           test -n "$VERSION_NAME" && test -n "$VERSION_CODE"
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+      - name: Correct the previous 5.5.10 release title
+        if: github.ref == 'refs/heads/release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RELEASE_ID="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/tgs-motion-build-33 | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
+          curl -fsSL -X PATCH -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/$RELEASE_ID -d '{"name":"TGS Motion 5.5.10 (build 33)"}' > /dev/null
       - name: Publish direct APK download
         if: github.ref == 'refs/heads/release'
         uses: softprops/action-gh-release@v3
