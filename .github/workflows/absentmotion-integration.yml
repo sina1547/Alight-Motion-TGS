@@ -233,11 +233,11 @@ jobs:
           APK="android/build/outputs/apk/foss/release/TGS-Motion-v${VERSION_NAME}_${VERSION_CODE}.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/apk-signature.txt"
-          ACTUAL_SHA="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-signature.txt" | head -n 1 | tr -d '[:space:]:')"
+          ACTUAL_SHA="$(awk '/certificate SHA-256 digest:/ {print $NF; exit}' "$RUNNER_TEMP/apk-signature.txt" | tr -d '[:space:]:')"
           EXPECTED_SHA="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d '[:space:]:')"
           test -n "$ACTUAL_SHA" && test -n "$EXPECTED_SHA"
           if [ "${ACTUAL_SHA,,}" != "${EXPECTED_SHA,,}" ]; then
-            echo "APK certificate fingerprint does not match SIGNING_CERT_SHA256." >&2
+            echo "APK certificate fingerprint does not match the certificate exported from the configured keystore." >&2
             echo "Expected: $EXPECTED_SHA" >&2
             echo "Actual:   $ACTUAL_SHA" >&2
             exit 1
