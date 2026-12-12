@@ -12,6 +12,7 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ### Fixed
 - Restores native rectangle, ellipse, rounded-rectangle, star and polygon geometry during TGS import so supported shape layers render on the canvas and produce project previews.
+- Replaces the remaining visible legacy app title in the desktop-style menu header with TGS Motion.
 
 
 ## [5.5.10] - 2026-12-11
