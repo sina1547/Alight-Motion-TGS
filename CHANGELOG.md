@@ -8,6 +8,14 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.16] - 2026-12-13
+
+### Fixed
+- Removes private XML round-trip snapshots from Telegram TGS output and safely reduces redundant linear path-morph samples to keep exports compact.
+- Streams JSON directly into gzip and reuses the encoded byte count during validation to reduce export memory and CPU overhead.
+- Preserves imported Lottie parent-anchor and nested parent-transform semantics without changing native project parenting.
+
+
 ## [5.5.15] - 2026-12-13
 
 ### Fixed
