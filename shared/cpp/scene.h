@@ -194,6 +194,7 @@ struct Layer {
     bool premulBlend = false;
     bool clippingMask = false;
     int64_t parent = 0;
+    bool lottieParentTransform = false;
     int64_t pathLayer = 0;
     std::shared_ptr<std::vector<Layer>> children;
     const std::vector<Layer>& inner() const;
