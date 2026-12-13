@@ -64,6 +64,8 @@ jobs:
           echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
       - name: Run static checks, compilation and unit tests
         run: sh tools/check.sh --quick
+      - name: Run TGS Studio module unit tests
+        run: ./gradlew :document:test :parser:test :renderer:test :editor:test :export:test --no-daemon
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
