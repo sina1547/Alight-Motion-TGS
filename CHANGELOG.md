@@ -8,6 +8,14 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.14] - 2026-12-12
+
+### Fixed
+- Preserves the source frame rate, full composition duration and per-layer timing when importing Telegram TGS files, restoring timeline bars and playback across the complete animation.
+- Applies primitive shape positions and nested group transforms during import so rectangles, ellipses, stars and polygons retain their relative placement.
+- Retains up to nine gradient color and alpha stops through native rendering, editing and TGS export.
+
+
 ## [5.5.13] - 2026-12-12
 
 ### Fixed

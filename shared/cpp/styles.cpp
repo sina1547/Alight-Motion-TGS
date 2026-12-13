@@ -191,12 +191,28 @@ bool IsNormal(const std::string& id) { return id.empty() || id == "normal"; }
 sk_sp<SkShader> GradientShader(const Gradient& g, const SkRect& bounds, float alpha) {
     static sk_sp<SkRuntimeEffect> effect = [] {
         auto result = SkRuntimeEffect::MakeForShader(SkString(R"(
-uniform float4 c0;
-uniform float4 c1;
+uniform float4 c0; uniform float4 c1; uniform float4 c2;
+uniform float4 c3; uniform float4 c4; uniform float4 c5;
+uniform float4 c6; uniform float4 c7; uniform float4 c8;
+uniform float t0; uniform float t1; uniform float t2;
+uniform float t3; uniform float t4; uniform float t5;
+uniform float t6; uniform float t7; uniform float t8;
+uniform float count;
 uniform float2 p0;
 uniform float2 p1;
 uniform float4 box;
 uniform float kind;
+half4 sampleGradient(float f) {
+    if (count < 2.5 || f <= t1) return half4(mix(c0, c1, clamp((f - t0) / max(t1 - t0, 1.0e-6), 0.0, 1.0)));
+    if (count < 3.5 || f <= t2) return half4(mix(c1, c2, clamp((f - t1) / max(t2 - t1, 1.0e-6), 0.0, 1.0)));
+    if (count < 4.5 || f <= t3) return half4(mix(c2, c3, clamp((f - t2) / max(t3 - t2, 1.0e-6), 0.0, 1.0)));
+    if (count < 5.5 || f <= t4) return half4(mix(c3, c4, clamp((f - t3) / max(t4 - t3, 1.0e-6), 0.0, 1.0)));
+    if (count < 6.5 || f <= t5) return half4(mix(c4, c5, clamp((f - t4) / max(t5 - t4, 1.0e-6), 0.0, 1.0)));
+    if (count < 7.5 || f <= t6) return half4(mix(c5, c6, clamp((f - t5) / max(t6 - t5, 1.0e-6), 0.0, 1.0)));
+    if (count < 8.5 || f <= t7) return half4(mix(c6, c7, clamp((f - t6) / max(t7 - t6, 1.0e-6), 0.0, 1.0)));
+    if (f <= t8) return half4(mix(c7, c8, clamp((f - t7) / max(t8 - t7, 1.0e-6), 0.0, 1.0)));
+    return half4(c8);
+}
 half4 main(float2 xy) {
     float2 st = (xy - box.xy) / box.zw;
     float f;
@@ -213,19 +229,38 @@ half4 main(float2 xy) {
         float b = atan(zw.x, zw.y);
         f = mod((a - b) + 6.28, 6.28) / 6.28;
     }
-    return half4(mix(c0, c1, f));
+    return sampleGradient(f);
 })"));
         if (!result.effect) __android_log_print(ANDROID_LOG_ERROR, "AMStyles", "gradient: %s", result.errorText.c_str());
         return result.effect;
     }();
     if (!effect) return nullptr;
-    auto premul = [alpha](const float* c) {
+
+    std::vector<GradientStop> stops = g.stops;
+    if (stops.empty()) {
+        GradientStop first, last;
+        first.position = 0.0f;
+        last.position = 1.0f;
+        for (int i = 0; i < 4; ++i) {
+            first.color[i] = g.startColor[i];
+            last.color[i] = g.endColor[i];
+        }
+        stops = {first, last};
+    }
+    if (stops.size() > 9) stops.resize(9);
+    const auto premul = [alpha](const float* c) {
         const float a = c[0] * alpha;
         return SkV4{c[1] * a, c[2] * a, c[3] * a, a};
     };
     SkRuntimeEffectBuilder builder(effect);
-    builder.uniform("c0") = premul(g.startColor);
-    builder.uniform("c1") = premul(g.endColor);
+    for (int i = 0; i < 9; ++i) {
+        const auto& stop = stops[std::min<size_t>(i, stops.size() - 1)];
+        const std::string colorName = "c" + std::to_string(i);
+        const std::string positionName = "t" + std::to_string(i);
+        builder.uniform(colorName.c_str()) = premul(stop.color.data());
+        builder.uniform(positionName.c_str()) = stop.position;
+    }
+    builder.uniform("count") = static_cast<float>(stops.size());
     builder.uniform("p0") = SkV2{g.start[0], g.start[1]};
     builder.uniform("p1") = SkV2{g.end[0], g.end[1]};
     builder.uniform("box") = SkV4{bounds.left(), bounds.top(), std::max(bounds.width(), 1.0e-6f), std::max(bounds.height(), 1.0e-6f)};
@@ -1485,9 +1520,11 @@ void DrawContent(SkCanvas* canvas, const std::vector<Layer>& siblings, const Lay
     const std::vector<std::pair<SkPath, float>> regions = copies
         ? CopyOutlines(l, *copies, [&](float at, const SkMatrix& placed) { return regionAt(at, placed, EdgePath(l, at), drawn); })
         : std::vector<std::pair<SkPath, float>>{{regionAt(t, m, Cropped(l, t, path), drawn), t}};
+    float minimumGradientAlpha = std::min(l.gradient.startColor[0], l.gradient.endColor[0]);
+    for (const auto& stop : l.gradient.stops) minimumGradientAlpha = std::min(minimumGradientAlpha, stop.color[0]);
     const auto seeThrough = [&](float at) {
         const bool fill = l.fillType == "color" ? ColorAt(l.fillColor, at, kWhite, alpha).fA < 1
-                        : l.fillType == "gradient" && std::min(l.gradient.startColor[0], l.gradient.endColor[0]) * alpha < 1;
+                        : l.fillType == "gradient" && minimumGradientAlpha * alpha < 1;
         return fill || (l.stroke.present && l.stroke.enabled && ColorAt(l.stroke.color, at, kBlack, alpha).fA < 1);
     };
     const bool hollow = std::any_of(regions.begin(), regions.end(), [&](const auto& r) { return seeThrough(r.second); }) ||
@@ -2146,6 +2183,33 @@ void ParseStyle(const XmlNode& n, Layer* l) {
             colour("endColor", g.endColor);
             point("start", g.start);
             point("end", g.end);
+            std::string encodedStops = AttrOf(*c, "stops");
+            while (!encodedStops.empty()) {
+                const size_t separator = encodedStops.find(';');
+                const std::string entry = encodedStops.substr(0, separator);
+                const size_t colon = entry.find(':');
+                if (colon != std::string::npos) {
+                    const std::string positionText = entry.substr(0, colon);
+                    const std::string colorText = entry.substr(colon + 1);
+                    char* end = nullptr;
+                    const float position = strtof(positionText.c_str(), &end);
+                    if (end != positionText.c_str() && colorText.size() == 9 && colorText[0] == '#') {
+                        const uint32_t argb = (uint32_t)strtoul(colorText.c_str() + 1, nullptr, 16);
+                        GradientStop stop;
+                        stop.position = std::clamp(position, 0.0f, 1.0f);
+                        for (int i = 0; i < 4; ++i) stop.color[i] = ((argb >> (24 - 8 * i)) & 0xff) / 255.0f;
+                        g.stops.push_back(stop);
+                    }
+                }
+                if (separator == std::string::npos) break;
+                encodedStops.erase(0, separator + 1);
+            }
+            if (g.stops.size() >= 2) {
+                for (int i = 0; i < 4; ++i) {
+                    g.startColor[i] = g.stops.front().color[i];
+                    g.endColor[i] = g.stops.back().color[i];
+                }
+            }
         } else if (c->name == "path-stroke") {
             l->stroke.enabled = AttrOf(*c, "enabled") != "false";
             if (!AttrOf(*c, "cap").empty()) l->stroke.cap = AttrOf(*c, "cap");

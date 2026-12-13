@@ -54,4 +54,63 @@ class NestedSceneTimeTest {
             assertEquals(host, long.nestedHostTime(inner, 60), 1.0)
         }
     }
+
+    @Test fun importedIntegerTimelineMetadataRetainsTheFullSceneAndLayerDuration() {
+        val imported = Scene.parse("""<scene width="512" height="512" fps="60" totalTime="3000">
+            <shape id="1" startTime="0" endTime="3000"/>
+        </scene>""")
+        assertEquals(60, imported.fps)
+        assertEquals(3000, imported.totalTime)
+        assertEquals(3000, imported.layers.single().endTime)
+    }
+
+    @Test fun multiStopGradientModelRetainsEveryStopWhenEditedAndSaved() {
+        val imported = Scene.parse("""<scene width="512" height="512" fps="60" totalTime="3000">
+            <shape id="1" startTime="0" endTime="3000" fillType="gradient">
+                <gradient type="linear" startColor="#FFFF0000" endColor="#FF0000FF"
+                    stops="0.000000:#FFFF0000;0.500000:#FF00FF00;1.000000:#FF0000FF" start="0,0" end="1,0"/>
+            </shape>
+        </scene>""")
+        val layer = imported.layers.single()
+        assertEquals(3, layer.gradient.stops.size)
+        assertEquals(0xFF00FF00.toInt(), layer.gradient.stops[1].color)
+
+        val updated = layer.withGradient(layer.gradient.copy(stops = layer.gradient.stops + GradientStop(0.75f, 0xFFFFFF00.toInt())))
+        val encoded = updated.node.child("gradient")?.get("stops")
+        assertTrue(encoded.orEmpty().contains("0.75"))
+        assertEquals(4, updated.gradient.stops.size)
+    }
+
+
+    @Test fun tgsInteropPreservesTimelinePrimitivePlacementAndAllGradientStops() {
+        val json = """{"v":"5.5.0","fr":60,"ip":0,"op":180,"w":512,"h":512,"layers":[
+            {"ddd":0,"ind":1,"ty":4,"nm":"Gradient rectangle","sr":1,
+             "ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":0,"k":[256,256,0]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},
+             "ip":0,"op":180,"st":0,"bm":0,"shapes":[
+               {"ty":"gr","nm":"Group","it":[
+                 {"ty":"rc","d":1,"s":{"a":0,"k":[40,20]},"p":{"a":0,"k":[20,30]},"r":{"a":0,"k":0},"nm":"Rectangle"},
+                 {"ty":"gf","nm":"Gradient Fill","o":{"a":0,"k":100},"r":1,"bm":0,"t":1,
+                  "g":{"p":3,"k":{"a":0,"k":[0,1,0,0,0.5,0,1,0,1,0,0,1,0,1,0.5,1,1,1]}},
+                  "s":{"a":0,"k":[-100,0]},"e":{"a":0,"k":[100,0]}},
+                 {"ty":"tr","a":{"a":0,"k":[0,0]},"p":{"a":0,"k":[100,100]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}
+               ]}
+             ]}
+        ]}"""
+        val compressed = java.io.ByteArrayOutputStream().also { output ->
+            java.util.zip.GZIPOutputStream(output).use { it.write(json.toByteArray(Charsets.UTF_8)) }
+        }.toByteArray()
+
+        val converted = ir.sina.tgsstudio.AbsentMotionTgsInterop.toAbsentMotionProject(compressed, "Interop regression")
+        val xml = String(converted.projectXml, Charsets.UTF_8)
+        val scene = Scene.parse(xml)
+
+        assertEquals(1, converted.importedLayers)
+        assertEquals(60, scene.fps)
+        assertEquals(3000, scene.totalTime)
+        assertEquals(3000, scene.layers.single().endTime)
+        assertEquals("gradient", scene.layers.single().fillType)
+        assertEquals(3, scene.layers.single().gradient.stops.size)
+        assertTrue(xml.contains("""d="M 100.000000 120.000000"""))
+    }
+
 }
