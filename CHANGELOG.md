@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.15] - 2026-12-13
+
+### Fixed
+- Preserves Lottie parent-anchor semantics during TGS import so child layers remain positioned relative to their original parent pivots.
+- Keeps the existing native-project parenting behavior unchanged while applying the Lottie transform convention only to imported TGS layers.
+
 ## [5.5.14] - 2026-12-12
 
 ### Fixed
