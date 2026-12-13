@@ -333,7 +333,9 @@ Placement Effective(const std::vector<Layer>& siblings, const Layer& l, double t
     Placement p{};
     if (parent) {
         p = Effective(siblings, *parent, timeMs, depth + 1);
-        const SkV4 offset = Turn(p.rotation) * p.tilt * SkV4{own.location.fX * p.scale.fX, own.location.fY * p.scale.fY, own.z, 0};
+        const float parentPivotX = l.lottieParentTransform ? p.pivot.fX : 0.0f;
+        const float parentPivotY = l.lottieParentTransform ? p.pivot.fY : 0.0f;
+        const SkV4 offset = Turn(p.rotation) * p.tilt * SkV4{(own.location.fX - parentPivotX) * p.scale.fX, (own.location.fY - parentPivotY) * p.scale.fY, own.z, 0};
         own.location = p.location + SkVector{offset.x, offset.y};
         SkPoint followScale;
         float followRotation;
