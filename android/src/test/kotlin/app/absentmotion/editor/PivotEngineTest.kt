@@ -55,9 +55,9 @@ class PivotEngineTest {
         values.map { (name, value) -> XmlNode("property", linkedMapOf("name" to name, "type" to if (value.contains(',')) "vec2" else "float", "value" to value)) },
     )
 
-    private fun layer(id: Long, vararg children: XmlNode, parent: Long? = null, kind: String = "shape", start: Int = 0, end: Int = 1000) = shapeNode(
+    private fun layer(id: Long, vararg children: XmlNode, parent: Long? = null, kind: String = "shape", start: Int = 0, end: Int = 1000, lottieParentTransform: Boolean = false) = shapeNode(
         kind = kind, id = id, start = start, end = end, parent = parent,
-        attrs = mapOf("s" to ".rect", "fillType" to "color"),
+        attrs = mapOf("s" to ".rect", "fillType" to "color") + if (lottieParentTransform) mapOf("lottieParentTransform" to "true") else emptyMap(),
         children = listOf(XmlNode("transform", children = children.filter { it.name != "effect" }), XmlNode("property", linkedMapOf("name" to "size", "type" to "vec2", "value" to "80,50"))) +
             children.filter { it.name == "effect" },
     )
@@ -121,6 +121,28 @@ class PivotEngineTest {
     @Test fun aLoneLayerWithEveryTransformStaysWhereItIs() {
         val s = sceneOf(layer(1, prop("location", 0f to "120,90,0"), prop("rotation", 0f to "30"), prop("scale", 0f to "-2,0.5"), prop("skew", 0f to "0.2,-0.1"), prop("tilt", 0f to "25,-35")))
         assertStays(s, s.withPivotMoved(1, 500, 17f, -9f), listOf(1), frames)
+    }
+
+
+    @Test fun importedLottieParentTransformsSubtractTheParentAnchorAtEveryLevel() {
+        val scene = sceneOf(
+            layer(1, prop("location", 0f to "200,200,0"), prop("pivot", 0f to "50,60,0")),
+            layer(2, prop("location", 0f to "30,40,0"), prop("pivot", 0f to "10,20,0"), parent = 1, lottieParentTransform = true),
+            layer(3, prop("location", 0f to "80,90,0"), prop("pivot", 0f to "5,7,0"), parent = 2, lottieParentTransform = true),
+        )
+        val origin = screen(scene, listOf(3), listOf(0)).single().first()
+        assertEquals(245f, origin.first, 0.02f)
+        assertEquals(243f, origin.second, 0.02f)
+    }
+
+    @Test fun nativeParentingKeepsItsExistingNonLottieAnchorBehavior() {
+        val scene = sceneOf(
+            layer(1, prop("location", 0f to "200,200,0"), prop("pivot", 0f to "50,60,0")),
+            layer(2, prop("location", 0f to "80,90,0"), prop("pivot", 0f to "5,7,0"), parent = 1),
+        )
+        val origin = screen(scene, listOf(2), listOf(0)).single().first()
+        assertEquals(275f, origin.first, 0.02f)
+        assertEquals(283f, origin.second, 0.02f)
     }
 
     @Test fun aTiltedParentKeepsItsChildrenInPlace() {
