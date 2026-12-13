@@ -96,4 +96,60 @@ class TgsInteropImportTest {
         assertTrue("Native scene parser must retain the editable contour", paths.any { it.child("contour") != null })
         assertTrue("Native scene parser must retain the static SVG path", paths.any { it["d"]?.contains("M 30.000000 30.000000") == true })
     }
+
+    @Test
+    fun importsNestedLottieParentsAndNonZeroAnchorsWithoutLosingHierarchy() {
+        val json = """
+            {
+              "v":"5.7.0","fr":60,"ip":0,"op":120,"w":512,"h":512,"nm":"Nested parent regression",
+              "layers":[
+                {
+                  "ty":4,"ind":3,"parent":2,"nm":"Child","ip":0,"op":120,
+                  "ks":{
+                    "a":{"a":0,"k":[13,-17]},"p":{"a":0,"k":[80,90]},"s":{"a":0,"k":[100,100]},"o":{"a":0,"k":100},
+                    "r":{"a":1,"k":[{"t":0,"s":[0],"e":[35]},{"t":120,"s":[35]}]}
+                  },
+                  "shapes":[{"ty":"gr","it":[
+                    {"ty":"rc","s":{"a":0,"k":[40,30]},"p":{"a":0,"k":[0,0]},"r":{"a":0,"k":0}},
+                    {"ty":"fl","c":{"a":0,"k":[1,0,0,1]}},
+                    {"ty":"tr","a":{"a":0,"k":[0,0]},"p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}
+                  ]}]
+                },
+                {
+                  "ty":4,"ind":2,"parent":1,"nm":"Middle","ip":0,"op":120,
+                  "ks":{"a":{"a":0,"k":[-30,45]},"p":{"a":0,"k":[30,40]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":-20},"o":{"a":0,"k":100}},
+                  "shapes":[{"ty":"gr","it":[
+                    {"ty":"el","s":{"a":0,"k":[24,24]},"p":{"a":0,"k":[0,0]}},
+                    {"ty":"fl","c":{"a":0,"k":[0,0,1,1]}},
+                    {"ty":"tr","a":{"a":0,"k":[0,0]},"p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}
+                  ]}]
+                },
+                {
+                  "ty":3,"ind":1,"nm":"Root null","ip":0,"op":120,
+                  "ks":{"a":{"a":0,"k":[50,-60]},"p":{"a":0,"k":[200,200]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":15},"o":{"a":0,"k":100}}
+                }
+              ]
+            }
+        """.trimIndent()
+        val compressed = ByteArrayOutputStream().also { output ->
+            GZIPOutputStream(output).use { it.write(json.toByteArray(Charsets.UTF_8)) }
+        }.toByteArray()
+
+        val converted = AbsentMotionTgsInterop.toAbsentMotionProject(compressed, "Nested parent regression")
+        val xml = converted.projectXml.toString(Charsets.UTF_8)
+
+        assertEquals("All three layers must be imported", 3, converted.importedLayers)
+        assertEquals("No supported layer may be silently dropped", 0, converted.skippedLayers)
+        assertTrue("Child must retain its immediate parent and Lottie transform convention",
+            Regex("""id="3"[^>]*parent="2" lottieParentTransform="true"""").containsMatchIn(xml))
+        assertTrue("Middle layer must retain its immediate parent and Lottie transform convention",
+            Regex("""id="2"[^>]*parent="1" lottieParentTransform="true"""").containsMatchIn(xml))
+        assertTrue("Negative and non-zero anchors must survive import", xml.contains("""<pivot value="-30.000000,45.000000"""" ) &&
+            xml.contains("""<pivot value="13.000000,-17.000000""""))
+        assertTrue("Animated child rotation must survive import", xml.contains("""<rotation><kf t="0.000000" v="0.000000""""))
+        val scene = Scene(XmlNode.parse(xml))
+        assertEquals(3, scene.layers.size)
+        assertTrue("The imported project must contain drawable vector content", scene.layers.any { it.items.isNotEmpty() })
+    }
+
 }
