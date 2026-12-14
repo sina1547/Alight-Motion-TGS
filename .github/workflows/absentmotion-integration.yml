@@ -2,6 +2,9 @@ name: TGS Motion Build and Release
 run-name: TGS Motion ${{ github.ref_name }} · build ${{ github.run_number }}
 
 on:
+  pull_request:
+    branches:
+      - release
   push:
     branches:
       - integration/absentmotion-base
