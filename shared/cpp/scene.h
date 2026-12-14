@@ -67,6 +67,8 @@ struct Property {
     std::string text;
 };
 
+struct Gradient;
+
 struct Stroke {
     bool present = false;
     std::string direction;
@@ -74,6 +76,7 @@ struct Stroke {
     std::string cap = "round", join = "bevel", start = "none", end = "none";
     float endSize = 1.0f;
     Anim color, size;
+    std::shared_ptr<Gradient> gradient;
 };
 
 struct Edge {
@@ -92,7 +95,15 @@ struct Gradient {
     std::string type = "linear";
     float startColor[4] = {1, 0, 0, 0}, endColor[4] = {1, 1, 1, 1};
     float start[2] = {0, 0}, end[2] = {1, 1};
+    Anim animatedStart, animatedEnd;
+    bool animatedPoints = false;
     std::vector<GradientStop> stops;
+};
+
+struct TrimPath {
+    bool present = false;
+    int mode = 1;
+    Anim start, end, offset;
 };
 
 struct TextLayout;
@@ -185,6 +196,7 @@ struct Layer {
     std::shared_ptr<const LiveBoneDynamics> liveBones;
     std::vector<LayerEffect> effects;
     Stroke stroke;
+    TrimPath trimPath;
     std::shared_ptr<TextLayout> text;
     SkPath outline;
     std::vector<Edge> borders;
