@@ -2418,7 +2418,6 @@ private fun DrawScope.drawRow(
     val centre = top + RowHeight.toPx() / 2
     val rawLeft = time.x(layer.startTime.toFloat())
     val rawRight = time.x(layer.endTime + 1f)
-    // Keep imported source timing intact, but only draw layer bars inside the composition.
     val projectLeft = time.x(0f)
     val projectRight = if (scene.totalTime > 0) time.x(scene.totalTime.toFloat()) else Float.POSITIVE_INFINITY
     val left = maxOf(rawLeft, projectLeft)
