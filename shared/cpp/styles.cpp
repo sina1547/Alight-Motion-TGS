@@ -379,9 +379,11 @@ SkMatrix SiblingMatrix(const std::vector<Layer>& siblings, const Layer& l, doubl
 SkPaint StrokePaint(const Layer& l, float width, SkColor4f color, const SkRect& bounds, float alpha, float t) {
     SkPaint p;
     p.setAntiAlias(true);
-    p.setColor4f(color);
     if (l.stroke.gradient && l.stroke.gradient->present) {
+        p.setColor4f({1, 1, 1, 1});
         p.setShader(GradientShader(*l.stroke.gradient, bounds, alpha, t));
+    } else {
+        p.setColor4f(color);
     }
     p.setStyle(SkPaint::kStroke_Style);
     p.setStrokeWidth(width);
