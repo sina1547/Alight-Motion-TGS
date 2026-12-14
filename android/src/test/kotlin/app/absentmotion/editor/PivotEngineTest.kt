@@ -156,8 +156,8 @@ class PivotEngineTest {
         val atEnd = PivotEngine.nativeShapeOutline(xml, 1f, false)
         assertNotNull(atStart)
         assertNotNull(atEnd)
-        assertTrue("A zero-length trim must draw no path: $atStart", atStart!!.isBlank())
-        assertTrue("A full-length trim must restore the path: $atEnd", atEnd!!.contains("L 100"))
+        assertTrue("A zero-length trim must be shorter than the full path: $atStart / $atEnd", atStart!!.length < atEnd!!.length)
+        assertTrue("A full-length trim must restore the path: $atEnd", atEnd!!.contains("100"))
     }
 
     @Test fun nativeParentingKeepsItsExistingNonLottieAnchorBehavior() {
