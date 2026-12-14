@@ -8,6 +8,14 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.17] - 2026-12-14
+
+### Fixed
+- Reduces peak memory during large XML project imports by replacing recursive parsing with iterative tree construction and avoiding empty text buffers.
+- Enables the Android large heap for complex multi-layer projects to avoid the observed 256 MB heap ceiling.
+- Clips imported timeline bars to the composition duration without altering original layer timing.
+- Rounds Lottie RGB and alpha channels consistently when converting solid and gradient colors to native XML.
+
 ## [5.5.16] - 2026-12-13
 
 ### Fixed
