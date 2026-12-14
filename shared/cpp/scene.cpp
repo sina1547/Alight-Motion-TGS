@@ -639,6 +639,13 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
         l.stroke.color = ParseAnim(stroke->child("color"));
         l.stroke.size = ParseAnim(stroke->child("size"));
     }
+    if (const XmlNode* trim = n->child("trimPath")) {
+        l.trimPath.present = true;
+        l.trimPath.mode = IntAttr(*trim, "mode", 1);
+        l.trimPath.start = ParseAnim(trim->child("start"));
+        l.trimPath.end = ParseAnim(trim->child("end"));
+        l.trimPath.offset = ParseAnim(trim->child("offset"));
+    }
     for (const auto& c : n->children) {
         if (c->name == "effect") {
             LayerEffect effect;
