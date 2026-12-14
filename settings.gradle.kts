@@ -1,8 +1,21 @@
 pluginManagement {
     repositories {
+        // Resolve Kotlin Gradle plugin implementations directly from Maven Central.
+        // This avoids relying on plugin-marker lookup when CI's Plugin Portal mirror
+        // intermittently returns an unresolved marker for newly released Kotlin plugins.
         google()
         mavenCentral()
         gradlePluginPortal()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            when {
+                requested.id.id == "org.jetbrains.kotlin.plugin.compose" ->
+                    useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:${requested.version}")
+                requested.id.id.startsWith("org.jetbrains.kotlin.") ->
+                    useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
+            }
+        }
     }
 }
 dependencyResolutionManagement {
