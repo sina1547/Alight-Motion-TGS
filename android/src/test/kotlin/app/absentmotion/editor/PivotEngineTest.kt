@@ -135,6 +135,49 @@ class PivotEngineTest {
         assertEquals(243f, origin.second, 0.02f)
     }
 
+    @Test fun importedLottieParentPivotAlsoAppliesToNestedSceneLayers() {
+        val parent = layer(
+            1,
+            prop("location", 0f to "200,200,0"),
+            prop("pivot", 0f to "50,60,0"),
+            kind = "nullobj",
+        )
+        val nestedShape = XmlNode(
+            "shape",
+            linkedMapOf("id" to "1", "startTime" to "0", "endTime" to "1000", "s" to ".rect", "fillType" to "color"),
+            listOf(
+                XmlNode("transform", children = listOf(prop("location", 0f to "256,256,0"))),
+                XmlNode("property", linkedMapOf("name" to "size", "type" to "vec2", "value" to "80,50")),
+            ),
+        )
+        val group = Layer(
+            XmlNode(
+                "embedScene",
+                linkedMapOf(
+                    "id" to "2",
+                    "startTime" to "0",
+                    "endTime" to "1000",
+                    "parent" to "1",
+                    "lottieParentTransform" to "true",
+                    "fillType" to "intrinsic",
+                ),
+                listOf(
+                    XmlNode("transform", children = listOf(
+                        prop("pivot", 0f to "10,20,0"),
+                        prop("location", 0f to "30,40,0"),
+                        prop("scale", 0f to "1,1"),
+                        prop("rotation", 0f to "0"),
+                        prop("opacity", 0f to "1"),
+                    )),
+                    XmlNode("scene", linkedMapOf("width" to "512", "height" to "512", "fps" to "60", "totalTime" to "1000"), listOf(nestedShape)),
+                ),
+            ),
+        )
+        val origin = screen(sceneOf(parent, group), listOf(2), listOf(0)).single().first()
+        assertEquals(170f, origin.first, 0.02f)
+        assertEquals(160f, origin.second, 0.02f)
+    }
+
     @Test fun importedAnimatedTrimPathsRevealTheirPathOverTime() {
         val shape = XmlNode(
             "shape",
