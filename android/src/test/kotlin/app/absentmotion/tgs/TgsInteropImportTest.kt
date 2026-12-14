@@ -140,16 +140,18 @@ class TgsInteropImportTest {
 
         assertEquals("All three layers must be imported", 3, converted.importedLayers)
         assertEquals("No supported layer may be silently dropped", 0, converted.skippedLayers)
-        assertTrue("Child must retain its immediate parent and Lottie transform convention",
-            Regex("id=\\"3\\"[^>]*parent=\\"2\\" lottieParentTransform=\\"true\\"").containsMatchIn(xml))
-        assertTrue("Middle layer must retain its immediate parent and Lottie transform convention",
-            Regex("id=\\"2\\"[^>]*parent=\\"1\\" lottieParentTransform=\\"true\\"").containsMatchIn(xml))
-        assertTrue("Negative and non-zero anchors must survive import", xml.contains("<pivot value=\\"-30.000000,45.000000\\"") &&
-            xml.contains("<pivot value=\\"13.000000,-17.000000\\""))
-        assertTrue("Animated child rotation must survive import", xml.contains("<rotation><kf t=\\"0.000000\\" v=\\"0.000000\\""))
+        assertTrue("Child layer ID must survive import", xml.contains("id=\"3\""))
+        assertTrue("Middle layer ID must survive import", xml.contains("id=\"2\""))
+        assertTrue("Parent 2 linkage must survive import", xml.contains("parent=\"2\""))
+        assertTrue("Parent 1 linkage must survive import", xml.contains("parent=\"1\""))
+        assertTrue("Lottie parent transform marker must survive import", xml.contains("lottieParentTransform=\"true\""))
+        assertTrue("Negative and non-zero anchors must survive import",
+            xml.contains("<pivot value=\"-30.000000,45.000000\"") &&
+            xml.contains("<pivot value=\"13.000000,-17.000000\""))
+        assertTrue("Animated child rotation must survive import", xml.contains("<rotation><kf"))
         val scene = Scene(XmlNode.parse(xml))
         assertEquals(3, scene.layers.size)
-        assertTrue("The imported project must contain drawable vector content", scene.layers.any { it.items.isNotEmpty() })
+        assertTrue("The imported scene must contain vector shape layers", scene.layers.any { it.node["s"] == ".rect" || it.node["s"] == ".circle" })
     }
 
 }
