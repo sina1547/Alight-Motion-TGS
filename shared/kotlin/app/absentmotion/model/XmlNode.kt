@@ -143,29 +143,64 @@ data class XmlNode(
 
         private const val MAX_DEPTH = 256
 
+        private class ParseFrame(
+            val name: String,
+            val attrs: Map<String, String>,
+            val children: ArrayList<XmlNode> = ArrayList(),
+            var text: StringBuilder? = null,
+        )
+
+        /**
+         * Build the immutable node tree iteratively. Large imported projects can contain
+         * tens of thousands of XML nodes; recursive descent kept one JVM frame per node
+         * and allocated a StringBuilder even for every empty element.
+         */
         private fun read(parser: XmlPullParser, depth: Int, budget: IntArray): XmlNode {
-            if (depth > MAX_DEPTH) throw IllegalArgumentException(AppText.get(R.string.xml_err_too_deep, MAX_DEPTH.toString()))
-            if (--budget[0] < 0) throw IllegalArgumentException(AppText.get(R.string.xml_err_too_many))
-            val name = parser.name
-            val count = parser.attributeCount
-            val attrs = when (count) {
-                0 -> emptyMap()
-                1 -> mapOf(parser.getAttributeName(0) to parser.getAttributeValue(0))
-                else -> LinkedHashMap<String, String>(count + count / 3 + 1).apply {
-                    for (i in 0 until count) put(parser.getAttributeName(i), parser.getAttributeValue(i))
+            fun frame(): ParseFrame {
+                if (--budget[0] < 0) throw IllegalArgumentException(AppText.get(R.string.xml_err_too_many))
+                val count = parser.attributeCount
+                val attrs = when (count) {
+                    0 -> emptyMap()
+                    1 -> mapOf(parser.getAttributeName(0) to parser.getAttributeValue(0))
+                    else -> LinkedHashMap<String, String>(count + count / 3 + 1).apply {
+                        for (i in 0 until count) put(parser.getAttributeName(i), parser.getAttributeValue(i))
+                    }
                 }
+                return ParseFrame(parser.name, attrs)
             }
-            val children = ArrayList<XmlNode>()
-            val text = StringBuilder()
-            while (true) {
+
+            require(depth <= MAX_DEPTH) {
+                AppText.get(R.string.xml_err_too_deep, MAX_DEPTH.toString())
+            }
+            val stack = java.util.ArrayDeque<ParseFrame>()
+            stack.addLast(frame())
+            while (stack.isNotEmpty()) {
                 when (parser.next()) {
-                    XmlPullParser.START_TAG -> children += read(parser, depth + 1, budget)
-                    XmlPullParser.TEXT -> text.append(parser.text)
-                    XmlPullParser.END_TAG -> break
-                    XmlPullParser.END_DOCUMENT -> throw IllegalArgumentException(AppText.get(R.string.xml_err_unexpected_end, name))
+                    XmlPullParser.START_TAG -> {
+                        if (stack.size + 1 > MAX_DEPTH) {
+                            throw IllegalArgumentException(AppText.get(R.string.xml_err_too_deep, MAX_DEPTH.toString()))
+                        }
+                        stack.addLast(frame())
+                    }
+                    XmlPullParser.TEXT -> stack.peekLast().text =
+                        (stack.peekLast().text ?: StringBuilder()).append(parser.text)
+                    XmlPullParser.END_TAG -> {
+                        val completed = stack.removeLast()
+                        val node = if (completed.children.isEmpty()) {
+                            XmlNode(completed.name, completed.attrs, text = completed.text?.toString().orEmpty())
+                        } else {
+                            XmlNode(completed.name, completed.attrs, completed.children)
+                        }
+                        if (stack.isEmpty()) return node
+                        stack.peekLast().children.add(node)
+                    }
+                    XmlPullParser.END_DOCUMENT -> {
+                        val name = stack.peekLast().name
+                        throw IllegalArgumentException(AppText.get(R.string.xml_err_unexpected_end, name))
+                    }
                 }
             }
-            return if (children.isEmpty()) XmlNode(name, attrs, text = text.toString()) else XmlNode(name, attrs, children)
+            throw IllegalArgumentException(AppText.get(R.string.xml_err_empty))
         }
 
         private fun escape(out: Appendable, s: String) {
