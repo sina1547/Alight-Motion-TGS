@@ -173,7 +173,7 @@ class PivotEngineTest {
                 ),
             ),
         )
-        val origin = screen(sceneOf(parent, group), listOf(2), listOf(0)).single().first()
+        val origin = screen(sceneOf(parent.node, group.node), listOf(2), listOf(0)).single().first()
         assertEquals(170f, origin.first, 0.02f)
         assertEquals(160f, origin.second, 0.02f)
     }
