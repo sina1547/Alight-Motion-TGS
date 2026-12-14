@@ -5,6 +5,7 @@
 #include <initializer_list>
 #include <mutex>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "include/core/SkPaint.h"
