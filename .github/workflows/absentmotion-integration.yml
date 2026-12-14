@@ -11,6 +11,7 @@ on:
       - fix/tgs-import-path-geometry-2026-12-12
       - fix/tgs-import-timeline-geometry-gradient
       - fix/tgs-lottie-parent-pivot
+      - fix/tgs-import-ci-and-pivot-2026-12-14
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
