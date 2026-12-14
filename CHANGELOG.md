@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.18] - 2026-12-14
+
+### Fixed
+- Preserves every Lottie gradient color and opacity stop during TGS import instead of truncating complex gradients to nine stops.
+
+
 ## [5.5.17] - 2026-12-14
 
 ### Fixed
