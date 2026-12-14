@@ -150,11 +150,6 @@ data class XmlNode(
             var text: StringBuilder? = null,
         )
 
-        /**
-         * Build the immutable node tree iteratively. Large imported projects can contain
-         * tens of thousands of XML nodes; recursive descent kept one JVM frame per node
-         * and allocated a StringBuilder even for every empty element.
-         */
         private fun read(parser: XmlPullParser, depth: Int, budget: IntArray): XmlNode {
             fun frame(): ParseFrame {
                 if (--budget[0] < 0) throw IllegalArgumentException(AppText.get(R.string.xml_err_too_many))
