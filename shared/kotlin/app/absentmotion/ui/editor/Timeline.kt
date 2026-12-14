@@ -2416,35 +2416,47 @@ private fun DrawScope.drawRow(
     val barTop = top + BarInset.toPx()
     val barBottom = top + (RowHeight - BarInset).toPx()
     val centre = top + RowHeight.toPx() / 2
-    val left = time.x(layer.startTime.toFloat())
-    val right = time.x(layer.endTime + 1f)
+    val rawLeft = time.x(layer.startTime.toFloat())
+    val rawRight = time.x(layer.endTime + 1f)
+    // Keep imported source timing intact, but only draw layer bars inside the composition.
+    val projectLeft = time.x(0f)
+    val projectRight = if (scene.totalTime > 0) time.x(scene.totalTime.toFloat()) else Float.POSITIVE_INFINITY
+    val left = maxOf(rawLeft, projectLeft)
+    val right = minOf(rawRight, projectRight)
+    val visibleInProject = right > left
 
     if (layer.kind == "camera" && layer.id == scene.defaultCameraId) drawRect(CameraBar.copy(alpha = 0.1f), Offset(0f, top), Size(size.width, RowHeight.toPx()))
     if (deskLayout && (selected || layer.id in MultiSelect.ids)) drawRect(Color.Black, Offset(headerWidth, top), Size(size.width - headerWidth, RowHeight.toPx()), alpha = SelectedRowShade)
-    if (layer.kind == "audio") drawAudioBar(outline, layer, left, right, barTop, barBottom, time.pxPerMs)
-    else drawBar(outline, left, right, barTop, barBottom, stripe, picture, layer.startTime, time.pxPerMs, layer.kind == "text", layer.kind == "camera")
-    layer.labelColour?.let { drawTagCorner(outline, left, barTop, (barBottom - barTop) / 2, Color(it.start)) }
-    val mediaLabel = deskLayout && picture != null
-    val labelStyle = if (mediaLabel || missing) styles.mediaLabel else if (layer.kind == "audio") styles.audioLabel else styles.label
-    val labelLeft = if (deskLayout) max(left, headerWidth) else left
-    drawLabel(layer.shownName(), measurer, if (missing && right > left) drawMissingBar(outline, left, right, barTop, barBottom, labelLeft) else labelLeft, right, barTop, barBottom, labelStyle, mediaLabel)
-    drawOtherKeys(otherKeys, scene, time, left, right, centre, outline)
-    drawKeyframes(keyFrames, scene, selected, frame, time, left, right, centre, outline, appear, held, hoverKey)
-    if (deskLayout) {
-        val chosen = selected || layer.id in MultiSelect.ids
-        drawDeskClipFrame(left, right, barTop, barBottom, headerWidth, chosen, hovered, limit)
-        drawDeskHeader(layer, chosen, hovered, top, headerWidth, eye, lock, measurer, styles, layer.node["clippingMask"] == "true")
-    } else {
-        if (selected || layer.id in MultiSelect.ids) {
+
+    if (visibleInProject) {
+        val visibleStartTime = maxOf(layer.startTime, 0)
+        if (layer.kind == "audio") drawAudioBar(outline, layer, left, right, barTop, barBottom, time.pxPerMs)
+        else drawBar(outline, left, right, barTop, barBottom, stripe, picture, visibleStartTime, time.pxPerMs, layer.kind == "text", layer.kind == "camera")
+        layer.labelColour?.let { drawTagCorner(outline, left, barTop, (barBottom - barTop) / 2, Color(it.start)) }
+        val mediaLabel = deskLayout && picture != null
+        val labelStyle = if (mediaLabel || missing) styles.mediaLabel else if (layer.kind == "audio") styles.audioLabel else styles.label
+        val labelLeft = if (deskLayout) max(left, headerWidth) else left
+        drawLabel(layer.shownName(), measurer, if (missing && right > left) drawMissingBar(outline, left, right, barTop, barBottom, labelLeft) else labelLeft, right, barTop, barBottom, labelStyle, mediaLabel)
+        drawOtherKeys(otherKeys, scene, time, left, right, centre, outline)
+        drawKeyframes(keyFrames, scene, selected, frame, time, left, right, centre, outline, appear, held, hoverKey)
+        if (deskLayout) {
+            val chosen = selected || layer.id in MultiSelect.ids
+            drawDeskClipFrame(left, right, barTop, barBottom, headerWidth, chosen, hovered, limit)
+        } else if (selected || layer.id in MultiSelect.ids) {
             drawGrip(outline, left, barTop, barBottom, start = true, appear, limit == true)
             drawGrip(outline, right, barTop, barBottom, start = false, appear, limit == false)
-        } else {
-            drawGrabLines(Offset(size.width - HandleInset.toPx(), centre))
         }
+    }
+
+    if (deskLayout) {
+        val chosen = selected || layer.id in MultiSelect.ids
+        drawDeskHeader(layer, chosen, hovered, top, headerWidth, eye, lock, measurer, styles, layer.node["clippingMask"] == "true")
+    } else {
+        if (!selected && layer.id !in MultiSelect.ids) drawGrabLines(Offset(size.width - HandleInset.toPx(), centre))
         drawHeader(top, eye, lock, layer.locked || layer.timingLocked, layer.labelColour, layer.id in MultiSelect.ids, layer.node["clippingMask"] == "true")
     }
     if (usable == false) drawRect(Am.TimelineBg, Offset(0f, top), Size(size.width, RowHeight.toPx()), alpha = 0.7f)
-    else if (usable == true && right > left) drawRoundRect(Am.Accent, Offset(left + 1.dp.toPx(), barTop + 1.dp.toPx()), Size(right - left - 2.dp.toPx(), barBottom - barTop - 2.dp.toPx()), CornerRadius(BarRadius.toPx()), style = Stroke(2.dp.toPx()))
+    else if (usable == true && visibleInProject) drawRoundRect(Am.Accent, Offset(left + 1.dp.toPx(), barTop + 1.dp.toPx()), Size(right - left - 2.dp.toPx(), barBottom - barTop - 2.dp.toPx()), CornerRadius(BarRadius.toPx()), style = Stroke(2.dp.toPx()))
 }
 
 private fun DrawScope.drawDeskClipFrame(left: Float, right: Float, top: Float, bottom: Float, headerWidth: Float, chosen: Boolean, hovered: Boolean, limit: Boolean?) {
