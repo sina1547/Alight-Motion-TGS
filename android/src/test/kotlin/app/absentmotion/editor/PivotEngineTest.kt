@@ -150,8 +150,7 @@ class PivotEngineTest {
                 XmlNode("property", linkedMapOf("name" to "size", "type" to "vec2", "value" to "80,50")),
             ),
         )
-        val group = Layer(
-            XmlNode(
+        val group = XmlNode(
                 "embedScene",
                 linkedMapOf(
                     "id" to "2",
@@ -171,9 +170,8 @@ class PivotEngineTest {
                     )),
                     XmlNode("scene", linkedMapOf("width" to "512", "height" to "512", "fps" to "60", "totalTime" to "1000"), listOf(nestedShape)),
                 ),
-            ),
-        )
-        val origin = screen(sceneOf(parent.node, group.node), listOf(2), listOf(0)).single().first()
+            )
+        val origin = screen(sceneOf(parent, group), listOf(2), listOf(0)).single().first()
         assertEquals(170f, origin.first, 0.02f)
         assertEquals(160f, origin.second, 0.02f)
     }
@@ -194,7 +192,7 @@ class PivotEngineTest {
                 )),
             ),
         )
-        val xml = Scene.parse(sceneOf(Layer(shape)).toXml()).toXml()
+        val xml = Scene.parse(sceneOf(shape).toXml()).toXml()
         val atStart = PivotEngine.nativeShapeOutline(xml, 0f, false)
         val atEnd = PivotEngine.nativeShapeOutline(xml, 1f, false)
         assertNotNull(atStart)
