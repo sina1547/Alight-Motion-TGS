@@ -54,7 +54,6 @@ import app.absentmotion.model.walkForEngine
 import app.absentmotion.model.imageUris
 import java.io.File
 import java.nio.ByteBuffer
-import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -422,7 +421,8 @@ class EngineThread(private val background: Int, context: Context? = null, privat
 
     fun detach(surface: Surface) {
         synchronized(shown) { shown.forEach { if (it.surface === surface) it.surface = null } }
-        val done = CountDownLatch(1)
+        // Surface destruction is delivered on the UI thread. Never wait here for the
+        // render thread: a complex scene may still be inside a native render call.
         val release = Runnable {
             try {
                 if (this.surface === surface) {
@@ -431,12 +431,18 @@ class EngineThread(private val background: Int, context: Context? = null, privat
                     this.surface = null
                     if (previous != 0L) engine?.detach(previous)
                 }
-            } finally { done.countDown() }
+            } catch (e: Exception) {
+                Log.w("AMEngine", "preview surface detach failed", e)
+            } finally {
+                val back = synchronized(shown) { topSurface() }
+                if (back != null) attachSoon(back) else videos?.suspendPreview()
+            }
         }
         if (android.os.Looper.myLooper() == handler.looper) release.run()
-        else if (handler.post(release)) done.await()
-        val back = synchronized(shown) { topSurface() }
-        if (back != null) attachSoon(back) else videos?.suspendPreview()
+        else if (!handler.post(release)) {
+            Log.w("AMEngine", "preview surface detach skipped because the engine thread is shutting down")
+            videos?.suspendPreview()
+        }
     }
 
     fun setScene(next: Scene) {
