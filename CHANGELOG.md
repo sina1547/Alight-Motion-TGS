@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.20] - 2026-12-15
+
+### Fixed
+- Makes preview-surface teardown asynchronous so closing complex projects cannot block Android's UI thread while the render engine finishes detaching.
+
+
 ## [5.5.19] - 2026-12-14
 
 ### Fixed
