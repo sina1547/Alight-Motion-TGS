@@ -145,6 +145,38 @@ jobs:
           test -n "$APK"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
           echo "Verified signed APK: $APK"
+      # Sign the installable test build with the same permanent certificate as production,
+      # so testers can install it as an update without uninstalling the current release.
+      - name: Sign test APK with permanent release key
+        if: github.event_name == 'push' && github.ref != 'refs/heads/release'
+        shell: bash
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in SIGNING_KEYSTORE_BASE64 SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then echo "Missing required signing secret: $name" >&2; exit 1; fi
+          done
+          KEYSTORE="$RUNNER_TEMP/tgs-motion-test-signing.jks"
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" >/dev/null
+          EXPECTED_CERT="$(keytool -exportcert -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" | sha256sum | awk '{print $1}')"
+          APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          ALIGNED="$RUNNER_TEMP/tgs-motion-test-aligned.apk"
+          SIGNED="$RUNNER_TEMP/tgs-motion-test-signed.apk"
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 "$APK" "$ALIGNED"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$SIGNING_KEY_ALIAS" --ks-pass env:SIGNING_STORE_PASSWORD --key-pass env:SIGNING_KEY_PASSWORD --out "$SIGNED" "$ALIGNED"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$SIGNED" | tee "$RUNNER_TEMP/test-apk-signature.txt"
+          ACTUAL_CERT="$(awk '/certificate SHA-256 digest:/ {print $NF; exit}' "$RUNNER_TEMP/test-apk-signature.txt" | tr -d '[:space:]:')"
+          EXPECTED_CERT="$(printf '%s' "$EXPECTED_CERT" | tr -d '[:space:]:')"
+          test -n "$ACTUAL_CERT" && test "${ACTUAL_CERT,,}" = "${EXPECTED_CERT,,}"
+          mv "$SIGNED" "$APK"
+          echo "Test APK signed and verified with the permanent release certificate."
       - name: Verify APK version metadata
         run: |
           VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
