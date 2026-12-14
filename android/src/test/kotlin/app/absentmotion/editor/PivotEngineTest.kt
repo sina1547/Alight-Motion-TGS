@@ -135,6 +135,31 @@ class PivotEngineTest {
         assertEquals(243f, origin.second, 0.02f)
     }
 
+    @Test fun importedAnimatedTrimPathsRevealTheirPathOverTime() {
+        val shape = XmlNode(
+            "shape",
+            linkedMapOf("id" to "1", "startTime" to "0", "endTime" to "1000", "fillType" to "none"),
+            listOf(
+                XmlNode("path", mapOf("d" to "M 0 0 L 100 0")),
+                XmlNode("trimPath", linkedMapOf("mode" to "1"), listOf(
+                    XmlNode("start", mapOf("value" to "0")),
+                    XmlNode("end", children = listOf(
+                        XmlNode("kf", mapOf("t" to "0", "v" to "0")),
+                        XmlNode("kf", mapOf("t" to "1", "v" to "100")),
+                    )),
+                    XmlNode("offset", mapOf("value" to "0")),
+                )),
+            ),
+        )
+        val xml = Scene.parse(sceneOf(Layer(shape)).toXml()).toXml()
+        val atStart = PivotEngine.nativeShapeOutline(xml, 0f, false)
+        val atEnd = PivotEngine.nativeShapeOutline(xml, 1f, false)
+        assertNotNull(atStart)
+        assertNotNull(atEnd)
+        assertTrue("A zero-length trim must draw no path: $atStart", atStart!!.isBlank())
+        assertTrue("A full-length trim must restore the path: $atEnd", atEnd!!.contains("L 100"))
+    }
+
     @Test fun nativeParentingKeepsItsExistingNonLottieAnchorBehavior() {
         val scene = sceneOf(
             layer(1, prop("location", 0f to "200,200,0"), prop("pivot", 0f to "50,60,0")),
