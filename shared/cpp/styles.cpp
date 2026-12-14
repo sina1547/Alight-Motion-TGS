@@ -188,7 +188,7 @@ float PremulOpacity(const Layer& l, double timeMs) {
 
 bool IsNormal(const std::string& id) { return id.empty() || id == "normal"; }
 
-sk_sp<SkShader> GradientShader(const Gradient& g, const SkRect& bounds, float alpha) {
+sk_sp<SkShader> GradientShader(const Gradient& g, const SkRect& bounds, float alpha, float t) {
     static sk_sp<SkRuntimeEffect> effect = [] {
         auto result = SkRuntimeEffect::MakeForShader(SkString(R"(
 uniform float4 c0; uniform float4 c1; uniform float4 c2;
@@ -261,8 +261,12 @@ half4 main(float2 xy) {
         builder.uniform(positionName.c_str()) = stop.position;
     }
     builder.uniform("count") = static_cast<float>(stops.size());
-    builder.uniform("p0") = SkV2{g.start[0], g.start[1]};
-    builder.uniform("p1") = SkV2{g.end[0], g.end[1]};
+    const float startX = g.animatedPoints ? g.animatedStart.get(0, t, g.start[0]) : g.start[0];
+    const float startY = g.animatedPoints ? g.animatedStart.get(1, t, g.start[1]) : g.start[1];
+    const float endX = g.animatedPoints ? g.animatedEnd.get(0, t, g.end[0]) : g.end[0];
+    const float endY = g.animatedPoints ? g.animatedEnd.get(1, t, g.end[1]) : g.end[1];
+    builder.uniform("p0") = SkV2{startX, startY};
+    builder.uniform("p1") = SkV2{endX, endY};
     builder.uniform("box") = SkV4{bounds.left(), bounds.top(), std::max(bounds.width(), 1.0e-6f), std::max(bounds.height(), 1.0e-6f)};
     builder.uniform("kind") = g.type == "radial" ? 1.0f : g.type == "sweep" ? 2.0f : 0.0f;
     return builder.makeShader();
@@ -372,10 +376,13 @@ SkMatrix SiblingMatrix(const std::vector<Layer>& siblings, const Layer& l, doubl
     return MatrixOf(Effective(siblings, l, timeMs, 0), l, l.localTime(timeMs));
 }
 
-SkPaint StrokePaint(const Layer& l, float width, SkColor4f color) {
+SkPaint StrokePaint(const Layer& l, float width, SkColor4f color, const SkRect& bounds, float alpha, float t) {
     SkPaint p;
     p.setAntiAlias(true);
     p.setColor4f(color);
+    if (l.stroke.gradient && l.stroke.gradient->present) {
+        p.setShader(GradientShader(*l.stroke.gradient, bounds, alpha, t));
+    }
     p.setStyle(SkPaint::kStroke_Style);
     p.setStrokeWidth(width);
     p.setStrokeMiter(12);
@@ -424,7 +431,7 @@ SkPath DrawStroke(SkCanvas* canvas, const Layer& l, const SkPath& path, float t,
     if (!(width > 0) || path.isEmpty()) return {};
     const Anim* recolor = StrokeRecolor(l);
     const SkColor4f color = ColorAt(recolor ? *recolor : l.stroke.color, t, kBlack, alpha);
-    SkPaint paint = StrokePaint(l, width, color);
+    SkPaint paint = StrokePaint(l, width, color, path.getBounds(), alpha, t);
     const bool ends = (l.stroke.start != "none" || l.stroke.end != "none") && l.stroke.endSize > 0;
     const SkPath tapered = l.kind == "shape" && !l.text ? TaperedStroke(l, path, width, t) : SkPath();
     SkPath area = !outline ? SkPath() : tapered.isEmpty() ? skpathutils::FillPathWithPaint(path, paint) : tapered;
@@ -853,7 +860,7 @@ Drawn DrawLayerBody(SkCanvas* canvas, const Layer& l, double timeMs, float t, co
         } else {
             SkPaint paint;
             paint.setAntiAlias(true);
-            paint.setShader(GradientShader(l.gradient, path.getBounds(), alpha));
+            paint.setShader(GradientShader(l.gradient, path.getBounds(), alpha, t));
             if (paint.getShader() && masked) canvas->drawPaint(paint);
             else if (paint.getShader()) canvas->drawPath(path, paint);
         }
