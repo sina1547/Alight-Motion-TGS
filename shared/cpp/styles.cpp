@@ -2138,6 +2138,67 @@ bool TextGuideBelow(const Layer& layer, float t, SkPath* path) {
     return !path->isEmpty();
 }
 
+void ParseGradient(const XmlNode& node, Gradient* target) {
+    if (!target) return;
+    *target = Gradient{};
+    Gradient& g = *target;
+    g.present = true;
+    if (!AttrOf(node, "type").empty()) g.type = AttrOf(node, "type");
+    auto colour = [&](const char* key, float* out) {
+        const std::string v = AttrOf(node, key);
+        if (v.size() != 9 || v[0] != '#') return;
+        const uint32_t argb = (uint32_t)strtoul(v.c_str() + 1, nullptr, 16);
+        for (int i = 0; i < 4; i++) out[i] = ((argb >> (24 - 8 * i)) & 0xff) / 255.0f;
+    };
+    auto point = [&](const char* key, float* out) {
+        const std::string v = AttrOf(node, key);
+        char* rest = nullptr;
+        const float x = strtof(v.c_str(), &rest);
+        if (rest == v.c_str() || *rest != ',') return;
+        out[0] = x;
+        out[1] = strtof(rest + 1, nullptr);
+    };
+    colour("startColor", g.startColor);
+    colour("endColor", g.endColor);
+    point("start", g.start);
+    point("end", g.end);
+    if (const XmlNode* start = node.child("start")) {
+        g.animatedStart = ParseAnimNode(start);
+        g.animatedPoints = true;
+    }
+    if (const XmlNode* end = node.child("end")) {
+        g.animatedEnd = ParseAnimNode(end);
+        g.animatedPoints = true;
+    }
+    std::string encodedStops = AttrOf(node, "stops");
+    while (!encodedStops.empty()) {
+        const size_t separator = encodedStops.find(';');
+        const std::string entry = encodedStops.substr(0, separator);
+        const size_t colon = entry.find(':');
+        if (colon != std::string::npos) {
+            const std::string positionText = entry.substr(0, colon);
+            const std::string colorText = entry.substr(colon + 1);
+            char* end = nullptr;
+            const float position = strtof(positionText.c_str(), &end);
+            if (end != positionText.c_str() && colorText.size() == 9 && colorText[0] == '#') {
+                const uint32_t argb = (uint32_t)strtoul(colorText.c_str() + 1, nullptr, 16);
+                GradientStop stop;
+                stop.position = std::clamp(position, 0.0f, 1.0f);
+                for (int i = 0; i < 4; ++i) stop.color[i] = ((argb >> (24 - 8 * i)) & 0xff) / 255.0f;
+                g.stops.push_back(stop);
+            }
+        }
+        if (separator == std::string::npos) break;
+        encodedStops.erase(0, separator + 1);
+    }
+    if (g.stops.size() >= 2) {
+        for (int i = 0; i < 4; ++i) {
+            g.startColor[i] = g.stops.front().color[i];
+            g.endColor[i] = g.stops.back().color[i];
+        }
+    }
+}
+
 void ParseStyle(const XmlNode& n, Layer* l) {
     l->blending = AttrOf(n, "blending");
     l->premulBlend = AttrOf(n, "blendSource") == "premul";
@@ -2164,60 +2225,17 @@ void ParseStyle(const XmlNode& n, Layer* l) {
             if (c->name == "border") l->borders.push_back(std::move(e));
             else l->shadow = std::move(e);
         } else if (c->name == "gradient") {
-            Gradient& g = l->gradient;
-            g.present = true;
-            if (!AttrOf(*c, "type").empty()) g.type = AttrOf(*c, "type");
-            auto colour = [&](const char* key, float* out) {
-                const std::string v = AttrOf(*c, key);
-                if (v.size() != 9 || v[0] != '#') return;
-                const uint32_t argb = (uint32_t)strtoul(v.c_str() + 1, nullptr, 16);
-                for (int i = 0; i < 4; i++) out[i] = ((argb >> (24 - 8 * i)) & 0xff) / 255.0f;
-            };
-            auto point = [&](const char* key, float* out) {
-                const std::string v = AttrOf(*c, key);
-                char* rest = nullptr;
-                const float x = strtof(v.c_str(), &rest);
-                if (rest == v.c_str() || *rest != ',') return;
-                out[0] = x;
-                out[1] = strtof(rest + 1, nullptr);
-            };
-            colour("startColor", g.startColor);
-            colour("endColor", g.endColor);
-            point("start", g.start);
-            point("end", g.end);
-            std::string encodedStops = AttrOf(*c, "stops");
-            while (!encodedStops.empty()) {
-                const size_t separator = encodedStops.find(';');
-                const std::string entry = encodedStops.substr(0, separator);
-                const size_t colon = entry.find(':');
-                if (colon != std::string::npos) {
-                    const std::string positionText = entry.substr(0, colon);
-                    const std::string colorText = entry.substr(colon + 1);
-                    char* end = nullptr;
-                    const float position = strtof(positionText.c_str(), &end);
-                    if (end != positionText.c_str() && colorText.size() == 9 && colorText[0] == '#') {
-                        const uint32_t argb = (uint32_t)strtoul(colorText.c_str() + 1, nullptr, 16);
-                        GradientStop stop;
-                        stop.position = std::clamp(position, 0.0f, 1.0f);
-                        for (int i = 0; i < 4; ++i) stop.color[i] = ((argb >> (24 - 8 * i)) & 0xff) / 255.0f;
-                        g.stops.push_back(stop);
-                    }
-                }
-                if (separator == std::string::npos) break;
-                encodedStops.erase(0, separator + 1);
-            }
-            if (g.stops.size() >= 2) {
-                for (int i = 0; i < 4; ++i) {
-                    g.startColor[i] = g.stops.front().color[i];
-                    g.endColor[i] = g.stops.back().color[i];
-                }
-            }
+            ParseGradient(*c, &l->gradient);
         } else if (c->name == "path-stroke") {
             l->stroke.enabled = AttrOf(*c, "enabled") != "false";
             if (!AttrOf(*c, "cap").empty()) l->stroke.cap = AttrOf(*c, "cap");
             if (!AttrOf(*c, "join").empty()) l->stroke.join = AttrOf(*c, "join");
             if (!AttrOf(*c, "start").empty()) l->stroke.start = AttrOf(*c, "start");
             if (!AttrOf(*c, "end").empty()) l->stroke.end = AttrOf(*c, "end");
+            if (const XmlNode* gradient = c->child("gradient")) {
+                l->stroke.gradient = std::make_shared<Gradient>();
+                ParseGradient(*gradient, l->stroke.gradient.get());
+            }
         }
     }
 }
