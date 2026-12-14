@@ -80,7 +80,6 @@ jobs:
           if-no-files-found: ignore
 
   android-apk:
-    needs: verify
     name: Build test APK and permanent-key release APK
     runs-on: ubuntu-latest
     timeout-minutes: 180
