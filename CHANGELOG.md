@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.19] - 2026-12-14
+
+### Fixed
+- Caps parallel GIF and image-sequence frame encoding to a conservative, live heap budget, reducing peak memory pressure on large exports.
+
+
 ## [5.5.18] - 2026-12-14
 
 ### Fixed
