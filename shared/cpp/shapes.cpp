@@ -977,8 +977,7 @@ SkPath TrimPathGeometry(const SkPath& path, const Layer& layer, float t) {
         ranges.emplace_back(0.0f, finish - 1.0f);
     }
 
-    SkPath result;
-    result.setFillType(path.getFillType());
+    SkPathBuilder result(path.getFillType());
     if (layer.trimPath.mode == 2) {
         SkPathMeasure measure(path, false);
         do {
@@ -989,7 +988,7 @@ SkPath TrimPathGeometry(const SkPath& path, const Layer& layer, float t) {
                 if (to > from) measure.getSegment(from, to, &result, true);
             }
         } while (measure.nextContour());
-        return result;
+        return result.detach();
     }
 
     std::vector<float> lengths;
@@ -1002,7 +1001,7 @@ SkPath TrimPathGeometry(const SkPath& path, const Layer& layer, float t) {
             totalLength += length;
         } while (measure.nextContour());
     }
-    if (!(totalLength > 1.0e-6f)) return result;
+    if (!(totalLength > 1.0e-6f)) return result.detach();
     SkPathMeasure measure(path, false);
     float contourStart = 0;
     for (float length : lengths) {
@@ -1014,7 +1013,7 @@ SkPath TrimPathGeometry(const SkPath& path, const Layer& layer, float t) {
         contourStart += length;
         measure.nextContour();
     }
-    return result;
+    return result.detach();
 }
 
 }
