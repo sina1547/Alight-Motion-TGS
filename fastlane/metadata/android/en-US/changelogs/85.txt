@@ -1,0 +1,1 @@
+Fixes large TGS import memory pressure, clips timeline bars to the composition bounds, and improves solid/gradient color channel precision.
