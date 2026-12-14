@@ -145,8 +145,6 @@ jobs:
           test -n "$APK"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
           echo "Verified signed APK: $APK"
-      # Sign the installable test build with the same permanent certificate as production,
-      # so testers can install it as an update without uninstalling the current release.
       - name: Sign test APK with permanent release key
         if: github.event_name == 'push' && github.ref != 'refs/heads/release'
         shell: bash
