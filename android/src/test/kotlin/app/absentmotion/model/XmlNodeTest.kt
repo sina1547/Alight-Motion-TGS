@@ -83,6 +83,22 @@ class XmlNodeTest {
         assertTrue(node.toXml().contains("😀"))
     }
 
+    @Test fun parsesWideProjectsWithoutRecursiveXmlDescent() {
+        val xml = buildString {
+            append("<scene>")
+            repeat(20_000) { append("<shape id=\"").append(it).append("\"/>") }
+            append("</scene>")
+        }
+        val parsed = XmlNode.parse(xml, maxNodes = 20_001)
+        assertEquals(20_000, parsed.children.size)
+        assertEquals("19999", parsed.children.last()["id"])
+    }
+
+    @Test fun rejectsProjectsThatExceedTheNodeBudget() {
+        val error = runCatching { XmlNode.parse("<scene><a/><b/><c/></scene>", maxNodes = 3) }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
+    }
+
     @Test fun entityDeclarationsAreNotExpanded() {
         val laughs = buildString {
             append("<!DOCTYPE scene [<!ENTITY a0 \"lol lol lol lol lol lol lol lol lol lol\">")

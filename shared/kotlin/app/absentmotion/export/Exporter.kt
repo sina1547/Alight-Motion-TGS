@@ -381,8 +381,13 @@ internal inline fun <T> closingUnlessAbandoned(resource: Any?, block: () -> T): 
     }
 }
 
-internal fun workLanes(bytesEach: Long, cores: Int = Runtime.getRuntime().availableProcessors(), memory: Long = Runtime.getRuntime().maxMemory()): Int =
-    minOf(cores - 1L, minOf(memory / 4, 96L shl 20) / bytesEach.coerceAtLeast(1)).toInt().coerceIn(1, 8)
+private fun availableExportHeapBytes(): Long {
+    val runtime = Runtime.getRuntime()
+    return (runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory())).coerceAtLeast(1L)
+}
+
+internal fun workLanes(bytesEach: Long, cores: Int = Runtime.getRuntime().availableProcessors(), memory: Long = availableExportHeapBytes()): Int =
+    minOf(cores - 1L, minOf(memory / 8, 32L shl 20) / bytesEach.coerceAtLeast(1)).toInt().coerceIn(1, 8)
 
 internal suspend fun <T> retryingEncoder(note: (UiText) -> Unit, attempt: suspend () -> T): T = try {
     attempt()

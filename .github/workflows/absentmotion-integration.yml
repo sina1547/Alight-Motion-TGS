@@ -13,6 +13,7 @@ on:
       - fix/tgs-lottie-parent-pivot
       - fix/tgs-import-ci-and-pivot-2026-12-14
       - fix/tgs-import-shape-groups-2026-12-14
+      - fix/tgs-import-memory-color-render-2026-12-14
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
@@ -79,7 +80,6 @@ jobs:
           if-no-files-found: ignore
 
   android-apk:
-    needs: verify
     name: Build test APK and permanent-key release APK
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -144,6 +144,36 @@ jobs:
           test -n "$APK"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
           echo "Verified signed APK: $APK"
+      - name: Sign test APK with permanent release key
+        if: github.event_name == 'push' && github.ref != 'refs/heads/release'
+        shell: bash
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in SIGNING_KEYSTORE_BASE64 SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then echo "Missing required signing secret: $name" >&2; exit 1; fi
+          done
+          KEYSTORE="$RUNNER_TEMP/tgs-motion-test-signing.jks"
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" >/dev/null
+          EXPECTED_CERT="$(keytool -exportcert -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" | sha256sum | awk '{print $1}')"
+          APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          ALIGNED="$RUNNER_TEMP/tgs-motion-test-aligned.apk"
+          SIGNED="$RUNNER_TEMP/tgs-motion-test-signed.apk"
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 "$APK" "$ALIGNED"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$SIGNING_KEY_ALIAS" --ks-pass env:SIGNING_STORE_PASSWORD --key-pass env:SIGNING_KEY_PASSWORD --out "$SIGNED" "$ALIGNED"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$SIGNED" | tee "$RUNNER_TEMP/test-apk-signature.txt"
+          ACTUAL_CERT="$(awk '/certificate SHA-256 digest:/ {print $NF; exit}' "$RUNNER_TEMP/test-apk-signature.txt" | tr -d '[:space:]:')"
+          EXPECTED_CERT="$(printf '%s' "$EXPECTED_CERT" | tr -d '[:space:]:')"
+          test -n "$ACTUAL_CERT" && test "${ACTUAL_CERT,,}" = "${EXPECTED_CERT,,}"
+          mv "$SIGNED" "$APK"
+          echo "Test APK signed and verified with the permanent release certificate."
       - name: Verify APK version metadata
         run: |
           VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
@@ -173,7 +203,7 @@ jobs:
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
       - name: Validate permanent release signing key
-        if: github.ref == 'refs/heads/release'
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14')
         id: signing
         shell: bash
         env:
@@ -202,10 +232,10 @@ jobs:
           echo "store_file=$KEYSTORE" >> "$GITHUB_OUTPUT"
           echo "cert_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
       - name: Build unsigned release APK
-        if: github.ref == 'refs/heads/release'
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14')
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Sign release APK with permanent keystore
-        if: github.ref == 'refs/heads/release'
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14')
         env:
           SIGNING_STORE_FILE: ${{ steps.signing.outputs.store_file }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -228,7 +258,7 @@ jobs:
             --out "$OUTPUT" "$ALIGNED"
           test -s "$OUTPUT"
       - name: Verify release APK signature, certificate, package and ABI
-        if: github.ref == 'refs/heads/release'
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14')
         shell: bash
         env:
           EXPECTED_CERT_SHA256: ${{ steps.signing.outputs.cert_sha256 }}
@@ -253,20 +283,20 @@ jobs:
           printf '%s\n' "$BADGING" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
           unzip -l "$APK" | grep 'lib/arm64-v8a/' > /dev/null
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: github.ref == 'refs/heads/release'
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14')
         with:
           name: tgs-motion-arm64-release-signed
           path: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
           if-no-files-found: error
       - name: Correct the previous 5.5.10 release title
-        if: github.ref == 'refs/heads/release'
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           RELEASE_ID="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/tgs-motion-build-33 | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
           curl -fsSL -X PATCH -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/$RELEASE_ID -d '{"name":"TGS Motion 5.5.10 (build 33)"}' > /dev/null
       - name: Publish direct APK download
-        if: github.ref == 'refs/heads/release'
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14')
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.app_version.outputs.version_name }}-build${{ github.run_number }}

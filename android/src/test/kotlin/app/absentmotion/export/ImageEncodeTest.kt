@@ -78,9 +78,9 @@ class ImageEncodeTest {
     }
 
     @Test
-    fun workIsSpreadOverTheCoresThatMemoryAllows() {
-        assertEquals(7, workLanes(1080L * 1920 * 6, cores = 8, memory = 512L shl 20))
-        assertEquals(5, workLanes(1080L * 1920 * 6, cores = 8, memory = 256L shl 20))
+    fun exportParallelismStaysWithinTheAvailableHeapBudget() {
+        assertEquals(2, workLanes(1080L * 1920 * 6, cores = 8, memory = 512L shl 20))
+        assertEquals(2, workLanes(1080L * 1920 * 6, cores = 8, memory = 256L shl 20))
         assertEquals(1, workLanes(3840L * 2160 * 8, cores = 8, memory = 512L shl 20))
         assertEquals(1, workLanes(100, cores = 1, memory = 512L shl 20))
         assertEquals(3, workLanes(100, cores = 4, memory = 512L shl 20))
