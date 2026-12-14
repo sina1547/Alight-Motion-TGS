@@ -1,8 +1,5 @@
 pluginManagement {
     repositories {
-        // Resolve Kotlin Gradle plugin implementations directly from Maven Central.
-        // This avoids relying on plugin-marker lookup when CI's Plugin Portal mirror
-        // intermittently returns an unresolved marker for newly released Kotlin plugins.
         google()
         mavenCentral()
         gradlePluginPortal()
