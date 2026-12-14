@@ -573,6 +573,7 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
     const char* id = n->attr("id");
     l.id = id ? strtoll(id, nullptr, 10) : 0;
     l.parent = IntAttr(*n, "parent", 0);
+    l.lottieParentTransform = StrAttr(*n, "lottieParentTransform") == "true";
     const char* noise = n->attr("noiseId");
     l.noiseId = noise ? strtoll(noise, nullptr, 10) : 0;
     l.label = StrAttr(*n, "label");
@@ -637,6 +638,13 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
         l.stroke.endSize = endSize ? strtof(endSize, nullptr) : 1.0f;
         l.stroke.color = ParseAnim(stroke->child("color"));
         l.stroke.size = ParseAnim(stroke->child("size"));
+    }
+    if (const XmlNode* trim = n->child("trimPath")) {
+        l.trimPath.present = true;
+        l.trimPath.mode = IntAttr(*trim, "mode", 1);
+        l.trimPath.start = ParseAnim(trim->child("start"));
+        l.trimPath.end = ParseAnim(trim->child("end"));
+        l.trimPath.offset = ParseAnim(trim->child("offset"));
     }
     for (const auto& c : n->children) {
         if (c->name == "effect") {

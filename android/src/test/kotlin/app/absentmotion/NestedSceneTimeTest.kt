@@ -107,10 +107,22 @@ class NestedSceneTimeTest {
         assertEquals(1, converted.importedLayers)
         assertEquals(60, scene.fps)
         assertEquals(3000, scene.totalTime)
-        assertEquals(3000, scene.layers.single().endTime)
-        assertEquals("gradient", scene.layers.single().fillType)
-        assertEquals(3, scene.layers.single().gradient.stops.size)
-        assertTrue(xml.contains("""d="M 100.000000 120.000000"""))
+
+        val outerLayer = scene.layers.single()
+        assertEquals(3000, outerLayer.endTime)
+        assertEquals("intrinsic", outerLayer.fillType)
+
+        val groupScene = Scene.parse(outerLayer.node.child("scene")!!.toXml())
+        val groupLayer = groupScene.layers.single()
+        assertEquals("embedScene", groupLayer.node.name)
+        assertEquals("356.000000,356.000000", groupLayer.node.child("transform")?.child("location")?.get("value"))
+
+        val styleScene = Scene.parse(groupLayer.node.child("scene")!!.toXml())
+        val gradientLayer = styleScene.layers.single()
+        assertEquals("gradient", gradientLayer.fillType)
+        assertEquals(3, gradientLayer.gradient.stops.size)
+        assertEquals("256.000000,256.000000,0", gradientLayer.node.child("transform")?.child("location")?.get("value"))
+        assertTrue(xml.contains("""d="M 0.000000 20.000000"""))
     }
 
 }

@@ -55,9 +55,9 @@ class PivotEngineTest {
         values.map { (name, value) -> XmlNode("property", linkedMapOf("name" to name, "type" to if (value.contains(',')) "vec2" else "float", "value" to value)) },
     )
 
-    private fun layer(id: Long, vararg children: XmlNode, parent: Long? = null, kind: String = "shape", start: Int = 0, end: Int = 1000) = shapeNode(
+    private fun layer(id: Long, vararg children: XmlNode, parent: Long? = null, kind: String = "shape", start: Int = 0, end: Int = 1000, lottieParentTransform: Boolean = false) = shapeNode(
         kind = kind, id = id, start = start, end = end, parent = parent,
-        attrs = mapOf("s" to ".rect", "fillType" to "color"),
+        attrs = mapOf("s" to ".rect", "fillType" to "color") + if (lottieParentTransform) mapOf("lottieParentTransform" to "true") else emptyMap(),
         children = listOf(XmlNode("transform", children = children.filter { it.name != "effect" }), XmlNode("property", linkedMapOf("name" to "size", "type" to "vec2", "value" to "80,50"))) +
             children.filter { it.name == "effect" },
     )
@@ -121,6 +121,94 @@ class PivotEngineTest {
     @Test fun aLoneLayerWithEveryTransformStaysWhereItIs() {
         val s = sceneOf(layer(1, prop("location", 0f to "120,90,0"), prop("rotation", 0f to "30"), prop("scale", 0f to "-2,0.5"), prop("skew", 0f to "0.2,-0.1"), prop("tilt", 0f to "25,-35")))
         assertStays(s, s.withPivotMoved(1, 500, 17f, -9f), listOf(1), frames)
+    }
+
+
+    @Test fun importedLottieParentTransformsSubtractTheParentAnchorAtEveryLevel() {
+        val scene = sceneOf(
+            layer(1, prop("location", 0f to "200,200,0"), prop("pivot", 0f to "50,60,0")),
+            layer(2, prop("location", 0f to "30,40,0"), prop("pivot", 0f to "10,20,0"), parent = 1, lottieParentTransform = true),
+            layer(3, prop("location", 0f to "80,90,0"), prop("pivot", 0f to "5,7,0"), parent = 2, lottieParentTransform = true),
+        )
+        val origin = screen(scene, listOf(3), listOf(0)).single().first()
+        assertEquals(245f, origin.first, 0.02f)
+        assertEquals(243f, origin.second, 0.02f)
+    }
+
+    @Test fun importedLottieParentPivotAlsoAppliesToNestedSceneLayers() {
+        val parent = layer(
+            1,
+            prop("location", 0f to "200,200,0"),
+            prop("pivot", 0f to "50,60,0"),
+            kind = "nullobj",
+        )
+        val nestedShape = XmlNode(
+            "shape",
+            linkedMapOf("id" to "1", "startTime" to "0", "endTime" to "1000", "s" to ".rect", "fillType" to "color"),
+            listOf(
+                XmlNode("transform", children = listOf(prop("location", 0f to "256,256,0"))),
+                XmlNode("property", linkedMapOf("name" to "size", "type" to "vec2", "value" to "80,50")),
+            ),
+        )
+        val group = XmlNode(
+                "embedScene",
+                linkedMapOf(
+                    "id" to "2",
+                    "startTime" to "0",
+                    "endTime" to "1000",
+                    "parent" to "1",
+                    "lottieParentTransform" to "true",
+                    "fillType" to "intrinsic",
+                ),
+                listOf(
+                    XmlNode("transform", children = listOf(
+                        prop("pivot", 0f to "10,20,0"),
+                        prop("location", 0f to "30,40,0"),
+                        prop("scale", 0f to "1,1"),
+                        prop("rotation", 0f to "0"),
+                        prop("opacity", 0f to "1"),
+                    )),
+                    XmlNode("scene", linkedMapOf("width" to "512", "height" to "512", "fps" to "60", "totalTime" to "1000"), listOf(nestedShape)),
+                ),
+            )
+        val origin = screen(sceneOf(parent, group), listOf(2), listOf(0)).single().first()
+        assertEquals(170f, origin.first, 0.02f)
+        assertEquals(160f, origin.second, 0.02f)
+    }
+
+    @Test fun importedAnimatedTrimPathsRevealTheirPathOverTime() {
+        val shape = XmlNode(
+            "shape",
+            linkedMapOf("id" to "1", "startTime" to "0", "endTime" to "1000", "fillType" to "none"),
+            listOf(
+                XmlNode("path", mapOf("d" to "M 0 0 L 100 0")),
+                XmlNode("trimPath", linkedMapOf("mode" to "1"), listOf(
+                    XmlNode("start", mapOf("value" to "0")),
+                    XmlNode("end", children = listOf(
+                        XmlNode("kf", mapOf("t" to "0", "v" to "0")),
+                        XmlNode("kf", mapOf("t" to "1", "v" to "100")),
+                    )),
+                    XmlNode("offset", mapOf("value" to "0")),
+                )),
+            ),
+        )
+        val xml = Scene.parse(sceneOf(shape).toXml()).toXml()
+        val atStart = PivotEngine.nativeShapeOutline(xml, 0f, false)
+        val atEnd = PivotEngine.nativeShapeOutline(xml, 1f, false)
+        assertNotNull(atStart)
+        assertNotNull(atEnd)
+        assertTrue("A zero-length trim must be shorter than the full path: $atStart / $atEnd", atStart!!.length < atEnd!!.length)
+        assertTrue("A full-length trim must restore the path: $atEnd", atEnd!!.contains("100"))
+    }
+
+    @Test fun nativeParentingKeepsItsExistingNonLottieAnchorBehavior() {
+        val scene = sceneOf(
+            layer(1, prop("location", 0f to "200,200,0"), prop("pivot", 0f to "50,60,0")),
+            layer(2, prop("location", 0f to "80,90,0"), prop("pivot", 0f to "5,7,0"), parent = 1),
+        )
+        val origin = screen(scene, listOf(2), listOf(0)).single().first()
+        assertEquals(275f, origin.first, 0.02f)
+        assertEquals(283f, origin.second, 0.02f)
     }
 
     @Test fun aTiltedParentKeepsItsChildrenInPlace() {

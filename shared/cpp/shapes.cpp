@@ -5,10 +5,12 @@
 #include <initializer_list>
 #include <mutex>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "include/core/SkPaint.h"
 #include "include/core/SkPathBuilder.h"
+#include "include/core/SkPathMeasure.h"
 #include "include/core/SkPathUtils.h"
 #include "include/core/SkRRect.h"
 #include "include/pathops/SkPathOps.h"
@@ -954,6 +956,66 @@ SkPath Parametric(const Params& p) {
     return b.addRect(box).detach();
 }
 
+SkPath TrimPathGeometry(const SkPath& path, const Layer& layer, float t) {
+    if (!layer.trimPath.present || path.isEmpty()) return path;
+    const float startPercent = layer.trimPath.start.get(0, t, 0);
+    const float endPercent = layer.trimPath.end.get(0, t, 100);
+    const float offsetDegrees = layer.trimPath.offset.get(0, t, 0);
+    if (!std::isfinite(startPercent) || !std::isfinite(endPercent) || !std::isfinite(offsetDegrees)) return path;
+    float span = (endPercent - startPercent) / 100.0f;
+    if (std::fabs(span) >= 1.0f) return path;
+    if (span < 0) span += 1.0f;
+    if (!(span > 1.0e-6f)) return SkPath();
+
+    float start = std::fmod(startPercent / 100.0f + offsetDegrees / 360.0f, 1.0f);
+    if (start < 0) start += 1.0f;
+    const float finish = start + span;
+    std::vector<std::pair<float, float>> ranges;
+    if (finish <= 1.0f) ranges.emplace_back(start, finish);
+    else {
+        ranges.emplace_back(start, 1.0f);
+        ranges.emplace_back(0.0f, finish - 1.0f);
+    }
+
+    SkPathBuilder result(path.getFillType());
+    if (layer.trimPath.mode == 2) {
+        SkPathMeasure measure(path, false);
+        do {
+            const float length = measure.getLength();
+            for (const auto& range : ranges) {
+                const float from = std::clamp(range.first * length, 0.0f, length);
+                const float to = std::clamp(range.second * length, 0.0f, length);
+                if (to > from) measure.getSegment(from, to, &result, true);
+            }
+        } while (measure.nextContour());
+        return result.detach();
+    }
+
+    std::vector<float> lengths;
+    float totalLength = 0;
+    {
+        SkPathMeasure measure(path, false);
+        do {
+            const float length = measure.getLength();
+            lengths.push_back(length);
+            totalLength += length;
+        } while (measure.nextContour());
+    }
+    if (!(totalLength > 1.0e-6f)) return result.detach();
+    SkPathMeasure measure(path, false);
+    float contourStart = 0;
+    for (float length : lengths) {
+        for (const auto& range : ranges) {
+            const float from = std::max(range.first * totalLength, contourStart);
+            const float to = std::min(range.second * totalLength, contourStart + length);
+            if (to > from) measure.getSegment(from - contourStart, to - contourStart, &result, true);
+        }
+        contourStart += length;
+        measure.nextContour();
+    }
+    return result.detach();
+}
+
 }
 
 SkPath ShapePath(const Layer& layer, float t, bool rounded) {
@@ -965,13 +1027,16 @@ SkPath ShapePath(const Layer& layer, float t, bool rounded) {
         return SkPath::Rect(SkRect::MakeLTRB(-r, -r, r, r));
     }
     const Params p{layer, t};
+    SkPath path;
     if (layer.shape.empty() && !layer.outlineShape.empty()) {
         const Outline* o = FindOutline(layer.outlineShape);
-        if (!o || layer.outlineEdited) return OutlineAt(layer, t);
-        return rounded ? CachedOutline(layer, t, *o, p) : MakeOutline(*o, p);
+        path = (!o || layer.outlineEdited) ? OutlineAt(layer, t) :
+            (rounded ? CachedOutline(layer, t, *o, p) : MakeOutline(*o, p));
+    } else {
+        path = layer.shape.empty() ? OutlineAt(layer, t) : Parametric(p);
+        if (rounded) path = RoundCorners(path, p.num("roundCorners", 0));
     }
-    const SkPath path = layer.shape.empty() ? OutlineAt(layer, t) : Parametric(p);
-    return rounded ? RoundCorners(path, p.num("roundCorners", 0)) : path;
+    return TrimPathGeometry(path, layer, t);
 }
 
 bool ShapeOutlineSvg(const std::string& sceneXml, float t, bool rounded, std::string* svg) {
