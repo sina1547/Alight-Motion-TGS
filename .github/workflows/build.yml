@@ -25,13 +25,13 @@ on:
 
 jobs:
   foss-apk:
-    if: ${{ !inputs.diagnostic }}
+    if: ${{ github.event.inputs.diagnostic != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 170
     container: debian:trixie
     defaults:
       run:
-        working-directory: ${{ inputs.subdir || '.' }}
+        working-directory: ${{ github.event.inputs.subdir || '.' }}
     env:
       DEBIAN_FRONTEND: noninteractive
       ANDROID_HOME: /opt/android-sdk
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
-          path: ${{ inputs.subdir || '.' }}
+          path: ${{ github.event.inputs.subdir || '.' }}
       - name: Restore pinned AbsentMotion source submodules
         run: |
           set -eu
@@ -95,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: foss-apk
-          path: ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+          path: ${{ github.event.inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
       - name: Build installable debug APK
         run: ./gradlew :app:assembleFossDebug --no-daemon
       - name: Verify debug APK signature
@@ -108,13 +108,13 @@ jobs:
         run: python3 tools/api_floor.py android/build/outputs/apk/foss/release/*.apk
 
   compat-apk:
-    if: ${{ !inputs.diagnostic }}
+    if: ${{ github.event.inputs.diagnostic != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 170
     container: debian:trixie
     defaults:
       run:
-        working-directory: ${{ inputs.subdir || '.' }}
+        working-directory: ${{ github.event.inputs.subdir || '.' }}
     env:
       DEBIAN_FRONTEND: noninteractive
       ANDROID_HOME: /opt/android-sdk
@@ -128,7 +128,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
-          path: ${{ inputs.subdir || '.' }}
+          path: ${{ github.event.inputs.subdir || '.' }}
       - name: Restore pinned AbsentMotion source submodules
         run: |
           set -eu
@@ -181,21 +181,21 @@ jobs:
         with:
           name: compat-apk
           path: |
-            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
-            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat32/release/*.apk
+            ${{ github.event.inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+            ${{ github.event.inputs.subdir || '.' }}/android/build/outputs/apk/compat32/release/*.apk
       - name: Check that the native libraries load on Android 8
         run: |
           python3 tools/api_floor.py --min 26 android/build/outputs/apk/compat/release/*.apk
           python3 tools/api_floor.py --abi armeabi-v7a --min 26 android/build/outputs/apk/compat32/release/*.apk
 
   x86_64-apk:
-    if: ${{ !inputs.diagnostic }}
+    if: ${{ github.event.inputs.diagnostic != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 170
     container: debian:trixie
     defaults:
       run:
-        working-directory: ${{ inputs.subdir || '.' }}
+        working-directory: ${{ github.event.inputs.subdir || '.' }}
     env:
       DEBIAN_FRONTEND: noninteractive
       ANDROID_HOME: /opt/android-sdk
@@ -209,7 +209,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
-          path: ${{ inputs.subdir || '.' }}
+          path: ${{ github.event.inputs.subdir || '.' }}
       - name: Restore pinned AbsentMotion source submodules
         run: |
           set -eu
@@ -264,8 +264,8 @@ jobs:
         with:
           name: x86_64-apk
           path: |
-            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
-            ${{ inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
+            ${{ github.event.inputs.subdir || '.' }}/android/build/outputs/apk/foss/release/*.apk
+            ${{ github.event.inputs.subdir || '.' }}/android/build/outputs/apk/compat/release/*.apk
       - name: Check the lowest Android version the native libraries need
         run: |
           python3 tools/api_floor.py --abi x86_64 android/build/outputs/apk/foss/release/*.apk
@@ -287,7 +287,7 @@ jobs:
           apt-get install -y --no-install-recommends git ca-certificates curl unzip python3 python3-numpy python3-pil python3-fonttools nodejs clang openjdk-21-jdk-headless
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ inputs.verify_ref || '' }}
+          ref: ${{ github.event.inputs.verify_ref || '' }}
       - name: Show the checked out source
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -372,7 +372,7 @@ jobs:
           PY
       - name: Compat unit tests
         id: compat
-        if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (inputs.diagnostic && steps.quick.outcome == 'failure')) }}
+        if: ${{ !cancelled() && (steps.quick.outcome == 'success' || (github.event.inputs.diagnostic == 'true' && steps.quick.outcome == 'failure')) }}
         run: ./gradlew :app:testCompatDebugUnitTest -q
       - name: Lint of both builds
         if: ${{ !cancelled() && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
@@ -381,9 +381,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 /tmp/test_failures.py android/build/test-results
       - name: Repeat the compat unit tests
-        if: ${{ !cancelled() && inputs.diagnostic && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
+        if: ${{ !cancelled() && github.event.inputs.diagnostic == 'true' && (steps.compat.outcome == 'success' || steps.compat.outcome == 'failure') }}
         env:
-          REPEAT: ${{ inputs.repeat || '0' }}
+          REPEAT: ${{ github.event.inputs.repeat || '0' }}
         run: |
           mkdir -p build/test-repeats
           cp -r android/build/test-results/testCompatDebugUnitTest build/test-repeats/run-0 2>/dev/null || true
