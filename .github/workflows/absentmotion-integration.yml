@@ -89,6 +89,8 @@ jobs:
 
   android-apk:
     name: Build test APK and permanent-key release APK
+    outputs:
+      version_name: ${{ steps.app_version.outputs.version_name }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     container: debian:trixie
@@ -296,18 +298,23 @@ jobs:
           name: tgs-motion-arm64-release-signed
           path: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
           if-no-files-found: error
-      - name: Correct the previous 5.5.10 release title
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          RELEASE_ID="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/tgs-motion-build-33 | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
-          curl -fsSL -X PATCH -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/$RELEASE_ID -d '{"name":"TGS Motion 5.5.10 (build 33)"}' > /dev/null
+
+  publish:
+    name: Publish verified signed release APK
+    runs-on: ubuntu-latest
+    needs: [verify, android-apk]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tgs-motion-arm64-release-signed
+          path: dist
+      - name: Confirm verified release APK artifact
+        run: test -n "$(find dist -maxdepth 1 -name 'TGS-Motion-v*.apk' -print -quit)"
       - name: Publish direct APK download
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ steps.app_version.outputs.version_name }}-build${{ github.run_number }}
-          name: TGS Motion v${{ steps.app_version.outputs.version_name }}
+          tag_name: v${{ needs.android-apk.outputs.version_name }}-build${{ github.run_number }}
+          name: TGS Motion v${{ needs.android-apk.outputs.version_name }}
           prerelease: false
-          files: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
+          files: dist/TGS-Motion-v*.apk
