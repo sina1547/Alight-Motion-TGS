@@ -8,6 +8,14 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.22] - 2026-12-15
+
+### Fixed
+- Preserves solid Fill and Stroke colors as editable ARGB properties instead of exporting raw channel vectors.
+- Preserves independent Fill, Stroke and Gradient opacity as editable layer properties, including animated opacity.
+- Keeps gradient stop data and gradient coordinates intact while importing nested shape groups.
+- Applies nested group transforms and primitive-local positions before creating editable geometry, preventing imported layers from drifting outside the composition.
+
 ## [5.5.21] - 2026-12-15
 
 ### Fixed
