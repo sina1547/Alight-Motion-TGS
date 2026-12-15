@@ -15,6 +15,7 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 - Preserves independent Fill, Stroke and Gradient opacity as editable layer properties, including animated opacity.
 - Keeps gradient stop data and gradient coordinates intact while importing nested shape groups.
 - Applies nested group transforms and primitive-local positions before creating editable geometry, preventing imported layers from drifting outside the composition.
+- Adds importer/exporter regression coverage for solid colors, gradient stops, independent paint opacity and nested shape transforms.
 
 ## [5.5.21] - 2026-12-15
 
