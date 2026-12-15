@@ -7,6 +7,7 @@ val syncTgsStudioInteropSources = tasks.register<Sync>("syncTgsStudioInteropSour
         include(
             "ir/sina/tgsstudio/AlightMotionXmlImporter.kt",
             "ir/sina/tgsstudio/AlightMotionXmlExporter.kt",
+            "ir/sina/tgsstudio/AnimationKeyframeWindow.kt",
             "ir/sina/tgsstudio/AbsentMotionTgsInterop.kt",
         )
     }
