@@ -1,3 +1,10 @@
+## [5.5.25] - 2026-12-15
+
+### Fixed
+- Preserves Lottie Exclude Intersections as compound even-odd contours through native XML import/export and rendering.
+- Preserves precomposition source-frame offsets and time stretch when converting nested timelines.
+- Keeps parented layer anchor/position transforms stable and retains linear interpolation when clipping keyframe windows.
+
 ## [5.5.24] - 2026-12-15
 - Preserve oversized and long source compositions inside a Telegram-compliant 512×512, three-second root precomposition.
 - Preserve nested composition durations and transform keyframe easing/hold behavior across import and export.
