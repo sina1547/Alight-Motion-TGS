@@ -421,8 +421,6 @@ class EngineThread(private val background: Int, context: Context? = null, privat
 
     fun detach(surface: Surface) {
         synchronized(shown) { shown.forEach { if (it.surface === surface) it.surface = null } }
-        // Surface destruction is delivered on the UI thread. Never wait here for the
-        // render thread: a complex scene may still be inside a native render call.
         val release = Runnable {
             try {
                 if (this.surface === surface) {
