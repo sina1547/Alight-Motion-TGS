@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.21] - 2026-12-15
+
+### Fixed
+- Starts the preview renderer with OpenGL on Adreno 610 devices, avoiding the black canvas produced by the unproven Vulkan/Graphite path.
+
+
 ## [5.5.20] - 2026-12-15
 
 ### Fixed
