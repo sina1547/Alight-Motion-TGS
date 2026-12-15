@@ -1,16 +1,15 @@
 pluginManagement {
     repositories {
         google()
+        maven("https://maven-central.storage-download.googleapis.com/maven2")
         mavenCentral()
         gradlePluginPortal()
     }
     resolutionStrategy {
         eachPlugin {
-            when {
-                requested.id.id == "org.jetbrains.kotlin.plugin.compose" ->
-                    useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:${requested.version}")
-                requested.id.id.startsWith("org.jetbrains.kotlin.") ->
-                    useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
+            if (requested.id.id.startsWith("org.jetbrains.kotlin.") &&
+                requested.id.id != "org.jetbrains.kotlin.plugin.compose") {
+                useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
             }
         }
     }
