@@ -80,7 +80,7 @@ class GpuCheckTest {
         assertEquals(listOf(false), GpuCheck.startOrder(false, crashed, "bad", risky))
         assertEquals(listOf(false, true), GpuCheck.startOrder(false, "bad", "bad", risky))
         assertEquals(listOf(true, false), GpuCheck.startOrder(true, "bad", "ok", risky))
-        assertEquals(listOf(true, false), GpuCheck.startOrder(false, null, null) { GpuCheck.vulkanRisky("20803\\tAdreno (TM) 610") })
+        assertEquals(listOf(true, false), GpuCheck.startOrder(false, null, null) { GpuCheck.vulkanRisky(listOf("20803", "Adreno (TM) 610").joinToString("\t")) })
     }
 
     @Test fun whenBothBackendsClosedTheAppNoneIsStartedAndTheUnsupportedScreenExplains() {
