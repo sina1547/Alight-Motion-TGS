@@ -1,0 +1,1 @@
+Preserves oversized and long compositions through Telegram-compatible precomps, nested durations, and transform keyframe timing.
