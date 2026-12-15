@@ -23,11 +23,12 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "TGS Motion"
-include(":app", ":document", ":parser", ":renderer", ":editor", ":export", ":tgsstudio-interop")
+include(":app", ":document", ":parser", ":renderer", ":editor", ":export", ":tgsstudio-interop", ":tgsstudio-app")
 project(":app").projectDir = file("android")
 project(":document").projectDir = file("tgsstudio-source/document")
 project(":parser").projectDir = file("tgsstudio-source/parser")
 project(":renderer").projectDir = file("tgsstudio-source/renderer")
 project(":editor").projectDir = file("tgsstudio-source/editor")
 project(":export").projectDir = file("tgsstudio-source/export")
+project(":tgsstudio-app").projectDir = file("tgsstudio-source/app")
 project(":tgsstudio-interop").projectDir = file("tgsstudio-interop")
