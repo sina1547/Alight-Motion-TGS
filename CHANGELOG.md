@@ -3,7 +3,7 @@
 ### Fixed
 - Preserves Lottie Exclude Intersections when Boolean paths are nested inside transformed shape groups.
 - Preserves alpha, inverted-alpha, luma and inverted-luma track matte source/target relationships through TGS/XML conversion.
-- Aligns non-zero composition in-points and precomposition source frames with the visible project timeline.
+- Aligns non-zero composition in-points, nested shape-scene offsets and precomposition source frames with the visible project timeline.
 
 ## [5.5.25] - 2026-12-15
 
