@@ -1,3 +1,11 @@
+## [5.5.27] - 2026-12-16
+
+### Fixed
+- Clips imported TGS layer timing to the visible parent-composition range while preserving sampled transform and path animation at the clipped in-point.
+- Fits animated artwork to Telegram's 512×512 canvas using frame-sampled geometry, parent/precomposition transforms, and stroke extents.
+- Rejects Telegram-prohibited gradient strokes and active merge-path operators instead of silently producing files that Telegram may not display.
+- Verifies that TGS-to-XML import preserves all source layers and drawable canvas content before passing the project to the native editor.
+
 ## [5.5.26] - 2026-12-16
 
 ### Fixed
