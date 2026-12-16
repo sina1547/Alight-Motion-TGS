@@ -2,6 +2,7 @@ import importlib.machinery
 import importlib.util
 import os
 import sys
+import time
 
 skia = os.path.abspath(sys.argv[1])
 skip = {'angle2', 'dawn', 'swiftshader', 'emsdk', 'd3d12allocator', 'vello', 'perfetto', 'partition_alloc',
@@ -19,4 +20,16 @@ loader = importlib.machinery.SourceFileLoader("git_sync_deps", os.path.join(skia
 spec = importlib.util.spec_from_loader("git_sync_deps", loader)
 module = importlib.util.module_from_spec(spec)
 loader.exec_module(module)
-module.git_sync_deps(filtered, [], True, True)
+# Skia's DEPS checkout fans out to many Git repositories. Transient upstream
+# HTTP 5xx/RPC failures must not fail the whole Android build immediately.
+# git-sync-deps is safe to re-run: completed dependencies are reused.
+for attempt in range(1, 4):
+    try:
+        module.git_sync_deps(filtered, [], True, True)
+        break
+    except Exception:
+        if attempt == 3:
+            raise
+        delay = attempt * 15
+        print(f"Skia dependency sync failed on attempt {attempt}/3; retrying in {delay}s", flush=True)
+        time.sleep(delay)
