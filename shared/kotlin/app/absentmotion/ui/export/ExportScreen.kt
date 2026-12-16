@@ -414,14 +414,22 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     }
     val sequenceMs = sequenceSample?.frameMs
     var sizeFailed by remember { mutableStateOf(false) }
+    var tgsValidationError by remember(kind, scene) { mutableStateOf<String?>(null) }
     val measuredCommunity = community?.copy(title = "", description = "", creator = "", tags = emptyList(), confirmed = false, guidelinesConfirmed = false)
     val measuredBytes by produceState<Long?>(null, kind, scene, settings.getValue(kind), frame, hasAudio, includeAddedEffects, measuredCommunity, phase is Phase.Idle) {
         value = null
         sizeFailed = false
+        tgsValidationError = null
         if (kind in MeasuredKinds && phase is Phase.Idle) {
             try { delay(MeasureDelayMs); value = exporter.measureBytes(kind, scene, settings.getValue(kind), frame, community, includeAddedEffects) }
             catch (e: CancellationException) { throw e }
-            catch (e: Exception) { Log.w("AMExport", "Cannot measure the ${kind.name.lowercase()} size", e); sizeFailed = true }
+            catch (e: Exception) {
+                Log.w("AMExport", "Cannot measure the ${kind.name.lowercase()} size", e)
+                sizeFailed = true
+                if (kind == ExportKind.Tgs && e is IllegalArgumentException) {
+                    tgsValidationError = e.message ?: "Unsupported project content."
+                }
+            }
         }
     }
     var refreshSpace by remember { mutableIntStateOf(0) }
@@ -510,7 +518,9 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     val storage = free?.takeIf { it >= 0 }?.let { storageStatus(estimate, it) } ?: StorageStatus.Enough
     val audioOnly = settings.getValue(ExportKind.Audio)
     val audioProblem = remember(report, audioOnly) { caps.checkAudioOnly(audioOnly) }
-    val blocked = if (checking) txt(R.string.export_calculating) else exportBlock(storage, when {
+    val blocked = if (checking) txt(R.string.export_calculating)
+        else tgsValidationError?.takeIf { kind == ExportKind.Tgs }?.let { txt(R.string.export_tgs_invalid, it) }
+        ?: exportBlock(storage, when {
         kind == ExportKind.Video -> support
         kind == ExportKind.Audio && audioProblem != null -> Support.Unsupported(audioProblem, null)
         else -> Support.Supported
@@ -1717,6 +1727,9 @@ private fun DeskExport(
                                         }
                                     }
                                     optionNote(kind, scene, s)?.takeIf { still == null }?.let { Hint(it.text()) }
+                                    tgsValidationError?.takeIf { kind == ExportKind.Tgs }?.let {
+                                        Text(txt(R.string.export_tgs_invalid, it).text(), color = Alert, fontSize = 13.sp, lineHeight = 18.sp)
+                                    }
                                 }
                                 when (kind) {
                                     ExportKind.Video -> {
