@@ -864,7 +864,10 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
                         onSelect = { if (silent) explain(NoSound) else { kind = k } },
                         onRight = { if (silent) explain(NoSound) else { kind = k; page = k } },
                         modifier = Modifier.enterFade(10.dp, minOf(i, 6) * 30),
-                        below = if (k == ExportKind.Video) { { ResolutionDropdown(s.shortSide, resolutionChoices(s, check), explain) { kind = k; settings[k] = s.copy(shortSide = it) } } } else null,
+                        below = if (k == ExportKind.Video) { { ResolutionDropdown(s.shortSide, resolutionChoices(s, check), explain) { kind = k; settings[k] = s.copy(shortSide = it) } } }
+                            else if (k == ExportKind.Tgs && tgsValidationError != null) {
+                                { Text(txt(R.string.export_tgs_invalid, tgsValidationError!!).text(), color = Alert, fontSize = 13.sp, lineHeight = 18.sp) }
+                            } else null,
                     )
                 }
             }
