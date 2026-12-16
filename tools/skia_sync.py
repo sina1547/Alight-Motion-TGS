@@ -20,9 +20,6 @@ loader = importlib.machinery.SourceFileLoader("git_sync_deps", os.path.join(skia
 spec = importlib.util.spec_from_loader("git_sync_deps", loader)
 module = importlib.util.module_from_spec(spec)
 loader.exec_module(module)
-# Skia's DEPS checkout fans out to many Git repositories. Transient upstream
-# HTTP 5xx/RPC failures must not fail the whole Android build immediately.
-# git-sync-deps is safe to re-run: completed dependencies are reused.
 for attempt in range(1, 4):
     try:
         module.git_sync_deps(filtered, [], True, True)
