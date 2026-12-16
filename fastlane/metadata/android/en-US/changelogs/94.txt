@@ -1,0 +1,1 @@
+Preserves nested Exclude paths, all Lottie track matte modes, and non-zero composition start timing during import.
