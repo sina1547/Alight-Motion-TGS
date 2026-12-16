@@ -1,3 +1,9 @@
+## [5.5.28] - 2026-12-16
+
+### Fixed
+- Shows Telegram TGS validation failures and the exact unsupported feature in both mobile and desktop export screens before an invalid file can be written.
+- Retains the existing sample-import safeguards for nested layers, paint opacity, gradients, timeline clipping, canvas bounds, and Telegram compatibility.
+
 ## [5.5.27] - 2026-12-16
 
 ### Fixed
