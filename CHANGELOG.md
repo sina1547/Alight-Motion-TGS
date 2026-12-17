@@ -1,3 +1,9 @@
+## [5.5.30] - 2026-12-17
+
+### Fixed
+- Keeps TGS imports available when individual layers or drawable elements cannot be represented by the editable XML bridge, and reports fidelity losses as import warnings.
+- Reports unsupported Lottie Boolean merge-path operations instead of treating retained source paths as an exact Boolean conversion.
+
 ## [5.5.29] - 2026-12-16
 
 ### Fixed
