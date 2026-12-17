@@ -1,0 +1,1 @@
+Preserves animated gradient color stops and gradient stroke stop animation through TGS import/export.
