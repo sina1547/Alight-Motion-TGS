@@ -1,3 +1,9 @@
+## [5.5.32] - 2026-12-17
+
+### Fixed
+- Preserves outgoing keyframe values and temporal easing for animated Gradient Fill/Stroke stops, solid paint colors, stroke widths, and transform properties through XML round-trips.
+- Recognizes TGS Studio parent-transform, Lottie transform, gradient-stop, and blend metadata during import diagnostics.
+
 ## [5.5.31] - 2026-12-17
 
 ### Fixed
