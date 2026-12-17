@@ -1,8 +1,9 @@
 ## [5.5.31] - 2026-12-17
 
 ### Fixed
-- Preserves animated Lottie gradient color-stop keyframes through the TGS-to-Alight-Motion XML bridge, including gradient fill and gradient stroke stops.
-- Restores animated gradient stop arrays when importing the converted XML so gradient colors do not freeze at the first keyframe.
+- Preserves animated Lottie Gradient Fill and Gradient Stroke color-stop keyframes through the TGS-to-Alight-Motion XML bridge.
+- Preserves animated solid Fill/Stroke colors and Stroke widths through keyframed XML style layers.
+- Retains original non-centered layer pivots for Lottie-origin embedded scenes, preventing double pivot compensation and shifted artwork.
 
 ## [5.5.30] - 2026-12-17
 
