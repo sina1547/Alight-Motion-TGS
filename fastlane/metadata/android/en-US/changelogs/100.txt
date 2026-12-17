@@ -1,0 +1,1 @@
+Preserves animated paint interpolation and recognizes TGS transform metadata during import.
