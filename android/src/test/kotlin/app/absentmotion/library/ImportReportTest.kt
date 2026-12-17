@@ -13,6 +13,17 @@ import org.junit.rules.TemporaryFolder
 class ImportReportTest {
     @get:Rule val tmp = TemporaryFolder()
 
+    @Test fun tgsLottieTransformMetadataIsNotReportedAsUnknown() {
+        val xml = """<scene width="512" height="512" fps="60" totalTime="3000">
+            <nullobj id="1" startTime="0" endTime="3000" parent="2" lottieParentTransform="true" sinaBlend="16"/>
+            <embedScene id="2" startTime="0" endTime="3000" lottieSt="12" lottieTransform="true">
+                <scene width="512" height="512" fps="60" totalTime="3000"/>
+            </embedScene>
+        </scene>"""
+        val report = Importer(ProjectStore(tmp.newFolder())).import { xml.byteInputStream() }.single()
+        assertEquals(null, report.sections.firstOrNull { it.first == txt(R.string.library_report_unknown) }?.second)
+    }
+
     @Test fun settingsTheAppWritesItselfAreNotReportedAsUnknown() {
         val xml = """<scene width="100" height="100" fps="30" totalTime="1000" depthOrder="true">
             <shape id="1" startTime="0" endTime="1000" fillType="color" s=".rect" scaleLinked="false" threeD="true" mixPieces="false" pathLayer="2"/>
