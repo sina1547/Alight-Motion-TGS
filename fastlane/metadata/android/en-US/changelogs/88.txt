@@ -1,1 +1,0 @@
-Fixes an Android not-responding error when closing complex projects by moving preview-surface teardown off the UI thread. The editor no longer waits synchronously for the render engine to detach a surface.

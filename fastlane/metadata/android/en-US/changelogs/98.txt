@@ -1,1 +1,0 @@
-Improves TGS import reliability by retaining supported content when some source elements cannot be converted, and reports known fidelity limitations such as unsupported Boolean merge-path operations.

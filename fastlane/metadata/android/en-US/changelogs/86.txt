@@ -1,1 +1,0 @@
-Preserves every Lottie gradient color and opacity stop during TGS import, preventing complex gradients from losing intermediate colors.

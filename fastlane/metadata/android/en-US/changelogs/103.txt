@@ -1,4 +1,0 @@
-- Removes visually redundant Merge Paths operations from Telegram exports without dropping multi-path Boolean operations.
-- Uses visible track-matted geometry for export bounds to avoid unnecessary artwork shifts and scaling.
-- Preserves individual Contour Exclude flags through Alight Motion XML round-trips.
-- Improves renderer regression diagnostics for failed project opens.

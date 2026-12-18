@@ -1,1 +1,0 @@
-Preserves exclude merge paths, precomposition source timing, parented layer transforms, and keyframe interpolation across TGS import and export.

@@ -1,1 +1,0 @@
-Clips exported root and precomposition layer timing to the visible parent-composition range while preserving animation keyframes at the cut boundaries.

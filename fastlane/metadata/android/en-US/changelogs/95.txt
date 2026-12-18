@@ -1,1 +1,0 @@
-Clips layer timing, fits animated content to the Telegram canvas, and reports unsupported TGS features instead of silently exporting invalid stickers.

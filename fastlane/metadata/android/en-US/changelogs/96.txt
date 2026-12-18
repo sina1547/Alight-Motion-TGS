@@ -1,1 +1,0 @@
-Displays exact Telegram TGS compatibility errors before export and blocks invalid sticker files.

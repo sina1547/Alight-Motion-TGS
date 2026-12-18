@@ -1,1 +1,0 @@
-Fixes black preview canvases on Adreno 610 by preferring OpenGL over the unproven Vulkan/Graphite rendering path.
