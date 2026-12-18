@@ -1,3 +1,10 @@
+## [5.5.34] - 2026-12-18
+
+### Fixed
+- Preserve radial gradient type for imported Gradient Fill and Gradient Stroke instead of silently converting them to linear gradients.
+- Preserve split-dimension X/Y animation tracks for imported layer positions and pivots, and evaluate split-dimension anchors when composing transforms.
+- Add import and renderer regression tests for radial paints and split-dimension transforms.
+
 ## [5.5.33] - 2026-12-18
 
 ### Fixed
