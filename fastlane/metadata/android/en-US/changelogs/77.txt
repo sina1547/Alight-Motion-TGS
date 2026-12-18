@@ -1,0 +1,1 @@
+TGS Motion 5.5.9 introduces TGS branding, Telegram TGS import from Home, native editing in the main timeline and properties panels, and Telegram TGS export. It also fixes Kotlin/AGP build compatibility, translations and release verification.

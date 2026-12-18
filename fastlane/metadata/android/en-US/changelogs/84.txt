@@ -1,0 +1,3 @@
+Fixes imported TGS layer positioning by preserving parent-anchor and nested parent-transform semantics.
+Reduces TGS export size by removing private XML snapshots and safely simplifying redundant path samples.
+Streams JSON directly into gzip and avoids duplicate compression during export validation.

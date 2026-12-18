@@ -1,0 +1,1 @@
+Reduces peak memory pressure during GIF and image-sequence exports by limiting concurrent frame encoders to available heap headroom.

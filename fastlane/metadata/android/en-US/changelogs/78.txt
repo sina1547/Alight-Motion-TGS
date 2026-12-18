@@ -1,0 +1,1 @@
+TGS Motion 5.5.10 integrates the TGS Studio editing engine for native Telegram TGS project editing and export. The ARM64 APK is built, signature-verified and published as a direct download.

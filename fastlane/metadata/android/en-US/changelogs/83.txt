@@ -1,0 +1,2 @@
+Fixes imported Lottie/TGS layer positioning by preserving parent-anchor and nested parent-transform semantics.
+Keeps native project parenting behavior unchanged and adds regression coverage for multi-level parent chains.

@@ -1,0 +1,1 @@
+Fixes Telegram TGS import for supported parametric shapes. Rectangles, ellipses, rounded rectangles, stars and polygons now retain their native shape styles and geometry when converted into editable TGS Motion layers. Preserves animated layer rotation during import.

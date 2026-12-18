@@ -1,0 +1,1 @@
+Preserves animated Gradient Fill/Gradient Stroke stops, animated solid Fill/Stroke colors and Stroke widths, and original embedded-scene pivots through TGS import/export.
