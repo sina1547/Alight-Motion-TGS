@@ -1,0 +1,1 @@
+Improves TGS import/export regression diagnostics, including renderer startup failures and Telegram export validation.
