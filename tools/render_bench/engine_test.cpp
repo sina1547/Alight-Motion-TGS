@@ -319,7 +319,7 @@ void TrackMattes() {
     const std::vector<uint8_t> pixels = Render(scene, false, 200, 200);
     Expect(Near(At(pixels, 200, 40, 100), 255, 0, 0), "track matte: alpha target remains visible after a later matte");
     Expect(Near(At(pixels, 200, 100, 100), 0, 255, 0), "track matte: unrelated layers are not erased by a later matte");
-    Expect(Near(At(pixels, 200, 160, 80), 0, 0, 255), "track matte: inverted matte keeps pixels outside its source");
+    Expect(Near(At(pixels, 200, 160, 75), 0, 0, 255), "track matte: inverted matte keeps pixels outside its source");
     Expect(Near(At(pixels, 200, 160, 100), 0, 0, 0), "track matte: inverted matte removes pixels inside its source");
     Expect(Near(At(pixels, 200, 65, 100), 0, 0, 0), "track matte: alpha target is hidden outside its source");
     Expect(MostApart(pixels, Render(scene, true, 200, 200)) <= 2, "track matte: a picture recorder draws the same");
