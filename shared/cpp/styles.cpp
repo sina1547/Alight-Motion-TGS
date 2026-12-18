@@ -2054,8 +2054,6 @@ void DrawOne(SkCanvas* canvas, const std::vector<Layer>& siblings, const Layer& 
         }
         const bool sees = SeesPrevious(siblings, l);
         if (IsTrackMatte(l.blending) && !ov.blend && !sees && !EffectsApply(siblings, l)) {
-            // Alpha mattes must cover the whole active clip: DstIn clears outside the source,
-            // while inverted DstOut removes only the source's opaque pixels.
             canvas->saveLayer(SkCanvas::SaveLayerRec(nullptr, &layerPaint));
             DrawContent(canvas, siblings, l, timeMs, 1, decorated, pictures, repeated ? &copies : nullptr);
             centredBorders(canvas, 1);
@@ -2643,8 +2641,6 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
         atop.setBlendMode(SkBlendMode::kSrcATop);
         for (size_t k = i + 1; k < end; k++) {
             if (IsTrackMatte(layers[k].blending)) {
-                // The matte source is composited inside this target's
-                // isolated stack. Do not apply the clipping-mask SrcATop wrapper.
                 DrawOne(canvas, layers, layers[k], timeMs, pictures, Override());
                 continue;
             }
@@ -2668,9 +2664,6 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
     };
     const auto after = [&](size_t i) {
         size_t end = i + 1;
-        // A TGS/Lottie track-matte source is emitted as the sibling immediately
-        // above its target with blending="mask". Keep that pair in an isolated
-        // stack so DstIn clips only its target, not earlier unrelated layers.
         while (end < layers.size() && (layers[end].clippingMask || IsTrackMatte(layers[end].blending))) end++;
         return end;
     };
