@@ -2664,7 +2664,7 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
     };
     const auto after = [&](size_t i) {
         size_t end = i + 1;
-        // A TGS/ Lottie track-matte source is emitted as the sibling immediately
+        // A TGS/Lottie track-matte source is emitted as the sibling immediately
         // above its target with blending="mask". Keep that pair in an isolated
         // stack so DstIn clips only its target, not earlier unrelated layers.
         while (end < layers.size() && (layers[end].clippingMask || layers[end].blending == "mask")) end++;
