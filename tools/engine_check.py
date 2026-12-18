@@ -120,6 +120,13 @@ CASES = {
     "pixelate covers the whole layer and stays inside it": (
         scene(rect(1, 100, 100, 50, 30, 0xffff0000, extra='<effect id="absent.pixelate" hidden="false"><property name="blockSize" type="float" value="40"/></effect>')),
         [((55, 100), RED), ((100, 75), RED), ((145, 125), RED), ((158, 100), BLACK), ((100, 100), RED)]),
+    "independent TGS track matte pairs do not erase other layers": (
+        scene(rect(1, 50, 100, 60, 60, 0xffff0000)
+              + rect(2, 50, 100, 20, 20, 0xffffffff, attrs=' blending="mask"')
+              + rect(3, 100, 100, 30, 30, 0xff00ff00)
+              + rect(4, 150, 100, 60, 60, 0xff0000ff)
+              + rect(5, 150, 100, 20, 20, 0xffffffff, attrs=' blending="mask"')),
+        [((50, 100), RED), ((100, 100), GREEN), ((150, 100), BLUE), ((75, 100), BLACK), ((175, 100), BLACK)]),
     "tiles fill the canvas from a layer beside it": (scene(tiled(250)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
     "tiles keep the hidden half of a layer partly off the canvas": (scene(tiled(230)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
     "tiles fill the canvas from a group beside it": (scene(tiled_group(250)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
@@ -268,16 +275,29 @@ def still(name, xml, work, frame=0):
 
 
 def main():
-    work = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/engine-check"
+    args = [arg for arg in sys.argv[1:] if arg != "--mask-only"]
+    mask_only = "--mask-only" in sys.argv[1:]
+    work = Path(args[0]) if args else ROOT / "build/engine-check"
     work.mkdir(parents=True, exist_ok=True)
     results = []
-    for name, make in PICTURES.items():
-        make(work / name)
-        adb("push", work / name, f"{DEVICE_DIR}/{name}")
-    for k, (title, (xml, probes, *frame)) in enumerate(CASES.items()):
+    if not mask_only:
+        for name, make in PICTURES.items():
+            make(work / name)
+            adb("push", work / name, f"{DEVICE_DIR}/{name}")
+    cases = [(title, case) for title, case in CASES.items() if not mask_only or "track matte" in title.lower()]
+    if mask_only and not cases:
+        sys.exit("no track-matte regression case is defined")
+    for k, (title, (xml, probes, *frame)) in enumerate(cases):
         image = still(f"enginecheck{k}", xml, work, *frame)
         results.append((title, [f"{xy} is {tuple(int(v) for v in image[xy[1], xy[0]])}, expected {want}" for xy, want in probes
                                 if np.abs(image[xy[1], xy[0]] - want).max() > TOLERANCE]))
+    if mask_only:
+        failed = 0
+        for title, bad in results:
+            failed += bool(bad)
+            print(f"{'FAIL' if bad else 'ok  '} {title}" + "".join(f"\n       {b}" for b in bad))
+        print(f"\n{failed} of {len(results)} mask checks failed")
+        sys.exit(1 if failed else 0)
     for k, (title, (xml, probes)) in enumerate(HITS.items()):
         log = run(f"enginehit{k}", xml, work, [xy for xy, _ in probes])
         adb("shell", "rm", f"{DEVICE_DIR}/enginehit{k}.png")
