@@ -252,15 +252,21 @@ def run(name, xml, work, hits=(), frame=0, bounds=()):
     adb("logcat", "-c")
     extras = ["--es", "hit", "'" + ";".join(f"{x},{y}" for x, y in hits) + "'"] if hits else []
     extras += ["--es", "bounds", ";".join(str(b) for b in bounds)] if bounds else []
-    adb("shell", "am", "start", "-n", f"{PKG}/app.absentmotion.MainActivity", "--es", "xml", remote, "--es", "still", name, "--ei", "frame", frame, *extras)
+    adb("shell", "am", "force-stop", PKG)
+    start_result = adb("shell", "am", "start", "-n", f"{PKG}/app.absentmotion.MainActivity", "--es", "xml", remote, "--es", "still", name, "--ei", "frame", frame, *extras)
     deadline, pid = time.time() + 120, None
-    while f"still {name} ok=" not in (log := adb("logcat", "-d", "-s", "AMTest")) or log.count(" hit ") < len(hits) or log.count(" bounds ") < len(bounds):
+    while True:
+        log = adb("logcat", "-d", "-s", "AMTest", "AMStart", "AMStore", "AndroidRuntime")
+        if "open failed:" in log or "FATAL EXCEPTION" in log:
+            sys.exit(f"the app could not open {name}:\\n{log[-12000:]}")
+        if f"still {name} ok=" in log and log.count(" hit ") >= len(hits) and log.count(" bounds ") >= len(bounds):
+            break
         now = adb("shell", "pidof", PKG).strip()
         pid = pid or now
         if pid and now != pid:
-            break
+            sys.exit(f"the app process stopped while opening {name}:\\n{log[-12000:]}")
         if time.time() > deadline:
-            sys.exit(f"the app did not answer {name} in 120 s")
+            sys.exit(f"the app did not answer {name} in 120 s; start={start_result.strip()}\\n{log[-12000:]}")
         time.sleep(0.5)
     adb("shell", "rm", remote)
     return log
