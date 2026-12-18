@@ -166,7 +166,10 @@ sk_sp<SkBlender> ShaderBlender(const std::string& id) {
 }
 
 static const std::string& CanonicalBlend(const std::string& id) {
-    static const std::map<std::string, std::string> aliases = {{"difference", "diff"}, {"add", "linear-dodge"}, {"luminosity", "luminance"}};
+    static const std::map<std::string, std::string> aliases = {
+        {"difference", "diff"}, {"add", "linear-dodge"}, {"luminosity", "luminance"},
+        {"inverted mask", "exclude"},
+    };
     auto hit = aliases.find(id);
     return hit == aliases.end() ? id : hit->second;
 }
@@ -187,6 +190,7 @@ float PremulOpacity(const Layer& l, double timeMs) {
 }
 
 bool IsNormal(const std::string& id) { return id.empty() || id == "normal"; }
+bool IsTrackMatte(const std::string& id) { return id == "mask" || id == "inverted mask"; }
 
 sk_sp<SkShader> GradientShader(const Gradient& g, const SkRect& bounds, float alpha, float t) {
     static sk_sp<SkRuntimeEffect> effect = [] {
@@ -2049,8 +2053,8 @@ void DrawOne(SkCanvas* canvas, const std::vector<Layer>& siblings, const Layer& 
                                                                  color, nullptr, nullptr));
         }
         const bool sees = SeesPrevious(siblings, l);
-        if (l.blending == "mask" && !ov.blend && !sees && !EffectsApply(siblings, l)) {
-            // DstIn must cover the whole active clip: pixels outside the matte's
+        if (IsTrackMatte(l.blending) && !ov.blend && !sees && !EffectsApply(siblings, l)) {
+            // The matte blend must cover the whole active clip: pixels outside the matte's
             // own geometry are transparent in the source and must clear the target.
             canvas->saveLayer(SkCanvas::SaveLayerRec(nullptr, &layerPaint));
             DrawContent(canvas, siblings, l, timeMs, 1, decorated, pictures, repeated ? &copies : nullptr);
@@ -2638,8 +2642,8 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
         SkPaint atop;
         atop.setBlendMode(SkBlendMode::kSrcATop);
         for (size_t k = i + 1; k < end; k++) {
-            if (layers[k].blending == "mask") {
-                // The matte source is composited with DstIn inside this target's
+            if (IsTrackMatte(layers[k].blending)) {
+                // The matte source is composited inside this target's
                 // isolated stack. Do not apply the clipping-mask SrcATop wrapper.
                 DrawOne(canvas, layers, layers[k], timeMs, pictures, Override());
                 continue;
@@ -2667,7 +2671,7 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
         // A TGS/Lottie track-matte source is emitted as the sibling immediately
         // above its target with blending="mask". Keep that pair in an isolated
         // stack so DstIn clips only its target, not earlier unrelated layers.
-        while (end < layers.size() && (layers[end].clippingMask || layers[end].blending == "mask")) end++;
+        while (end < layers.size() && (layers[end].clippingMask || IsTrackMatte(layers[end].blending))) end++;
         return end;
     };
     const bool mixing = seen && pieces;
