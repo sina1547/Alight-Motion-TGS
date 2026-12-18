@@ -1,0 +1,1 @@
+Fixes imported Fill, Stroke, Gradient and opacity fidelity, plus nested shape positioning and transform handling.

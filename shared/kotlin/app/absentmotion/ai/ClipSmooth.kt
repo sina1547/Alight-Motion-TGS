@@ -103,10 +103,15 @@ internal fun smoothFacts(base: Layer, plan: SmoothPlan, projectFps: Int): Map<St
 internal class SmoothFacts(val from: Int, val span: Int, val fps: Int, val blur: Float, val mean: Double, val sig: Int)
 
 internal val AiMark.facts: SmoothFacts?
-    get() = SmoothFacts(
-        node["from"]?.toIntOrNull() ?: return null, node["span"]?.toIntOrNull() ?: return null, node["fps"]?.toIntOrNull() ?: return null,
-        node["blur"]?.toFloatOrNull() ?: return null, node["mean"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: return null, node["sig"]?.toIntOrNull() ?: return null,
-    )
+    get() {
+        val from = node["from"]?.toIntOrNull() ?: return null
+        val span = node["span"]?.toIntOrNull() ?: return null
+        val fps = node["fps"]?.toIntOrNull() ?: return null
+        val blur = node["blur"]?.toFloatOrNull() ?: return null
+        val mean = node["mean"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: return null
+        val sig = node["sig"]?.toIntOrNull() ?: return null
+        return SmoothFacts(from, span, fps, blur, mean, sig)
+    }
 
 internal class SmoothChange(val id: Long, val node: XmlNode, val amountMs: Double, val small: Boolean)
 

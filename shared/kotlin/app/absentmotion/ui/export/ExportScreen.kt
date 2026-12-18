@@ -414,14 +414,22 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     }
     val sequenceMs = sequenceSample?.frameMs
     var sizeFailed by remember { mutableStateOf(false) }
+    var tgsValidationError by remember(kind, scene) { mutableStateOf<String?>(null) }
     val measuredCommunity = community?.copy(title = "", description = "", creator = "", tags = emptyList(), confirmed = false, guidelinesConfirmed = false)
     val measuredBytes by produceState<Long?>(null, kind, scene, settings.getValue(kind), frame, hasAudio, includeAddedEffects, measuredCommunity, phase is Phase.Idle) {
         value = null
         sizeFailed = false
+        tgsValidationError = null
         if (kind in MeasuredKinds && phase is Phase.Idle) {
             try { delay(MeasureDelayMs); value = exporter.measureBytes(kind, scene, settings.getValue(kind), frame, community, includeAddedEffects) }
             catch (e: CancellationException) { throw e }
-            catch (e: Exception) { Log.w("AMExport", "Cannot measure the ${kind.name.lowercase()} size", e); sizeFailed = true }
+            catch (e: Exception) {
+                Log.w("AMExport", "Cannot measure the ${kind.name.lowercase()} size", e)
+                sizeFailed = true
+                if (kind == ExportKind.Tgs && e is IllegalArgumentException) {
+                    tgsValidationError = e.message ?: "Unsupported project content."
+                }
+            }
         }
     }
     var refreshSpace by remember { mutableIntStateOf(0) }
@@ -510,7 +518,9 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     val storage = free?.takeIf { it >= 0 }?.let { storageStatus(estimate, it) } ?: StorageStatus.Enough
     val audioOnly = settings.getValue(ExportKind.Audio)
     val audioProblem = remember(report, audioOnly) { caps.checkAudioOnly(audioOnly) }
-    val blocked = if (checking) txt(R.string.export_calculating) else exportBlock(storage, when {
+    val blocked = if (checking) txt(R.string.export_calculating)
+        else tgsValidationError?.takeIf { kind == ExportKind.Tgs }?.let { txt(R.string.export_tgs_invalid, it) }
+        ?: exportBlock(storage, when {
         kind == ExportKind.Video -> support
         kind == ExportKind.Audio && audioProblem != null -> Support.Unsupported(audioProblem, null)
         else -> Support.Supported
@@ -830,7 +840,7 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
     if (DESK) DeskExport(
         scene, frame, fromProjectList, engine, if (framing) listOf(ExportKind.FrameAs) else kinds, kind, { if (it == ExportKind.FrameAs) { beforeFrame = kind; page = it }; kind = it }, hasAudio, settings, check, hasEncoder, bitrateFits, explain, { help = true }, exportName,
         warning, support is Support.SlowSoftwareOnly, better?.let { suggestionLabel(video, it) }, ::useBetter, { acknowledged = warning },
-        free, estimate, timeMs, calculating, storage, blocked, asTemplate, { asTemplate = it }, { templateInfo = true }, { BundleFields(scene, engine, appSettings, community, preset, includeAddedEffects = includeAddedEffects, onIncludeAddedEffects = { includeAddedEffects = it }) { community = it } },
+        free, estimate, timeMs, calculating, storage, blocked, tgsValidationError, asTemplate, { asTemplate = it }, { templateInfo = true }, { BundleFields(scene, engine, appSettings, community, preset, includeAddedEffects = includeAddedEffects, onIncludeAddedEffects = { includeAddedEffects = it }) { community = it } },
         phase, heat.level, note, { (phase as? Phase.Running)?.job?.cancel() }, { phase = Phase.Idle }, { (phase as? Phase.Done)?.let { share(context, it) } }, ::start,
         if (framing) closeFrame else onClose, stringResource(if (preset != null) R.string.preset_share else if (framing) R.string.export_kind_frame_as else R.string.export_title),
         preset?.let { { modifier -> PresetStill(scene, engine, modifier) } },
@@ -854,7 +864,10 @@ internal fun ExportScreen(scene: Scene, frame: Int, engine: EngineThread, appSet
                         onSelect = { if (silent) explain(NoSound) else { kind = k } },
                         onRight = { if (silent) explain(NoSound) else { kind = k; page = k } },
                         modifier = Modifier.enterFade(10.dp, minOf(i, 6) * 30),
-                        below = if (k == ExportKind.Video) { { ResolutionDropdown(s.shortSide, resolutionChoices(s, check), explain) { kind = k; settings[k] = s.copy(shortSide = it) } } } else null,
+                        below = if (k == ExportKind.Video) { { ResolutionDropdown(s.shortSide, resolutionChoices(s, check), explain) { kind = k; settings[k] = s.copy(shortSide = it) } } }
+                            else if (k == ExportKind.Tgs && tgsValidationError != null) {
+                                { Text(txt(R.string.export_tgs_invalid, tgsValidationError!!).text(), color = Alert, fontSize = 13.sp, lineHeight = 18.sp) }
+                            } else null,
                     )
                 }
             }
@@ -1640,7 +1653,7 @@ private fun DeskExport(
     settings: MutableMap<ExportKind, ExportSettings>, check: (ExportSettings) -> Support, hasEncoder: (String) -> Boolean,
     bitrateFits: (ExportSettings, Boolean) -> Boolean, explain: (UiText) -> Unit, onHelp: () -> Unit, exportName: ExportName,
     warning: UiText?, slow: Boolean, use: UiText?, onUse: () -> Unit, onContinue: () -> Unit,
-    free: Long?, estimate: Long, timeMs: Long?, calculating: Boolean, storage: StorageStatus, blocked: UiText?,
+    free: Long?, estimate: Long, timeMs: Long?, calculating: Boolean, storage: StorageStatus, blocked: UiText?, tgsValidationError: String?,
     asTemplate: Boolean, onTemplate: (Boolean) -> Unit, onTemplateInfo: () -> Unit, bundleFields: @Composable () -> Unit,
     phase: Phase, heat: ThermalLevel, note: UiText?, onCancel: () -> Unit, onDone: () -> Unit, onShare: () -> Unit,
     onStart: () -> Unit, onClose: () -> Unit, title: String, still: (@Composable (Modifier) -> Unit)? = null,
@@ -1717,6 +1730,9 @@ private fun DeskExport(
                                         }
                                     }
                                     optionNote(kind, scene, s)?.takeIf { still == null }?.let { Hint(it.text()) }
+                                    tgsValidationError?.takeIf { kind == ExportKind.Tgs }?.let {
+                                        Text(txt(R.string.export_tgs_invalid, it).text(), color = Alert, fontSize = 13.sp, lineHeight = 18.sp)
+                                    }
                                 }
                                 when (kind) {
                                     ExportKind.Video -> {

@@ -665,6 +665,7 @@ class MainActivity : ComponentActivity() {
                             }.getOrNull()?.substringBeforeLast('.').orEmpty().ifBlank { "Telegram Sticker" }
                             val converted = AbsentMotionTgsInterop.toAbsentMotionProject(tgsBytes, displayName)
                             if (converted.skippedLayers > 0) Log.w("AMImport", "TGS import skipped ${converted.skippedLayers} unsupported layers")
+                            converted.warnings.forEach { warning -> Log.w("AMImport", "TGS import fidelity: $warning") }
                             importer.import { ByteArrayInputStream(converted.projectXml) }
                         } else importer.import { contentResolver.openInputStream(uri)?.stoppableImport(job) }
                         withContext(Dispatchers.Main) { addedEffects.confirmImported(items, store) }
