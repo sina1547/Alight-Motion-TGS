@@ -311,7 +311,10 @@ internal object TestHooks {
         activity.store.save(id, parsed)
         scope.launch {
             downloadFonts(activity, parsed)
-            val state = activity.openNow(id) ?: return@launch
+            val state = activity.openNow(id) ?: run {
+                Log.e("AMTest", "open failed: openNow returned null; engine initialization or project loading did not complete")
+                return@launch
+            }
             val scene = state.scene
             state.frame = intent.getIntExtra("frame", 0).coerceIn(0, scene.lastFrame)
             if (intent.getBooleanExtra("openexport", false)) state.exportOpen = true
