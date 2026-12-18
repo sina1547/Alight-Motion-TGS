@@ -301,27 +301,27 @@ void BrushLooks() {
 void TrackMattes() {
     am::Scene scene;
     std::string error;
-    const auto rect = [](int id, int x, const char* colour, int size, bool matte) {
+    const auto rect = [](int id, int x, const char* colour, int size, const char* blend) {
         return "<shape id=\"" + std::to_string(id) + "\" label=\"L" + std::to_string(id) +
                "\" startTime=\"0\" endTime=\"1000\" fillType=\"color\" s=\".rect\"" +
-               (matte ? " blending=\"mask\"" : "") +
+               (blend && *blend ? " blending=\"" + std::string(blend) + "\"" : "") +
                "><transform><location value=\"" + std::to_string(x) + ",100,0\"/></transform><fillColor value=\"" +
                colour + "\"/><property name=\"size\" type=\"vec2\" value=\"" + std::to_string(size) + "," +
                std::to_string(size) + "\"/></shape>";
     };
     const std::string xml =
         "<scene width=\"200\" height=\"200\" fps=\"30\" totalTime=\"1000\" bgcolor=\"#ff000000\">" +
-        rect(1, 50, "#ffff0000", 60, false) + rect(2, 50, "#ffffffff", 20, true) +
-        rect(3, 100, "#ff00ff00", 30, false) +
-        rect(4, 150, "#ff0000ff", 60, false) + rect(5, 150, "#ffffffff", 20, true) +
+        rect(1, 40, "#ffff0000", 60, "") + rect(2, 40, "#ffffffff", 20, "mask") +
+        rect(3, 100, "#ff00ff00", 30, "") +
+        rect(4, 160, "#ff0000ff", 60, "") + rect(5, 160, "#ffffffff", 20, "inverted mask") +
         "</scene>";
-    Expect(am::ParseScene(xml, &scene, &error) && scene.layers.size() == 5, "track matte: two target/source pairs parse");
+    Expect(am::ParseScene(xml, &scene, &error) && scene.layers.size() == 5, "track matte: alpha and inverted pairs parse");
     const std::vector<uint8_t> pixels = Render(scene, false, 200, 200);
-    Expect(Near(At(pixels, 200, 50, 100), 255, 0, 0), "track matte: first target remains visible after a later matte");
+    Expect(Near(At(pixels, 200, 40, 100), 255, 0, 0), "track matte: alpha target remains visible after a later matte");
     Expect(Near(At(pixels, 200, 100, 100), 0, 255, 0), "track matte: unrelated layers are not erased by a later matte");
-    Expect(Near(At(pixels, 200, 150, 100), 0, 0, 255), "track matte: second target is clipped by its own source");
-    Expect(Near(At(pixels, 200, 75, 100), 0, 0, 0), "track matte: first target is hidden outside its matte");
-    Expect(Near(At(pixels, 200, 175, 100), 0, 0, 0), "track matte: second target is hidden outside its matte");
+    Expect(Near(At(pixels, 200, 160, 80), 0, 0, 255), "track matte: inverted matte keeps pixels outside its source");
+    Expect(Near(At(pixels, 200, 160, 100), 0, 0, 0), "track matte: inverted matte removes pixels inside its source");
+    Expect(Near(At(pixels, 200, 65, 100), 0, 0, 0), "track matte: alpha target is hidden outside its source");
     Expect(MostApart(pixels, Render(scene, true, 200, 200)) <= 2, "track matte: a picture recorder draws the same");
 }
 
