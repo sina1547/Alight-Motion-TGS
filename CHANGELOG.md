@@ -1,3 +1,11 @@
+## [5.5.35] - 2026-12-18
+
+### Fixed
+- Removes visually redundant Merge Paths operations during Telegram export, while retaining multi-path Boolean operations that still require exact geometry.
+- Calculates export bounds from visible track-matted geometry so hidden overflow does not shift or rescale the visible artwork.
+- Preserves each contour's individual Exclude flag through Alight Motion XML import/export.
+- Improves TGS runtime regression diagnostics when a project cannot be opened by the renderer.
+
 ## [5.5.34] - 2026-12-18
 
 ### Fixed
