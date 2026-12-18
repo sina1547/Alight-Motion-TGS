@@ -299,6 +299,41 @@ jobs:
           path: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
           if-no-files-found: error
 
+  android-runtime-tests:
+    name: Android runtime regression tests (independent)
+    needs: android-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out test scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+      - name: Download the installable test APK
+        uses: actions/download-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tgs-motion-arm64-debug-test
+          path: artifacts
+      - name: Install Python test dependencies
+        run: python3 -m pip install --user numpy pillow
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run TGS track-matte compositing regression on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb install -r "$(find artifacts -name '*.apk' -print -quit)"
+            python3 tools/engine_check.py --mask-only
+
   publish:
     name: Publish verified signed release APK
     runs-on: ubuntu-latest
