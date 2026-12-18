@@ -120,13 +120,13 @@ CASES = {
     "pixelate covers the whole layer and stays inside it": (
         scene(rect(1, 100, 100, 50, 30, 0xffff0000, extra='<effect id="absent.pixelate" hidden="false"><property name="blockSize" type="float" value="40"/></effect>')),
         [((55, 100), RED), ((100, 75), RED), ((145, 125), RED), ((158, 100), BLACK), ((100, 100), RED)]),
-    "independent TGS track matte pairs do not erase other layers": (
-        scene(rect(1, 50, 100, 60, 60, 0xffff0000)
-              + rect(2, 50, 100, 20, 20, 0xffffffff, attrs=' blending="mask"')
+    "independent alpha and inverted TGS track matte pairs stay isolated": (
+        scene(rect(1, 40, 100, 60, 60, 0xffff0000)
+              + rect(2, 40, 100, 20, 20, 0xffffffff, attrs=' blending="mask"')
               + rect(3, 100, 100, 30, 30, 0xff00ff00)
-              + rect(4, 150, 100, 60, 60, 0xff0000ff)
-              + rect(5, 150, 100, 20, 20, 0xffffffff, attrs=' blending="mask"')),
-        [((50, 100), RED), ((100, 100), GREEN), ((150, 100), BLUE), ((75, 100), BLACK), ((175, 100), BLACK)]),
+              + rect(4, 160, 100, 60, 60, 0xff0000ff)
+              + rect(5, 160, 100, 20, 20, 0xffffffff, attrs=' blending="inverted mask"')),
+        [((40, 100), RED), ((100, 100), GREEN), ((160, 80), BLUE), ((160, 100), BLACK), ((65, 100), BLACK)]),
     "tiles fill the canvas from a layer beside it": (scene(tiled(250)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
     "tiles keep the hidden half of a layer partly off the canvas": (scene(tiled(230)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
     "tiles fill the canvas from a group beside it": (scene(tiled_group(250)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
