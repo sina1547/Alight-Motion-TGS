@@ -2049,6 +2049,15 @@ void DrawOne(SkCanvas* canvas, const std::vector<Layer>& siblings, const Layer& 
                                                                  color, nullptr, nullptr));
         }
         const bool sees = SeesPrevious(siblings, l);
+        if (l.blending == "mask" && !ov.blend) {
+            // DstIn must cover the whole active clip: pixels outside the matte's
+            // own geometry are transparent in the source and must clear the target.
+            canvas->saveLayer(SkCanvas::SaveLayerRec(nullptr, &layerPaint));
+            DrawContent(canvas, siblings, l, timeMs, 1, decorated, pictures, repeated ? &copies : nullptr);
+            centredBorders(canvas, 1);
+            canvas->restore();
+            return;
+        }
         if (!group && !sees && !spilled && !repeated && !EffectsApply(siblings, l)) {
             const SkRect area = SkRect::MakeLTRB(-1e6f, -1e6f, 1e6f, 1e6f);
             const Recorded r = RecordInDevice(canvas, area, [&](SkCanvas* c) {
@@ -2629,6 +2638,12 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
         SkPaint atop;
         atop.setBlendMode(SkBlendMode::kSrcATop);
         for (size_t k = i + 1; k < end; k++) {
+            if (layers[k].blending == "mask") {
+                // The matte source is composited with DstIn inside this target's
+                // isolated stack. Do not apply the clipping-mask SrcATop wrapper.
+                DrawOne(canvas, layers, layers[k], timeMs, pictures, Override());
+                continue;
+            }
             if (IsNormal(layers[k].blending)) {
                 DrawOne(canvas, layers, layers[k], timeMs, pictures, clipped);
                 continue;
@@ -2649,7 +2664,10 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
     };
     const auto after = [&](size_t i) {
         size_t end = i + 1;
-        while (end < layers.size() && layers[end].clippingMask) end++;
+        // A TGS/ Lottie track-matte source is emitted as the sibling immediately
+        // above its target with blending="mask". Keep that pair in an isolated
+        // stack so DstIn clips only its target, not earlier unrelated layers.
+        while (end < layers.size() && (layers[end].clippingMask || layers[end].blending == "mask")) end++;
         return end;
     };
     const bool mixing = seen && pieces;
