@@ -1,3 +1,9 @@
+## [5.5.33] - 2026-12-18
+
+### Fixed
+- Prevents black preview canvases on TGS layers using alpha or luma mask blending by limiting offscreen compositing surfaces to the active canvas clip instead of allocating oversized fixed render targets.
+- Adds renderer regression coverage for viewport-sized offscreen surfaces and empty canvas clips.
+
 ## [5.5.32] - 2026-12-17
 
 ### Fixed

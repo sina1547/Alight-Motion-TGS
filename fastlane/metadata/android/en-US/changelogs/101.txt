@@ -1,0 +1,1 @@
+Fixes black preview canvases for TGS layers using mask blending by bounding offscreen render targets to the visible canvas clip.
