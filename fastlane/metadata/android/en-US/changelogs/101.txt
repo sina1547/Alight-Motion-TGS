@@ -1,1 +1,1 @@
-Fixes black canvases caused by imported TGS alpha track mattes masking unrelated layers. Adds isolated compositing for each target/matte pair and regression tests.
+Fixes black canvases caused by imported TGS alpha and inverted-alpha track mattes masking unrelated layers. Adds isolated compositing for each target/matte pair and regression tests.
