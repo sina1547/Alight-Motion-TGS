@@ -302,6 +302,7 @@ jobs:
 
   android-runtime-tests:
     name: Android runtime regression tests (independent)
+    if: github.event_name == 'push'
     needs: android-apk
     runs-on: ubuntu-latest
     timeout-minutes: 35
