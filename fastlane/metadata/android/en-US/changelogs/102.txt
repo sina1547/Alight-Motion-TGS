@@ -1,0 +1,1 @@
+Fixes imported radial gradients being flattened to linear gradients and preserves split-dimension layer position and pivot animation during TGS import.
