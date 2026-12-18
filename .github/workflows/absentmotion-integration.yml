@@ -312,7 +312,7 @@ jobs:
         with:
           submodules: false
       - name: Download the installable test APK
-        uses: actions/download-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/download-artifact@v4
         with:
           name: tgs-motion-arm64-debug-test
           path: artifacts
