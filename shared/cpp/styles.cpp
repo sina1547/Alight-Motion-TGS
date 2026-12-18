@@ -2049,7 +2049,7 @@ void DrawOne(SkCanvas* canvas, const std::vector<Layer>& siblings, const Layer& 
                                                                  color, nullptr, nullptr));
         }
         const bool sees = SeesPrevious(siblings, l);
-        if (l.blending == "mask" && !ov.blend) {
+        if (l.blending == "mask" && !ov.blend && !sees && !EffectsApply(siblings, l)) {
             // DstIn must cover the whole active clip: pixels outside the matte's
             // own geometry are transparent in the source and must clear the target.
             canvas->saveLayer(SkCanvas::SaveLayerRec(nullptr, &layerPaint));
