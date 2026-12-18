@@ -1,3 +1,10 @@
+## [5.5.33] - 2026-12-18
+
+### Fixed
+- Isolate each imported TGS alpha track-matte source with its target layer, so later masks no longer erase unrelated earlier layers or the rest of the canvas.
+- Apply the matte over the full active clip, including transparent pixels outside the matte geometry.
+- Add native renderer and Android runtime regression coverage for multiple independent matte pairs.
+
 ## [5.5.32] - 2026-12-17
 
 ### Fixed
