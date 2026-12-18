@@ -2054,8 +2054,8 @@ void DrawOne(SkCanvas* canvas, const std::vector<Layer>& siblings, const Layer& 
         }
         const bool sees = SeesPrevious(siblings, l);
         if (IsTrackMatte(l.blending) && !ov.blend && !sees && !EffectsApply(siblings, l)) {
-            // The matte blend must cover the whole active clip: pixels outside the matte's
-            // own geometry are transparent in the source and must clear the target.
+            // Alpha mattes must cover the whole active clip: DstIn clears outside the source,
+            // while inverted DstOut removes only the source's opaque pixels.
             canvas->saveLayer(SkCanvas::SaveLayerRec(nullptr, &layerPaint));
             DrawContent(canvas, siblings, l, timeMs, 1, decorated, pictures, repeated ? &copies : nullptr);
             centredBorders(canvas, 1);
