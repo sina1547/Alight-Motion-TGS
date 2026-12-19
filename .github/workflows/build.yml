@@ -20,6 +20,7 @@ on:
   push:
     branches:
       - integration/absentmotion-base
+      - fix/tgs-engine-exclude-roundtrip-2026-12-18
     tags:
       - 'v*'
 
