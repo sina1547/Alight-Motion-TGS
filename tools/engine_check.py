@@ -245,19 +245,19 @@ def adb(*args):
     if values and values[0] == "push":
         local, remote = values[1], values[2]
         name = Path(remote).name
-        temp = f"/data/local/tmp/{name}"
-        subprocess.run(ADB + ["push", local, temp], check=True, capture_output=True, text=True)
-        subprocess.run(ADB + ["shell", "run-as", PKG, "mkdir", "-p", "files"], check=True, capture_output=True, text=True)
-        subprocess.run(ADB + ["shell", "run-as", PKG, "cp", temp, f"files/{name}"], check=True, capture_output=True, text=True)
-        subprocess.run(ADB + ["shell", "rm", "-f", temp], check=True, capture_output=True, text=True)
+        subprocess.run(
+            ADB + ["shell", "run-as", PKG, "sh", "-c", f"cat > files/{name}"],
+            input=Path(local).read_bytes(), check=True, capture_output=True,
+        )
         return ""
     if values and values[0] == "pull":
         remote, local = values[1], values[2]
         name = Path(remote).name
-        temp = f"/data/local/tmp/{name}"
-        subprocess.run(ADB + ["shell", "run-as", PKG, "cp", f"files/{name}", temp], check=True, capture_output=True, text=True)
-        subprocess.run(ADB + ["pull", temp, local], check=True, capture_output=True, text=True)
-        subprocess.run(ADB + ["shell", "rm", "-f", temp], check=True, capture_output=True, text=True)
+        result = subprocess.run(
+            ADB + ["exec-out", "run-as", PKG, "cat", f"files/{name}"],
+            check=True, capture_output=True,
+        )
+        Path(local).write_bytes(result.stdout)
         return ""
     if len(values) >= 3 and values[0:2] == ["shell", "rm"]:
         for remote in values[2:]:
