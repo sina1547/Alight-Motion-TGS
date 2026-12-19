@@ -1,3 +1,30 @@
+## [5.5.36] - 2026-12-19
+
+### Fixed
+- Preserves Lottie Exclude Merge Paths during Telegram export preparation instead of approximating the operation as an even-odd fill.
+
+## [5.5.35] - 2026-12-18
+
+### Fixed
+- Removes visually redundant Merge Paths operations during Telegram export, while retaining multi-path Boolean operations that still require exact geometry.
+- Calculates export bounds from visible track-matted geometry so hidden overflow does not shift or rescale the visible artwork.
+- Preserves each contour's individual Exclude flag through Alight Motion XML import/export.
+- Improves TGS runtime regression diagnostics when a project cannot be opened by the renderer.
+
+## [5.5.34] - 2026-12-18
+
+### Fixed
+- Preserve radial gradient type for imported Gradient Fill and Gradient Stroke instead of silently converting them to linear gradients.
+- Preserve split-dimension X/Y animation tracks for imported layer positions and pivots, and evaluate split-dimension anchors when composing transforms.
+- Add import and renderer regression tests for radial paints and split-dimension transforms.
+
+## [5.5.33] - 2026-12-18
+
+### Fixed
+- Isolate each imported TGS alpha and inverted-alpha track-matte source with its target layer, so later masks no longer erase unrelated earlier layers or the rest of the canvas.
+- Apply the matte over the full active clip, including transparent pixels outside the matte geometry.
+- Add native renderer and Android runtime regression coverage for multiple independent matte pairs.
+
 ## [5.5.32] - 2026-12-17
 
 ### Fixed

@@ -13,7 +13,7 @@ from sdk import PACKAGE, adb_command
 ROOT = Path(__file__).resolve().parents[1]
 ADB = adb_command()
 PKG = PACKAGE
-DEVICE_DIR = f"/sdcard/Android/data/{PKG}/files"
+DEVICE_DIR = f"/data/user/0/{PKG}/files"
 TOLERANCE = 2
 BLACK, RED, GREEN, BLUE, HALF = (0, 0, 0), (255, 0, 0), (0, 255, 0), (0, 0, 255), (128, 128, 128)
 
@@ -120,6 +120,13 @@ CASES = {
     "pixelate covers the whole layer and stays inside it": (
         scene(rect(1, 100, 100, 50, 30, 0xffff0000, extra='<effect id="absent.pixelate" hidden="false"><property name="blockSize" type="float" value="40"/></effect>')),
         [((55, 100), RED), ((100, 75), RED), ((145, 125), RED), ((158, 100), BLACK), ((100, 100), RED)]),
+    "independent alpha and inverted TGS track matte pairs stay isolated": (
+        scene(rect(1, 40, 100, 60, 60, 0xffff0000)
+              + rect(2, 40, 100, 20, 20, 0xffffffff, attrs=' blending="mask"')
+              + rect(3, 100, 100, 30, 30, 0xff00ff00)
+              + rect(4, 160, 100, 60, 60, 0xff0000ff)
+              + rect(5, 160, 100, 20, 20, 0xffffffff, attrs=' blending="inverted mask"')),
+        [((40, 100), RED), ((100, 100), GREEN), ((160, 75), BLUE), ((160, 100), BLACK), ((65, 100), BLACK)]),
     "tiles fill the canvas from a layer beside it": (scene(tiled(250)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
     "tiles keep the hidden half of a layer partly off the canvas": (scene(tiled(230)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
     "tiles fill the canvas from a group beside it": (scene(tiled_group(250)), [((25, 100), RED), ((75, 100), BLUE), ((125, 100), RED), ((175, 100), BLUE)]),
@@ -234,7 +241,32 @@ HITS = {
 
 
 def adb(*args):
-    return subprocess.run(ADB + [str(a) for a in args], capture_output=True, text=True).stdout
+    values = [str(a) for a in args]
+    if values and values[0] == "push":
+        local, remote = values[1], values[2]
+        name = Path(remote).name
+        subprocess.run(
+            ADB + ["shell", "run-as", PKG, "sh", "-c", f"cat > files/{name}"],
+            input=Path(local).read_bytes(), check=True, capture_output=True,
+        )
+        return ""
+    if values and values[0] == "pull":
+        remote, local = values[1], values[2]
+        name = Path(remote).name
+        result = subprocess.run(
+            ADB + ["exec-out", "run-as", PKG, "cat", f"files/{name}"],
+            check=True, capture_output=True,
+        )
+        Path(local).write_bytes(result.stdout)
+        return ""
+    if len(values) >= 3 and values[0:2] == ["shell", "rm"]:
+        for remote in values[2:]:
+            if remote.startswith(DEVICE_DIR + "/"):
+                subprocess.run(ADB + ["shell", "run-as", PKG, "rm", "-f", f"files/{Path(remote).name}"], check=True, capture_output=True, text=True)
+            else:
+                subprocess.run(ADB + ["shell", "rm", "-f", remote], check=True, capture_output=True, text=True)
+        return ""
+    return subprocess.run(ADB + values, capture_output=True, text=True).stdout
 
 
 def run(name, xml, work, hits=(), frame=0, bounds=()):
@@ -245,15 +277,21 @@ def run(name, xml, work, hits=(), frame=0, bounds=()):
     adb("logcat", "-c")
     extras = ["--es", "hit", "'" + ";".join(f"{x},{y}" for x, y in hits) + "'"] if hits else []
     extras += ["--es", "bounds", ";".join(str(b) for b in bounds)] if bounds else []
-    adb("shell", "am", "start", "-n", f"{PKG}/app.absentmotion.MainActivity", "--es", "xml", remote, "--es", "still", name, "--ei", "frame", frame, *extras)
+    adb("shell", "am", "force-stop", PKG)
+    start_result = adb("shell", "am", "start", "-n", f"{PKG}/app.absentmotion.MainActivity", "--es", "xml", remote, "--es", "still", name, "--ei", "frame", frame, *extras)
     deadline, pid = time.time() + 120, None
-    while f"still {name} ok=" not in (log := adb("logcat", "-d", "-s", "AMTest")) or log.count(" hit ") < len(hits) or log.count(" bounds ") < len(bounds):
+    while True:
+        log = adb("logcat", "-d", "-s", "AMTest", "AMStart", "AMStore", "AndroidRuntime")
+        if "open failed:" in log or "FATAL EXCEPTION" in log:
+            sys.exit(f"the app could not open {name}:\\n{log[-12000:]}")
+        if f"still {name} ok=" in log and log.count(" hit ") >= len(hits) and log.count(" bounds ") >= len(bounds):
+            break
         now = adb("shell", "pidof", PKG).strip()
         pid = pid or now
         if pid and now != pid:
-            break
+            sys.exit(f"the app process stopped while opening {name}:\\n{log[-12000:]}")
         if time.time() > deadline:
-            sys.exit(f"the app did not answer {name} in 120 s")
+            sys.exit(f"the app did not answer {name} in 120 s; start={start_result.strip()}\\n{log[-12000:]}")
         time.sleep(0.5)
     adb("shell", "rm", remote)
     return log
@@ -268,16 +306,29 @@ def still(name, xml, work, frame=0):
 
 
 def main():
-    work = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/engine-check"
+    args = [arg for arg in sys.argv[1:] if arg != "--mask-only"]
+    mask_only = "--mask-only" in sys.argv[1:]
+    work = Path(args[0]) if args else ROOT / "build/engine-check"
     work.mkdir(parents=True, exist_ok=True)
     results = []
-    for name, make in PICTURES.items():
-        make(work / name)
-        adb("push", work / name, f"{DEVICE_DIR}/{name}")
-    for k, (title, (xml, probes, *frame)) in enumerate(CASES.items()):
+    if not mask_only:
+        for name, make in PICTURES.items():
+            make(work / name)
+            adb("push", work / name, f"{DEVICE_DIR}/{name}")
+    cases = [(title, case) for title, case in CASES.items() if not mask_only or "track matte" in title.lower()]
+    if mask_only and not cases:
+        sys.exit("no track-matte regression case is defined")
+    for k, (title, (xml, probes, *frame)) in enumerate(cases):
         image = still(f"enginecheck{k}", xml, work, *frame)
         results.append((title, [f"{xy} is {tuple(int(v) for v in image[xy[1], xy[0]])}, expected {want}" for xy, want in probes
                                 if np.abs(image[xy[1], xy[0]] - want).max() > TOLERANCE]))
+    if mask_only:
+        failed = 0
+        for title, bad in results:
+            failed += bool(bad)
+            print(f"{'FAIL' if bad else 'ok  '} {title}" + "".join(f"\n       {b}" for b in bad))
+        print(f"\n{failed} of {len(results)} mask checks failed")
+        sys.exit(1 if failed else 0)
     for k, (title, (xml, probes)) in enumerate(HITS.items()):
         log = run(f"enginehit{k}", xml, work, [xy for xy, _ in probes])
         adb("shell", "rm", f"{DEVICE_DIR}/enginehit{k}.png")

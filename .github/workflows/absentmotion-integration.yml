@@ -20,6 +20,8 @@ on:
       - fix/anr-async-surface-detach-2026-12-15
       - fix/adreno610-black-canvas-2026-12-15
       - fix/tgs-paint-opacity-position-2026-12-15
+      - fix/tgs-track-matte-compositing-2026-12-18
+      - fix/tgs-motion-import-roundtrip-2026-12-19
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
@@ -213,7 +215,7 @@ jobs:
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
       - name: Validate permanent release signing key
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: github.event_name == 'push'
         id: signing
         shell: bash
         env:
@@ -242,10 +244,10 @@ jobs:
           echo "store_file=$KEYSTORE" >> "$GITHUB_OUTPUT"
           echo "cert_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
       - name: Build unsigned release APK
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: github.event_name == 'push'
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Sign release APK with permanent keystore
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: github.event_name == 'push'
         env:
           SIGNING_STORE_FILE: ${{ steps.signing.outputs.store_file }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -268,7 +270,7 @@ jobs:
             --out "$OUTPUT" "$ALIGNED"
           test -s "$OUTPUT"
       - name: Verify release APK signature, certificate, package and ABI
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: github.event_name == 'push'
         shell: bash
         env:
           EXPECTED_CERT_SHA256: ${{ steps.signing.outputs.cert_sha256 }}
@@ -293,17 +295,55 @@ jobs:
           printf '%s\n' "$BADGING" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
           unzip -l "$APK" | grep 'lib/arm64-v8a/' > /dev/null
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: github.event_name == 'push'
         with:
           name: tgs-motion-arm64-release-signed
           path: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
           if-no-files-found: error
 
+  android-runtime-tests:
+    name: Android runtime regression tests (independent)
+    if: github.event_name == 'push'
+    needs: android-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out test scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+      - name: Download the installable test APK
+        uses: actions/download-artifact@v4
+        with:
+          name: tgs-motion-arm64-debug-test
+          path: artifacts
+      - name: Install Python test dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install numpy pillow
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run TGS track-matte compositing regression on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-options: -no-snapshot-load -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb install -r "$(find artifacts -name '*.apk' -print -quit)"
+            .venv/bin/python tools/engine_check.py --mask-only
+
   publish:
     name: Publish verified signed release APK
     runs-on: ubuntu-latest
     needs: [verify, android-apk]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+    if: github.event_name == 'push'
     steps:
       - uses: actions/download-artifact@v4
         with:

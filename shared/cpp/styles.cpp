@@ -166,7 +166,10 @@ sk_sp<SkBlender> ShaderBlender(const std::string& id) {
 }
 
 static const std::string& CanonicalBlend(const std::string& id) {
-    static const std::map<std::string, std::string> aliases = {{"difference", "diff"}, {"add", "linear-dodge"}, {"luminosity", "luminance"}};
+    static const std::map<std::string, std::string> aliases = {
+        {"difference", "diff"}, {"add", "linear-dodge"}, {"luminosity", "luminance"},
+        {"inverted mask", "exclude"},
+    };
     auto hit = aliases.find(id);
     return hit == aliases.end() ? id : hit->second;
 }
@@ -187,6 +190,7 @@ float PremulOpacity(const Layer& l, double timeMs) {
 }
 
 bool IsNormal(const std::string& id) { return id.empty() || id == "normal"; }
+bool IsTrackMatte(const std::string& id) { return id == "mask" || id == "inverted mask"; }
 
 sk_sp<SkShader> GradientShader(const Gradient& g, const SkRect& bounds, float alpha, float t) {
     static sk_sp<SkRuntimeEffect> effect = [] {
@@ -2049,6 +2053,13 @@ void DrawOne(SkCanvas* canvas, const std::vector<Layer>& siblings, const Layer& 
                                                                  color, nullptr, nullptr));
         }
         const bool sees = SeesPrevious(siblings, l);
+        if (IsTrackMatte(l.blending) && !ov.blend && !sees && !EffectsApply(siblings, l)) {
+            canvas->saveLayer(SkCanvas::SaveLayerRec(nullptr, &layerPaint));
+            DrawContent(canvas, siblings, l, timeMs, 1, decorated, pictures, repeated ? &copies : nullptr);
+            centredBorders(canvas, 1);
+            canvas->restore();
+            return;
+        }
         if (!group && !sees && !spilled && !repeated && !EffectsApply(siblings, l)) {
             const SkRect area = SkRect::MakeLTRB(-1e6f, -1e6f, 1e6f, 1e6f);
             const Recorded r = RecordInDevice(canvas, area, [&](SkCanvas* c) {
@@ -2629,6 +2640,10 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
         SkPaint atop;
         atop.setBlendMode(SkBlendMode::kSrcATop);
         for (size_t k = i + 1; k < end; k++) {
+            if (IsTrackMatte(layers[k].blending)) {
+                DrawOne(canvas, layers, layers[k], timeMs, pictures, Override());
+                continue;
+            }
             if (IsNormal(layers[k].blending)) {
                 DrawOne(canvas, layers, layers[k], timeMs, pictures, clipped);
                 continue;
@@ -2649,7 +2664,7 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
     };
     const auto after = [&](size_t i) {
         size_t end = i + 1;
-        while (end < layers.size() && layers[end].clippingMask) end++;
+        while (end < layers.size() && (layers[end].clippingMask || IsTrackMatte(layers[end].blending))) end++;
         return end;
     };
     const bool mixing = seen && pieces;
