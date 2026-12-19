@@ -13,7 +13,7 @@ from sdk import PACKAGE, adb_command
 ROOT = Path(__file__).resolve().parents[1]
 ADB = adb_command()
 PKG = PACKAGE
-DEVICE_DIR = f"/sdcard/Android/data/{PKG}/files"
+DEVICE_DIR = f"/data/user/0/{PKG}/files"
 TOLERANCE = 2
 BLACK, RED, GREEN, BLUE, HALF = (0, 0, 0), (255, 0, 0), (0, 255, 0), (0, 0, 255), (128, 128, 128)
 
@@ -241,7 +241,32 @@ HITS = {
 
 
 def adb(*args):
-    return subprocess.run(ADB + [str(a) for a in args], capture_output=True, text=True).stdout
+    values = [str(a) for a in args]
+    if values and values[0] == "push":
+        local, remote = values[1], values[2]
+        name = Path(remote).name
+        temp = f"/data/local/tmp/{name}"
+        subprocess.run(ADB + ["push", local, temp], check=True, capture_output=True, text=True)
+        subprocess.run(ADB + ["shell", "run-as", PKG, "mkdir", "-p", "files"], check=True, capture_output=True, text=True)
+        subprocess.run(ADB + ["shell", "run-as", PKG, "cp", temp, f"files/{name}"], check=True, capture_output=True, text=True)
+        subprocess.run(ADB + ["shell", "rm", "-f", temp], check=True, capture_output=True, text=True)
+        return ""
+    if values and values[0] == "pull":
+        remote, local = values[1], values[2]
+        name = Path(remote).name
+        temp = f"/data/local/tmp/{name}"
+        subprocess.run(ADB + ["shell", "run-as", PKG, "cp", f"files/{name}", temp], check=True, capture_output=True, text=True)
+        subprocess.run(ADB + ["pull", temp, local], check=True, capture_output=True, text=True)
+        subprocess.run(ADB + ["shell", "rm", "-f", temp], check=True, capture_output=True, text=True)
+        return ""
+    if len(values) >= 3 and values[0:2] == ["shell", "rm"]:
+        for remote in values[2:]:
+            if remote.startswith(DEVICE_DIR + "/"):
+                subprocess.run(ADB + ["shell", "run-as", PKG, "rm", "-f", f"files/{Path(remote).name}"], check=True, capture_output=True, text=True)
+            else:
+                subprocess.run(ADB + ["shell", "rm", "-f", remote], check=True, capture_output=True, text=True)
+        return ""
+    return subprocess.run(ADB + values, capture_output=True, text=True).stdout
 
 
 def run(name, xml, work, hits=(), frame=0, bounds=()):
