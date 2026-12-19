@@ -1,0 +1,1 @@
+- Preserves Lottie Exclude Merge Paths during Telegram export preparation instead of approximating the operation as an even-odd fill.
