@@ -1,3 +1,8 @@
+## [5.5.36] - 2026-12-19
+
+### Fixed
+- Preserves Lottie Exclude Merge Paths during Telegram export preparation instead of approximating the operation as an even-odd fill.
+
 ## [5.5.35] - 2026-12-18
 
 ### Fixed
