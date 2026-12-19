@@ -294,7 +294,7 @@ internal object TestHooks {
                     val scene = activity.migration.migrate(Scene.parse(File(path).readText())).scene
                     downloadFonts(activity, scene)
                     val width = parts.getOrNull(3)?.toInt() ?: scene.width
-                    val ok = engine.stillPng(scene.toXml(), scene.frameStart(frame.toInt()), width, width * scene.height / scene.width.coerceAtLeast(1), File(activity.getExternalFilesDir(null), "$name.png"))
+                    val ok = engine.stillPng(scene.toXml(), scene.frameStart(frame.toInt()), width, width * scene.height / scene.width.coerceAtLeast(1), File(activity.filesDir, "$name.png"))
                     Log.i("AMTest", "still $name ok=$ok render=${"%.1f".format(java.util.Locale.US, engine.lastStillMs)}ms")
                 }
                 Log.i("AMTest", "batch done")
