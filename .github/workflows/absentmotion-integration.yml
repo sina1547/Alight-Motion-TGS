@@ -2,6 +2,10 @@ name: TGS Motion Build and Release
 run-name: TGS Motion ${{ github.ref_name }} · build ${{ github.run_number }}
 
 on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - integration/absentmotion-base
@@ -9,6 +13,7 @@ on:
       - feature/tgs-motion-release-2026-12-11
       - fix/tgs-motion-ci-release-2026-12-12
       - fix/tgs-import-path-geometry-2026-12-12
+      - fix/pivot-radial-gradient-5.5.37
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
 
