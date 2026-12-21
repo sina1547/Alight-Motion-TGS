@@ -168,7 +168,6 @@ jobs:
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
       - name: Validate permanent release signing key
-        if: github.ref == 'refs/heads/release'
         id: signing
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -195,10 +194,8 @@ jobs:
           chmod 600 "$KEYSTORE"
           echo "store_file=$KEYSTORE" >> "$GITHUB_OUTPUT"
       - name: Build unsigned release APK
-        if: github.ref == 'refs/heads/release'
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Sign release APK with permanent keystore
-        if: github.ref == 'refs/heads/release'
         env:
           SIGNING_STORE_FILE: ${{ steps.signing.outputs.store_file }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -221,7 +218,6 @@ jobs:
             --out "$OUTPUT" "$ALIGNED"
           test -s "$OUTPUT"
       - name: Verify release APK signature, certificate, package and ABI
-        if: github.ref == 'refs/heads/release'
         env:
           SIGNING_CERT_SHA256: ${{ secrets.SIGNING_CERT_SHA256 }}
         run: |
@@ -245,7 +241,6 @@ jobs:
           printf '%s\n' "$BADGING" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
           unzip -l "$APK" | grep 'lib/arm64-v8a/' > /dev/null
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: github.ref == 'refs/heads/release'
         with:
           name: tgs-motion-arm64-release-signed
           path: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
