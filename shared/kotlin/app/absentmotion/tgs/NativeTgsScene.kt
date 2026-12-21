@@ -5,7 +5,6 @@ import app.absentmotion.tgs.json.JsonBool
 import app.absentmotion.tgs.json.JsonObj
 import app.absentmotion.tgs.json.deepCopy
 
-/** Editable scene facade over the native Lottie/TGS document tree. */
 class NativeTgsScene private constructor(val document: TgsDocument) {
     val width: Int get() = document.width
     val height: Int get() = document.height
@@ -25,7 +24,7 @@ class NativeTgsScene private constructor(val document: TgsDocument) {
     }
     fun replaceLayer(index: Int, layer: JsonObj): NativeTgsScene {
         require(index in document.layers.items.indices) { "Layer index is out of range" }
-        document.layers.items[index] = layer.deepCopy()
+        document.layers.items[index] = layer.deepCopy() as JsonObj
         return this
     }
     fun addLayer(layer: JsonObj, index: Int = document.layers.items.size): NativeTgsScene {
