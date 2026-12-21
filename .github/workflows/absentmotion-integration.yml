@@ -174,25 +174,27 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          SIGNING_CERT_SHA256: ${{ secrets.SIGNING_CERT_SHA256 }}
+        shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           missing=()
-          [ -n "$SIGNING_KEYSTORE_BASE64" ] || missing+=("SIGNING_KEYSTORE_BASE64")
-          [ -n "$SIGNING_STORE_PASSWORD" ] || missing+=("SIGNING_STORE_PASSWORD")
-          [ -n "$SIGNING_KEY_ALIAS" ] || missing+=("SIGNING_KEY_ALIAS")
-          [ -n "$SIGNING_KEY_PASSWORD" ] || missing+=("SIGNING_KEY_PASSWORD")
-          [ -n "$SIGNING_CERT_SHA256" ] || missing+=("SIGNING_CERT_SHA256")
-          if [ "${#missing[@]}" -ne 0 ]; then
-            printf 'Missing required GitHub Actions secrets: %s\n' "${missing[*]}" >&2
+          [[ -n "$SIGNING_KEYSTORE_BASE64" ]] || missing+=("SIGNING_KEYSTORE_BASE64")
+          [[ -n "$SIGNING_STORE_PASSWORD" ]] || missing+=("SIGNING_STORE_PASSWORD")
+          [[ -n "$SIGNING_KEY_ALIAS" ]] || missing+=("SIGNING_KEY_ALIAS")
+          [[ -n "$SIGNING_KEY_PASSWORD" ]] || missing+=("SIGNING_KEY_PASSWORD")
+          if (( ${#missing[@]} )); then
+            printf 'Missing required GitHub Actions secrets: %s\\n' "${missing[*]}" >&2
             exit 1
           fi
           KEYSTORE="$RUNNER_TEMP/tgs-motion-release.jks"
           printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE"
           keytool -list -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" >/dev/null
+          CERT_SHA256="$(keytool -exportcert -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" | sha256sum | awk '{print toupper($1)}')"
+          test -n "$CERT_SHA256"
           chmod 600 "$KEYSTORE"
           echo "store_file=$KEYSTORE" >> "$GITHUB_OUTPUT"
+          echo "cert_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
       - name: Build unsigned release APK
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Sign release APK with permanent keystore
