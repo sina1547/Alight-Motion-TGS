@@ -8,6 +8,15 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.37] - 2026-12-21
+
+### Added
+- Starts the native TGS editing-engine migration while retaining the existing TGS Motion interface; no TGS Studio UI is imported.
+
+### Changed
+- Establishes the 5.5.37 development baseline for the native TGS engine.
+
+
 ## [5.5.13] - 2026-12-12
 
 ### Fixed
