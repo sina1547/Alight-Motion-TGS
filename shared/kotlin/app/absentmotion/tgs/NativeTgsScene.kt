@@ -28,7 +28,7 @@ class NativeTgsScene private constructor(val document: TgsDocument) {
         return this
     }
     fun addLayer(layer: JsonObj, index: Int = document.layers.items.size): NativeTgsScene {
-        document.addLayer(layer.deepCopy(), index)
+        document.addLayer(layer.deepCopy() as JsonObj, index)
         return this
     }
     fun removeLayer(index: Int): NativeTgsScene {
