@@ -1,3 +1,8 @@
+## [5.5.42] - 2026-12-22
+
+### Fixed
+- Keep Telegram TGS imports in the existing TGS Motion editor interface; no separate editor screen is introduced.
+
 ## [5.5.32] - 2026-12-17
 
 ### Fixed
