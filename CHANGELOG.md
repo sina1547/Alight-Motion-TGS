@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.42] - 2026-12-22
+
+### Fixed
+- Keep TGS imports inside the existing TGS Motion editor flow; remove the separate native editor screen.
+
+
 ## [5.5.41] - 2026-12-22
 
 ### Added
