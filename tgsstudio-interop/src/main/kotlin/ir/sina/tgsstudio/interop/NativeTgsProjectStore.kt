@@ -4,6 +4,10 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
+/**
+ * Persists the editable native document as a real compressed TGS file.
+ * No XML or intermediate Lottie-JSON project file is written to disk.
+ */
 class NativeTgsProjectStore(private val directory: File) {
     init {
         require(directory.exists() || directory.mkdirs()) {
@@ -16,7 +20,7 @@ class NativeTgsProjectStore(private val directory: File) {
         val target = documentFile(projectId)
         val temporary = File(directory, "${target.name}.tmp")
         val backup = File(directory, "${target.name}.bak")
-        val bytes = session.exportJson().toByteArray(Charsets.UTF_8)
+        val bytes = session.exportTgs()
         try {
             FileOutputStream(temporary).use { output ->
                 output.write(bytes)
@@ -43,8 +47,7 @@ class NativeTgsProjectStore(private val directory: File) {
     fun load(projectId: String): NativeTgsSession? {
         val file = documentFile(projectId)
         if (!file.isFile) return null
-        val json = file.readText(Charsets.UTF_8)
-        return NativeTgsEngine.parseJson(json)
+        return NativeTgsEngine.open(file.readBytes())
     }
 
     fun delete(projectId: String): Boolean {
@@ -56,6 +59,6 @@ class NativeTgsProjectStore(private val directory: File) {
         require(projectId.matches(Regex("[A-Za-z0-9_-]{1,96}"))) {
             "Invalid native TGS project identifier."
         }
-        return File(directory, "$projectId.lottie.json")
+        return File(directory, "$projectId.tgs")
     }
 }
