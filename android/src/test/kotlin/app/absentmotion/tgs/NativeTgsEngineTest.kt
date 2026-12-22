@@ -53,6 +53,25 @@ class NativeTgsEngineTest {
         assertEquals(180.0, session.durationFrames, 0.0)
     }
 
+    @Test fun nativeRendererProducesVectorPreviewDirectlyFromTgsDocument() {
+        val json = """{
+          "v":"5.7.0","fr":60,"ip":0,"op":60,"w":512,"h":512,
+          "layers":[{
+            "ty":4,"ind":1,"nm":"red-rectangle","ip":0,"op":60,
+            "ks":{"a":{"a":0,"k":[0,0]},"p":{"a":0,"k":[256,256]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}},
+            "shapes":[{"ty":"gr","it":[
+              {"ty":"rc","s":{"a":0,"k":[120,80]},"p":{"a":0,"k":[0,0]},"r":{"a":0,"k":0}},
+              {"ty":"fl","c":{"a":0,"k":[1,0,0,1]},"o":{"a":0,"k":100},"r":1},
+              {"ty":"tr","a":{"a":0,"k":[0,0]},"p":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}
+            ]}]
+          }]
+        }""".trimIndent()
+        val svg = NativeTgsEngine.parseJson(json).renderSvgAt(30.0)
+        assertTrue(svg.startsWith("<svg"))
+        assertTrue(svg.contains("<path"))
+        assertTrue(svg.contains("#ff0000"))
+    }
+
     @Test fun nativeEditingOperationsMutateLottieDocument() {
         val session = NativeTgsEngine.parseJson(source)
         session.renameLayer(0, "Renamed")
