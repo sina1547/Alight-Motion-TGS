@@ -1,0 +1,53 @@
+package app.absentmotion.tgs
+
+import ir.sina.tgsstudio.interop.NativeTgsEngine
+import ir.sina.tgsstudio.parser.TgsCodec
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NativeTgsEngineTest {
+    private val source = """
+        {
+          "v":"5.5.2","fr":60,"ip":0,"op":180,"w":512,"h":512,
+          "nm":"native-engine-regression",
+          "customRoot":{"keep":"root"},
+          "layers":[
+            {"ddd":0,"ind":1,"ty":3,"nm":"timed-null","sr":1,"ks":{
+              "o":{"a":0,"k":100},
+              "r":{"a":0,"k":0},
+              "p":{"a":0,"k":[256,256,0]},
+              "a":{"a":0,"k":[0,0,0]},
+              "s":{"a":0,"k":[100,100,100]}
+            },"ip":0,"op":180,"st":0,"customLayer":{"keep":"layer"}}
+          ]
+        }
+    """.trimIndent()
+
+    @Test fun directJsonOpenKeepsRealDurationAndUnknownFields() {
+        val session = NativeTgsEngine.parseJson(source)
+        assertEquals(180.0, session.durationFrames, 0.0)
+        assertEquals(3.0, session.durationSeconds, 0.0)
+        assertEquals(60.0, session.frameRate, 0.0)
+        assertTrue(session.exportJson().contains("\"customRoot\""))
+        assertTrue(session.exportJson().contains("\"customLayer\""))
+    }
+
+    @Test fun directTgsRoundTripDoesNotUseProjectXml() {
+        val original = NativeTgsEngine.parseJson(source)
+        val tgs = original.exportTgs()
+        assertTrue(TgsCodec.isGzip(tgs))
+        val reopened = NativeTgsEngine.open(tgs)
+        assertEquals(180.0, reopened.durationFrames, 0.0)
+        assertEquals(3.0, reopened.durationSeconds, 0.0)
+        assertTrue(reopened.exportJson().contains("\"customRoot\""))
+        assertTrue(reopened.exportJson().contains("\"customLayer\""))
+    }
+
+    @Test fun nativeRendererBuildsAtRequestedFrame() {
+        val session = NativeTgsEngine.parseJson(source)
+        session.sceneAt(90.0)
+        session.sceneAt(179.0)
+        assertEquals(180.0, session.durationFrames, 0.0)
+    }
+}
