@@ -1,0 +1,1 @@
+Restores the existing TGS Motion editor flow for Telegram sticker imports.
