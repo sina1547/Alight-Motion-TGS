@@ -1,6 +1,8 @@
 package app.absentmotion.tgs
 
 import ir.sina.tgsstudio.interop.NativeTgsEngine
+import ir.sina.tgsstudio.interop.NativeTgsProjectStore
+import java.nio.file.Files
 import ir.sina.tgsstudio.parser.TgsCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -78,5 +80,37 @@ class NativeTgsEngineTest {
     @Test(expected = IllegalArgumentException::class)
     fun invalidLayerIndexIsRejected() {
         NativeTgsEngine.parseJson(source).renameLayer(1, "invalid")
+    }
+
+    @Test fun nativeProjectStoreRestoresJsonWithoutXmlConversion() {
+        val directory = Files.createTempDirectory("native-tgs-store").toFile()
+        try {
+            val store = NativeTgsProjectStore(directory)
+            val original = NativeTgsEngine.parseJson(source)
+            store.save("project_108", original)
+
+            val savedFile = directory.resolve("project_108.lottie.json")
+            assertTrue(savedFile.isFile)
+            val storedText = savedFile.readText()
+            assertTrue(storedText.trimStart().startsWith("{"))
+            assertTrue(storedText.contains("\\"customRoot\\""))
+            assertTrue(!storedText.contains("<scene"))
+
+            val restored = store.load("project_108")
+            assertEquals(512, restored?.width)
+            assertEquals(180.0, restored?.durationFrames ?: -1.0, 0.0)
+            assertEquals(60.0, restored?.frameRate ?: -1.0, 0.0)
+            assertTrue(restored?.exportJson()?.contains("\\"customLayer\\"") == true)
+            assertTrue(store.delete("project_108"))
+            assertTrue(store.load("project_108") == null)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun nativeProjectStoreRejectsPathTraversalIdentifiers() {
+        NativeTgsProjectStore(Files.createTempDirectory("native-tgs-store-invalid").toFile())
+            .load("../outside")
     }
 }
