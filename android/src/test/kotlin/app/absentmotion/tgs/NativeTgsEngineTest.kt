@@ -93,14 +93,14 @@ class NativeTgsEngineTest {
             assertTrue(savedFile.isFile)
             val storedText = savedFile.readText()
             assertTrue(storedText.trimStart().startsWith("{"))
-            assertTrue(storedText.contains("\\"customRoot\\""))
+            assertTrue(storedText.contains("\"customRoot\""))
             assertTrue(!storedText.contains("<scene"))
 
             val restored = store.load("project_108")
             assertEquals(512, restored?.width)
             assertEquals(180.0, restored?.durationFrames ?: -1.0, 0.0)
             assertEquals(60.0, restored?.frameRate ?: -1.0, 0.0)
-            assertTrue(restored?.exportJson()?.contains("\\"customLayer\\"") == true)
+            assertTrue(restored?.exportJson()?.contains("\"customLayer\"") == true)
             assertTrue(store.delete("project_108"))
             assertTrue(store.load("project_108") == null)
         } finally {
