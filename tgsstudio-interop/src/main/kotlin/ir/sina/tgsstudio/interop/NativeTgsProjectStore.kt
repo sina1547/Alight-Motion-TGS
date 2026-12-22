@@ -4,12 +4,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
-/**
- * Durable JSON backing store for native TGS documents.
- *
- * The stored representation is the Lottie JSON document itself. GZIP/TGS is only
- * produced at the interchange boundary; no XML representation is created here.
- */
 class NativeTgsProjectStore(private val directory: File) {
     init {
         require(directory.exists() || directory.mkdirs()) {
@@ -39,8 +33,7 @@ class NativeTgsProjectStore(private val directory: File) {
                 throw IOException("Unable to commit the native TGS document.")
             }
             if (backup.exists() && !backup.delete()) {
-                // The new document is committed; a stale backup is safe and can be
-                // removed on the next save without affecting the active document.
+                Unit
             }
         } finally {
             if (temporary.exists()) temporary.delete()
