@@ -1949,6 +1949,10 @@
       "desktop": null,
       "feature": "home.crash_logs",
       "reason": "Android keeps no ANR trace on some phones, so a watchdog saves where the screen was stuck for the next ANR entry; computers have no ANR reports"
+    },
+    "app/absentmotion/tgs/NativeTgsEditorScreen.kt": {
+      "desktop": null,
+      "reason": "The native Telegram TGS editor screen is currently Android-only; no desktop TGS editor route has been implemented."
     }
   }
 }

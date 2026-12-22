@@ -34,7 +34,7 @@ About 15 GB free (Skia with its dependencies, the Gradle cache, the Android SDK 
 | C++ compiler | `clang++` (the Xcode command line tools, or the `clang` package) | The host tests in `tools/check.sh`. |
 | git | system | Fetching Skia and its dependencies. |
 
-The Gradle wrapper downloads **Gradle 9.8.1** itself. The build files pin the Android Gradle Plugin 9.4.1, Kotlin 2.5.0
+The Gradle wrapper downloads **Gradle 9.8.1** itself. The build files pin the Android Gradle Plugin 9.4.1, Kotlin 2.4.21
 and the Compose BOM 2026.09.00.
 
 **Homebrew:**
