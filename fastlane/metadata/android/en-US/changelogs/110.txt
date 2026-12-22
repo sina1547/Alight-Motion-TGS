@@ -1,0 +1,1 @@
+Keeps Telegram TGS imports in the existing TGS Motion editor interface.
