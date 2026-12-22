@@ -50,4 +50,33 @@ class NativeTgsEngineTest {
         session.sceneAt(179.0)
         assertEquals(180.0, session.durationFrames, 0.0)
     }
+
+    @Test fun nativeEditingOperationsMutateLottieDocument() {
+        val session = NativeTgsEngine.parseJson(source)
+        session.renameLayer(0, "Renamed")
+        session.setLayerVisible(0, false)
+        session.setLayerOpacity(0, 42.0)
+        session.setLayerPosition(0, 300.0, 220.0)
+        session.setLayerScale(0, 125.0, 90.0)
+        session.setLayerRotation(0, 15.0)
+        session.setLayerAnchor(0, 8.0, 9.0)
+        session.setLayerTiming(0, 2.0, 170.0, 1.0, 1.0)
+        assertEquals("Renamed", session.layerNames.single())
+        val output = session.exportJson()
+        assertTrue(output.contains("\"nm\":\"Renamed\""))
+        assertTrue(output.contains("\"ip\":2.0"))
+        assertTrue(output.contains("\"op\":170.0"))
+        assertTrue(output.contains("\"customLayer\""))
+    }
+
+    @Test fun playheadIsClampedToDocumentWorkArea() {
+        val session = NativeTgsEngine.parseJson(source)
+        assertEquals(0.0, session.setFrame(-10.0), 0.0)
+        assertEquals(180.0, session.setFrame(200.0), 0.0)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun invalidLayerIndexIsRejected() {
+        NativeTgsEngine.parseJson(source).renameLayer(1, "invalid")
+    }
 }

@@ -1,0 +1,1 @@
+Expands the native Lottie/TGS editing session with layer transforms, visibility, opacity, timing, and playhead operations. Keeps the existing TGS Motion interface. XML migration is still in progress; this build is not the completed XML-free editor.
