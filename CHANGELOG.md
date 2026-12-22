@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.41] - 2026-12-22
+
+### Added
+- Open Telegram TGS files directly in the native TGS editor path, bypassing project-XML conversion for TGS import.
+- Persist editable native documents as compressed TGS files and render previews from the original TGS document.
+
 ## [5.5.40] - 2026-12-22
 
 ### Fixed

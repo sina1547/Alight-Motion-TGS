@@ -1,0 +1,1 @@
+Adds direct native TGS editing, compressed TGS project persistence, and native TGS frame rendering.

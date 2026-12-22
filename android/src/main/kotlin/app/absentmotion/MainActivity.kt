@@ -138,7 +138,9 @@ import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.enterZoom
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.home.HomeProjectFileTypes
-import ir.sina.tgsstudio.AbsentMotionTgsInterop
+import ir.sina.tgsstudio.interop.NativeTgsEngine
+import ir.sina.tgsstudio.interop.NativeTgsProjectStore
+import ir.sina.tgsstudio.interop.NativeTgsSession
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 
@@ -162,6 +164,9 @@ class MainActivity : ComponentActivity() {
     private val addedEffects by lazy { AddedEffectImport(applicationContext) { engine } }
     private var addedEffectsOnHome by mutableStateOf(false)
     internal var editor by mutableStateOf<EditorState?>(null)
+    private var nativeTgsSession by mutableStateOf<NativeTgsSession?>(null)
+    private var nativeTgsName by mutableStateOf("Telegram Sticker")
+    private var nativeTgsProjectId by mutableStateOf<String?>(null)
     private var crashSaver: RecoveryHandler? = null
         private set
     private var closingEditor = false
@@ -338,13 +343,21 @@ class MainActivity : ComponentActivity() {
                 val first = firstRun
                 val outdated = outdatedNow(settings)
                 val screen = when {
+                    nativeTgsSession != null -> "editing a TGS document"
                     open != null -> "editing a project"
                     first != null -> "first start"
                     editingTemplate != null -> "editing a template"
                     else -> "home"
                 }
                 LaunchedEffect(screen) { CrashLogs.onScreen(screen) }
-                if (open == null && first != null) {
+                if (nativeTgsSession != null) {
+                    NativeTgsEditorScreen(
+                        session = nativeTgsSession!!,
+                        title = nativeTgsName,
+                        onEdited = ::saveNativeTgsProject,
+                        onExit = ::closeNativeTgsEditor,
+                    )
+                } else if (open == null && first != null) {
                     Onboarding(settings, first, { engine }) { firstRun = null; app.absentmotion.ui.tutorial.Tutorial.firstRunFinished(settings) }
                 } else if (open == null) {
                     LaunchedEffect(settings.autoUpdateCheck) { if (settings.autoUpdateCheck) Updates.atStart(applicationContext, settings) }
@@ -643,7 +656,7 @@ class MainActivity : ComponentActivity() {
                     val importer = Importer.forApp(applicationContext, store, asElement = homeBatch?.assets)
                     val presets = app.absentmotion.library.PresetStore(applicationContext)
                     for (uri in uris) try {
-                        val items = if (isTgsUri(uri)) {
+                        if (isTgsUri(uri)) {
                             val tgsBytes = contentResolver.openInputStream(uri)?.stoppableImport(job)?.use { input ->
                                 val output = ByteArrayOutputStream()
                                 val buffer = ByteArray(32 * 1024)
@@ -653,7 +666,7 @@ class MainActivity : ComponentActivity() {
                                     val count = input.read(buffer)
                                     if (count < 0) break
                                     total += count
-                                    require(total <= AbsentMotionTgsInterop.MAX_TGS_BYTES) { "TGS file exceeds the 64 MB import limit." }
+                                    require(total <= NativeTgsEngine.MAX_TGS_BYTES) { "TGS file exceeds the native import limit." }
                                     output.write(buffer, 0, count)
                                 }
                                 output.toByteArray()
@@ -663,10 +676,19 @@ class MainActivity : ComponentActivity() {
                                     if (cursor.moveToFirst()) cursor.getString(0) else null
                                 }
                             }.getOrNull()?.substringBeforeLast('.').orEmpty().ifBlank { "Telegram Sticker" }
-                            val converted = AbsentMotionTgsInterop.toAbsentMotionProject(tgsBytes, displayName)
-                            if (converted.skippedLayers > 0) Log.w("AMImport", "TGS import skipped ${converted.skippedLayers} unsupported layers")
-                            importer.import { ByteArrayInputStream(converted.projectXml) }
-                        } else importer.import { contentResolver.openInputStream(uri)?.stoppableImport(job) }
+                            val session = NativeTgsEngine.open(tgsBytes)
+                            session.document.name = displayName
+                            val projectId = java.util.UUID.randomUUID().toString()
+                            NativeTgsProjectStore(File(applicationContext.filesDir, "native-tgs-projects")).save(projectId, session)
+                            withContext(Dispatchers.Main) {
+                                nativeTgsSession = session
+                                nativeTgsName = displayName
+                                nativeTgsProjectId = projectId
+                            }
+                            homeBatch?.success(uri)
+                            continue
+                        }
+                        val items = importer.import { contentResolver.openInputStream(uri)?.stoppableImport(job) }
                         withContext(Dispatchers.Main) { addedEffects.confirmImported(items, store) }
                         reports += items.map { it.copy(bundledEffects = emptyMap()) }.mapNotNull {
                             afterImport()
@@ -703,6 +725,25 @@ class MainActivity : ComponentActivity() {
             if (fromLink || quiet) failure?.let { throw ProjectLinkImportFailure(it) }
             reports
         }
+
+    private fun saveNativeTgsProject() {
+        val session = nativeTgsSession ?: return
+        val projectId = nativeTgsProjectId ?: return
+        lifecycleScope.launch {
+            withContext(DiskThread.dispatcher) {
+                runCatching {
+                    NativeTgsProjectStore(File(applicationContext.filesDir, "native-tgs-projects")).save(projectId, session)
+                }.onFailure { Log.w("AMImport", "could not save native TGS project", it) }
+            }
+        }
+    }
+
+    private fun closeNativeTgsEditor() {
+        saveNativeTgsProject()
+        nativeTgsSession = null
+        nativeTgsProjectId = null
+        nativeTgsName = "Telegram Sticker"
+    }
 
     private fun installFonts(state: EditorState) {
         val library = engine.fonts ?: return

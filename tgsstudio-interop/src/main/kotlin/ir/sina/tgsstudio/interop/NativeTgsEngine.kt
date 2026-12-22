@@ -1,5 +1,8 @@
 package ir.sina.tgsstudio.interop
 
+import android.content.ContentResolver
+import android.graphics.Bitmap
+
 import ir.sina.tgsstudio.document.LottieDocument
 import ir.sina.tgsstudio.document.LayerRef
 import ir.sina.tgsstudio.document.json.JsonObj
@@ -12,6 +15,8 @@ import ir.sina.tgsstudio.export.Validator
 import ir.sina.tgsstudio.parser.TgsCodec
 import ir.sina.tgsstudio.renderer.Scene
 import ir.sina.tgsstudio.renderer.SceneBuilder
+import ir.sina.tgsstudio.ui.LottieFrameRenderer
+import java.io.Closeable
 
 object NativeTgsEngine {
     const val MAX_TGS_BYTES = 128 * 1024 * 1024
@@ -55,11 +60,15 @@ class NativeTgsSession internal constructor(
         return SceneBuilder(document).build(frame)
     }
 
-    /** Render a vector preview directly from the native TGS document without project-XML conversion. */
     fun renderSvgAt(frame: Double): String {
         require(frame.isFinite()) { "Frame must be finite." }
         return Exporter.svgFrame(document, frame.coerceIn(document.inPoint, document.outPoint))
     }
+
+    fun createFrameRenderer(contentResolver: ContentResolver? = null): NativeTgsFrameRenderer =
+        NativeTgsFrameRenderer(document, contentResolver)
+
+    fun persistTgs(): ByteArray = TgsCodec.writeTgs(document)
 
     fun renameLayer(index: Int, name: String) {
         requireLayer(index)
@@ -118,4 +127,24 @@ class NativeTgsSession internal constructor(
     private fun requireLayer(index: Int) {
         require(index in document.layers.indices) { "Layer index $index is out of range." }
     }
+}
+
+class NativeTgsFrameRenderer internal constructor(
+    private val document: LottieDocument,
+    contentResolver: ContentResolver?,
+) : Closeable {
+    private val renderer = LottieFrameRenderer(
+        document,
+        document.width.coerceAtLeast(1),
+        document.height.coerceAtLeast(1),
+        contentResolver = contentResolver,
+    )
+
+    @Synchronized
+    fun render(frame: Double, background: Int? = null): Bitmap {
+        require(frame.isFinite()) { "Frame must be finite." }
+        return renderer.render(frame.coerceIn(document.inPoint, document.outPoint), background)
+    }
+
+    override fun close() = renderer.close()
 }

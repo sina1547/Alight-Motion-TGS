@@ -101,7 +101,7 @@ class NativeTgsEngineTest {
         NativeTgsEngine.parseJson(source).renameLayer(1, "invalid")
     }
 
-    @Test fun nativeProjectStoreRestoresJsonWithoutXmlConversion() {
+    @Test fun nativeProjectStoreRestoresCompressedTgsWithoutXmlConversion() {
         val directory = Files.createTempDirectory("native-tgs-store").toFile()
         try {
             val store = NativeTgsProjectStore(directory)

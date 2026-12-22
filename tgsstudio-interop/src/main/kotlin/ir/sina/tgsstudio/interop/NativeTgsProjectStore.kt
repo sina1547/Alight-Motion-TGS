@@ -4,10 +4,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
-/**
- * Persists the editable native document as a real compressed TGS file.
- * No XML or intermediate Lottie-JSON project file is written to disk.
- */
 class NativeTgsProjectStore(private val directory: File) {
     init {
         require(directory.exists() || directory.mkdirs()) {
@@ -20,7 +16,7 @@ class NativeTgsProjectStore(private val directory: File) {
         val target = documentFile(projectId)
         val temporary = File(directory, "${target.name}.tmp")
         val backup = File(directory, "${target.name}.bak")
-        val bytes = session.exportTgs()
+        val bytes = session.persistTgs()
         try {
             FileOutputStream(temporary).use { output ->
                 output.write(bytes)
