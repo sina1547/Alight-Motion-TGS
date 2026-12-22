@@ -1,0 +1,1 @@
+Preserves each nested Lottie precomposition's source duration during TGS import conversion.

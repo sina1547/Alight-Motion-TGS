@@ -8,6 +8,11 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.39] - 2026-12-22
+
+### Fixed
+- Preserve the source duration of nested Lottie precompositions during TGS import conversion instead of forcing every embedded scene to three seconds.
+
 ## [5.5.38] - 2026-12-22
 
 ### Added
