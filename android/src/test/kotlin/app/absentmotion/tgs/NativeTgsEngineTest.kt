@@ -89,12 +89,12 @@ class NativeTgsEngineTest {
             val original = NativeTgsEngine.parseJson(source)
             store.save("project_108", original)
 
-            val savedFile = directory.resolve("project_108.lottie.json")
+            val savedFile = directory.resolve("project_108.tgs")
             assertTrue(savedFile.isFile)
-            val storedText = savedFile.readText()
-            assertTrue(storedText.trimStart().startsWith("{"))
-            assertTrue(storedText.contains("\"customRoot\""))
-            assertTrue(!storedText.contains("<scene"))
+            val storedBytes = savedFile.readBytes()
+            assertTrue(TgsCodec.isGzip(storedBytes))
+            val storedDocument = TgsCodec.read(storedBytes)
+            assertTrue(storedDocument.root.obj("customRoot")?.has("keep") == true)
 
             val restored = store.load("project_108")
             assertEquals(512, restored?.width)
