@@ -8,6 +8,12 @@ Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stan
 
 ## [Unreleased]
 
+## [5.5.38] - 2026-12-22
+
+### Added
+- Expands the native TGS editing session API with layer transforms, visibility, opacity, timing and playhead operations while retaining the existing TGS Motion interface.
+
+
 ## [5.5.37] - 2026-12-21
 
 ### Added
