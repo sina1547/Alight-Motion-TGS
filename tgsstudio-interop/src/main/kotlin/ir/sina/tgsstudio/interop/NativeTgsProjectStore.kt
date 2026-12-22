@@ -21,17 +21,26 @@ class NativeTgsProjectStore(private val directory: File) {
     fun save(projectId: String, session: NativeTgsSession) {
         val target = documentFile(projectId)
         val temporary = File(directory, "${target.name}.tmp")
+        val backup = File(directory, "${target.name}.bak")
         val bytes = session.exportJson().toByteArray(Charsets.UTF_8)
         try {
             FileOutputStream(temporary).use { output ->
                 output.write(bytes)
                 output.fd.sync()
             }
-            if (target.exists() && !target.delete()) {
-                throw IOException("Unable to replace the previous native TGS document.")
+            if (backup.exists() && !backup.delete()) {
+                throw IOException("Unable to clear the previous native TGS backup.")
+            }
+            if (target.exists() && !target.renameTo(backup)) {
+                throw IOException("Unable to protect the previous native TGS document.")
             }
             if (!temporary.renameTo(target)) {
+                if (backup.exists()) backup.renameTo(target)
                 throw IOException("Unable to commit the native TGS document.")
+            }
+            if (backup.exists() && !backup.delete()) {
+                // The new document is committed; a stale backup is safe and can be
+                // removed on the next save without affecting the active document.
             }
         } finally {
             if (temporary.exists()) temporary.delete()
