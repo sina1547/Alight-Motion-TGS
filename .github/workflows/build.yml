@@ -20,6 +20,7 @@ on:
   push:
     branches:
       - integration/absentmotion-base
+      - release
     tags:
       - 'v*'
 
