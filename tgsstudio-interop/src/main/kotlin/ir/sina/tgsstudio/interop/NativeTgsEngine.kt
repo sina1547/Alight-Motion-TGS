@@ -11,7 +11,7 @@ import ir.sina.tgsstudio.renderer.Scene
 import ir.sina.tgsstudio.renderer.SceneBuilder
 
 object NativeTgsEngine {
-    const val MAX_TGS_BYTES = 64 * 1024 * 1024
+    const val MAX_TGS_BYTES = 128 * 1024 * 1024
 
     fun open(bytes: ByteArray): NativeTgsSession {
         require(bytes.isNotEmpty() && bytes.size <= MAX_TGS_BYTES) {
