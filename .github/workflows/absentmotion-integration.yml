@@ -213,6 +213,9 @@ jobs:
           OUTPUT="android/build/outputs/apk/foss/release/TGS-Motion-v${VERSION_NAME}_${VERSION_CODE}.apk"
           "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 "$INPUT_APK" "$ALIGNED"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+            --v1-signing-enabled false \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
             --ks "$SIGNING_STORE_FILE" \
             --ks-key-alias "$SIGNING_KEY_ALIAS" \
             --ks-pass env:SIGNING_STORE_PASSWORD \
