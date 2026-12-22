@@ -138,10 +138,10 @@ import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.enterZoom
 import app.absentmotion.ui.home.DialogPill
 import app.absentmotion.ui.home.HomeProjectFileTypes
+import app.absentmotion.tgs.NativeTgsEditorScreen
 import ir.sina.tgsstudio.interop.NativeTgsEngine
 import ir.sina.tgsstudio.interop.NativeTgsProjectStore
 import ir.sina.tgsstudio.interop.NativeTgsSession
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 
 class MainActivity : ComponentActivity() {
