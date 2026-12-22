@@ -55,6 +55,12 @@ class NativeTgsSession internal constructor(
         return SceneBuilder(document).build(frame)
     }
 
+    /** Render a vector preview directly from the native TGS document without project-XML conversion. */
+    fun renderSvgAt(frame: Double): String {
+        require(frame.isFinite()) { "Frame must be finite." }
+        return Exporter.svgFrame(document, frame.coerceIn(document.inPoint, document.outPoint))
+    }
+
     fun renameLayer(index: Int, name: String) {
         requireLayer(index)
         editor.rename(LayerTarget(LayerRef(null, index)), name)
