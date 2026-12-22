@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -43,6 +42,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import ir.sina.tgsstudio.interop.NativeTgsFrameRenderer
 import ir.sina.tgsstudio.interop.NativeTgsSession
 import ir.sina.tgsstudio.renderer.PropEval
 import java.util.Locale
@@ -62,12 +62,25 @@ fun NativeTgsEditorScreen(
     var selectedIndex by remember(session) { mutableIntStateOf(0) }
     var frame by remember(session) { mutableFloatStateOf(session.document.inPoint.toFloat()) }
     var renderRevision by remember(session) { mutableIntStateOf(0) }
-    val renderer = remember(session, renderRevision) { session.createFrameRenderer(context.contentResolver) }
-    DisposableEffect(renderer) { onDispose { renderer.close() } }
-    var preview by remember(renderer) { mutableStateOf<Bitmap?>(null) }
+    var renderer by remember(session) { mutableStateOf<NativeTgsFrameRenderer?>(null) }
+    var preview by remember(session) { mutableStateOf<Bitmap?>(null) }
+
+    DisposableEffect(renderer) {
+        val active = renderer
+        onDispose { active?.close() }
+    }
+
+    LaunchedEffect(session, renderRevision) {
+        renderer = null
+        preview = null
+        renderer = withContext(Dispatchers.Default) {
+            session.createFrameRenderer(context.contentResolver)
+        }
+    }
 
     LaunchedEffect(renderer, frame) {
-        preview = withContext(Dispatchers.Default) { renderer.render(frame.toDouble(), null) }
+        val active = renderer ?: return@LaunchedEffect
+        preview = withContext(Dispatchers.Default) { active.render(frame.toDouble(), null) }
     }
 
     BackHandler(onBack = onExit)
