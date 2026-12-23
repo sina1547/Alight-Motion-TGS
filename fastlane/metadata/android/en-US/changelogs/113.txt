@@ -1,0 +1,1 @@
+Expanded Project Diagnostics: nested-layer structure, keyframe timing, and sampled transform/opacity values. Diagnostics button remains accessible while a layer is selected.
