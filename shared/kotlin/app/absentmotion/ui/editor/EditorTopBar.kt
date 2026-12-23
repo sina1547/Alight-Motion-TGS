@@ -92,6 +92,7 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
     val inPanel = layer != null && state.panel != EditorPanel.Tools
     val focus = LocalFocusManager.current
     var settingsOpen by remember { mutableStateOf(false) }
+    var diagnosticsOpen by remember { mutableStateOf(false) }
     var layerMenuOpen by remember { mutableStateOf(false) }
     var parentMenuOpen by remember { mutableStateOf(false) }
     val color = when {
@@ -140,6 +141,17 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
         }
         if (layer == null) {
             ToolBadges()
+            if (place == BarPlace.Project) {
+                Box(
+                    Modifier.width(42.dp).fillMaxHeight()
+                        .buttonLabel("Project diagnostics")
+                        .clickable { act { diagnosticsOpen = true } },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("DIAG", color = Am.OnDark, fontSize = 9.sp, maxLines = 1)
+                    HoldName("Project diagnostics")
+                }
+            }
             BarButton(ChromeIcons.Gear, stringResource(R.string.topbar_project_settings), cell.enterFade().tutorialTarget("gear")) { act { settingsOpen = true } }
             val exportPress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             if (place == BarPlace.Project) Box(Modifier.width(52.dp).fillMaxHeight().enterFade().tutorialTarget("export").tutorialGuard().clickable(exportPress, null) { act { state.playing = false; state.exportOpen = true } }, contentAlignment = Alignment.Center) {
@@ -163,6 +175,7 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
         }
         Presence(layer != null && !inPanel && layerMenuOpen) { LayerMenu(state) { layerMenuOpen = false } }
         Presence(settingsOpen) { ProjectSettingsPopup(state) { settingsOpen = false } }
+        Presence(diagnosticsOpen) { TgsDiagnosticsDialog(state.project) { diagnosticsOpen = false } }
     }
 }
 

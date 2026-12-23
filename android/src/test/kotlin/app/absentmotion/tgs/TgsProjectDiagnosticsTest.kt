@@ -1,0 +1,36 @@
+package app.absentmotion.tgs
+
+import app.absentmotion.model.Scene
+import app.absentmotion.ui.editor.TgsProjectDiagnostics
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TgsProjectDiagnosticsTest {
+    @Test
+    fun reportIncludesProjectLayersTransformsTextAndBlendAttributes() {
+        val scene = Scene.parse(
+            """<scene title="diagnostic-test" width="512" height="512" fps="60" totalTime="3000">
+                <shape id="11" label="masked-shape" startTime="0" endTime="3000" blending="mask">
+                    <transform>
+                        <location value="256,256,0"/>
+                        <pivot value="12,18,0"/>
+                        <scale value="1,1"/>
+                        <opacity value="0.5"/>
+                    </transform>
+                    <path d="M0 0 L10 10"/>
+                </shape>
+                <text id="12" label="sample-text" startTime="0" endTime="3000">
+                    <content text="Hello 🌍"/>
+                    <transform><location value="20,30,0"/></transform>
+                </text>
+            </scene>""",
+        )
+
+        val report = TgsProjectDiagnostics.create(scene)
+        assertTrue(report.json.contains("\"title\":\"diagnostic-test\""))
+        assertTrue(report.json.contains("\"pivot\":[12.0, 18.0, 0.0]"))
+        assertTrue(report.json.contains("\"blendMaskAttributes\":{\"blending\":\"mask\"}"))
+        assertTrue(report.text.contains("sample-text"))
+        assertTrue(report.text.contains("Text layers: 1"))
+    }
+}
