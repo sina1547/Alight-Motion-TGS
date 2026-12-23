@@ -156,3 +156,34 @@ A phase is not complete because it compiles or parses a file. Acceptance require
 - A green build is not proof of APK signing. Verify the release certificate, package ID, version metadata, ABI, and published APK independently.
 - Do not call the migration complete or publish an APK until native TGS acceptance tests and signed-release verification pass.
 - Treat release as the active app delivery line until the relationship between main and release has been deliberately reconciled. Do not merge or rewrite either branch merely to make their names match.
+
+
+## 11. Eight-stage delivery plan (single integrated release build)
+
+The eight stages below are one coordinated delivery, not eight independent releases. Stages 1–3 are the already-recorded architecture decision and repository registration. Stages 4–8 are the implementation work tracked by the delivery pull request.
+
+1. **Architecture registration:** retain this approved native-TGS product contract in the active `release` delivery line and mirror it to `main` without merging unrelated branch history. (Recorded by PRs #29 and #30.)
+2. **Release-line baseline and safety:** verify the active `release` head, open pull requests, latest successful signed build, version metadata, CI workflow and permanent signing verification before touching application code.
+3. **Single-editor boundary:** preserve the existing TGS Motion Home, Editor, Canvas, Timeline, Layer Panel, Properties and Export surfaces. No second editor page or parallel TGS Studio UI.
+4. **XML dependency audit and removal:** inventory XML-backed project/document processing across runtime code, import/export, scene model, interop, modules, dependencies, tests, resources, strings and workflows. Remove application-level XML processing only after native TGS parity tests cover each replaced path. Keep Android platform-required manifest/resource XML only.
+5. **Native TGS engine:** implement and connect a typed TGS document model, direct compressed TGS parser/serializer, native scene graph, transform/timing/animation evaluation, geometry, compositing and renderer. The editor must not route TGS through XML or an XML-shaped intermediate model.
+6. **Native authoring features:** implement editable multi-stop linear/radial gradients, real source-alpha-to-target Alpha Matte compositing, and Contour Exclude as a contour/geometry operation. Keep these separate from the removed general-purpose Effects system and from the layer blend mode named Exclude.
+7. **TGS-only UI and workflow:** adapt the existing Home, Editor and Export routes to native TGS documents; remove XML entry points and general-purpose Effects UI/catalog/packs/presets; replace unsuitable actions with TGS authoring tools. Preserve the existing editor surface and healthy unrelated UI.
+8. **Acceptance, packaging and delivery:** run parser/document/renderer/editor/export tests plus real-fixture import→render→edit→save→reopen→export checks (including `taqvim.tgs` and `mirage lamp`), Telegram profile validation, APK build, permanent-key signing, certificate fingerprint verification, package/version/ABI checks, and publish the installable APK.
+
+### One-build release gate
+
+- Do not trigger a release build for an intermediate documentation or partial implementation commit.
+- Complete the code, tests, versionName/versionCode bump, and workflow wiring in one reviewed delivery branch/PR.
+- Merge the completed delivery once into `release`; that single release push must run one consolidated GitHub Actions job containing source checks, all required unit/regression tests, native engine checks, APK build, permanent-key signing, signature/certificate verification, artifact upload and direct APK publication.
+- A successful compilation or green workflow alone is not delivery. The APK must exist, pass `apksigner verify`, match the configured permanent release certificate, and pass package/version/ABI checks.
+- Do not describe a stage as implemented until its code and acceptance tests exist. Do not remove old XML-backed code before the replacement path is proven by tests.
+- Increase `versionName` and `versionCode` exactly once for the integrated application release.
+
+### Baseline audit observations (release at 2026-12-23)
+
+- The current app entry point still imports `app.absentmotion.model.XmlNode`, `Scene`, and `ir.sina.tgsstudio.AbsentMotionTgsInterop`; the active TGS import path therefore still has XML-backed coupling.
+- The existing Gradle settings include the TGS Studio `document`, `parser`, `renderer`, `editor`, `export`, `tgsstudio-interop`, and `tgsstudio-app` modules. Their actual runtime dependency boundaries must be traced before removing or retaining them.
+- General-purpose Effects UI and assets are still present in the release tree, including `EffectRuler.kt`, effect catalog assets, and effect-focused tests.
+- The Android platform manifest/resource XML files are not project-format dependencies and must be retained where required by Android.
+- An earlier experimental branch named `feature/native-tgs-engine-no-xml` contains a native JSON/TGS API prototype, but it is not based on the current release line and must not be merged wholesale. Reuse only code that passes a fresh API, dependency, fidelity and test review.
