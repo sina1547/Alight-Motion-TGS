@@ -594,8 +594,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun importUris(uris: List<Uri>, classifyEffects: Boolean = true) {
-        // TGS files enter the native document editor directly. They must not be
-        // converted into the legacy XML project model on the import path.
         if (uris.size == 1 && isTgsUri(uris.single())) {
             startActivity(NativeTgsEditorActivity.intent(this, uris.single()))
             return
