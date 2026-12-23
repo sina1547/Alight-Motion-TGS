@@ -72,7 +72,7 @@ jobs:
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
           echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
       - name: Cache Gradle dependencies (verification)
-        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: |
             ~/.gradle/caches
@@ -154,7 +154,7 @@ jobs:
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
           echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
       - name: Cache Gradle dependencies (APK)
-        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: |
             ~/.gradle/caches
@@ -163,7 +163,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-jdk17-gradle-
       - name: Restore pinned Skia and GN build cache
-        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: |
             third_party/skia
