@@ -21,6 +21,11 @@ on:
       - release
       - feat/tgs-native-eight-stage-single-build-2026-12-23
       - fix/tgs-taqvim-regression-single-job-2026-12-23
+  pull_request:
+    branches:
+      - release
+    paths-ignore:
+      - '**.md'
 
 concurrency:
   group: tgs-motion-${{ github.workflow }}-${{ github.ref }}
