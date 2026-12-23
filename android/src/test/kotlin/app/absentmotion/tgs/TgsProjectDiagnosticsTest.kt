@@ -20,7 +20,7 @@ class TgsProjectDiagnosticsTest {
                     <path d="M0 0 L10 10"/>
                 </shape>
                 <text id="12" label="sample-text" startTime="0" endTime="3000">
-                    <content text="Hello 🌍"/>
+                    <content>Hello 🌍</content>
                     <transform><location value="20,30,0"/></transform>
                 </text>
             </scene>""",
@@ -32,5 +32,6 @@ class TgsProjectDiagnosticsTest {
         assertTrue(report.json.contains("\"blendMaskAttributes\":{\"blending\":\"mask\"}"))
         assertTrue(report.text.contains("sample-text"))
         assertTrue(report.text.contains("Text layers: 1"))
+        assertTrue(report.json.contains("\\"textCodePoints\\":8"))
     }
 }

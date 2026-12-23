@@ -24,6 +24,10 @@ import androidx.compose.ui.unit.dp
 import app.absentmotion.model.Layer
 import app.absentmotion.model.Scene
 import app.absentmotion.model.XmlNode
+import app.absentmotion.model.content
+import app.absentmotion.model.font
+import app.absentmotion.model.textSize
+import app.absentmotion.model.wrapWidth
 
 internal data class TgsDiagnosticReport(val json: String, val text: String)
 
@@ -85,13 +89,15 @@ internal object TgsProjectDiagnostics {
 
                 val label = layer.label
                 val isText = layer.kind == "text"
+                val textContent = if (isText) layer.content else ""
                 if (isText) {
                     textLayers++
-                    val count = label.codePointCount(0, label.length)
+                    val count = textContent.codePointCount(0, textContent.length)
                     textCodePoints += count
-                    val replacements = label.count { it == '\uFFFD' }
+                    val replacements = textContent.count { it == '\uFFFD' }
                     replacementCharacters += replacements
                     if (replacements > 0) issues += "Text layer ${layer.id} contains $replacements replacement character(s) (U+FFFD)"
+                    if (textContent.isBlank()) issues += "Text layer ${layer.id} has empty content"
                 }
 
                 val rawBlend = layer.node.attrs.filterKeys {
@@ -113,7 +119,6 @@ internal object TgsProjectDiagnostics {
                 val pathLabel = "$path/${layer.label.ifBlank { layer.kind }}#${layer.id}"
                 val transform = layer.node.child("transform")
                 val rawTransform = transform?.children.orEmpty().associate { it.name to (it["value"] ?: it.toXml()) }.toSortedMap()
-                val textContent = if (isText) label else ""
                 layerJson += buildString {
                     append("{")
                     append("\"id\":").append(layer.id).append(',')
@@ -143,7 +148,7 @@ internal object TgsProjectDiagnostics {
                     append("\"rawLayerXml\":").append(quote(layer.node.toXml()))
                     append("}")
                 }
-                lines += "$pathLabel | kind=${layer.kind} | pos=${vector(layer.location)} | pivot=${vector(layer.pivot)} | scale=${vector(layer.scale)} | opacity=${number(opacity)} | blend=$rawBlend | effects=$effects | keyframes=$keyframes"
+                lines += "$pathLabel | kind=${layer.kind} | pos=${vector(layer.location)} | pivot=${vector(layer.pivot)} | scale=${vector(layer.scale)} | opacity=${number(opacity)} | blend=$rawBlend | textChars=${if (isText) textContent.codePointCount(0, textContent.length) else 0} | effects=$effects | keyframes=$keyframes"
 
                 layer.nested?.let { nested ->
                     nestedScenes++

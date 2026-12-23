@@ -141,7 +141,6 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
         }
         if (layer == null) {
             ToolBadges()
-            if (place == BarPlace.Project) {
                 Box(
                     Modifier.width(42.dp).fillMaxHeight()
                         .buttonLabel("Project diagnostics")
@@ -151,7 +150,6 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
                     Text("DIAG", color = Am.OnDark, fontSize = 9.sp, maxLines = 1)
                     HoldName("Project diagnostics")
                 }
-            }
             BarButton(ChromeIcons.Gear, stringResource(R.string.topbar_project_settings), cell.enterFade().tutorialTarget("gear")) { act { settingsOpen = true } }
             val exportPress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             if (place == BarPlace.Project) Box(Modifier.width(52.dp).fillMaxHeight().enterFade().tutorialTarget("export").tutorialGuard().clickable(exportPress, null) { act { state.playing = false; state.exportOpen = true } }, contentAlignment = Alignment.Center) {
