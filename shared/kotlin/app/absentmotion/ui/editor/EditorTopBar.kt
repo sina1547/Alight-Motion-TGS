@@ -141,15 +141,6 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
         }
         if (layer == null) {
             ToolBadges()
-                Box(
-                    Modifier.width(42.dp).fillMaxHeight()
-                        .buttonLabel("Project diagnostics")
-                        .clickable { act { diagnosticsOpen = true } },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("DIAG", color = Am.OnDark, fontSize = 9.sp, maxLines = 1)
-                    HoldName("Project diagnostics")
-                }
             BarButton(ChromeIcons.Gear, stringResource(R.string.topbar_project_settings), cell.enterFade().tutorialTarget("gear")) { act { settingsOpen = true } }
             val exportPress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             if (place == BarPlace.Project) Box(Modifier.width(52.dp).fillMaxHeight().enterFade().tutorialTarget("export").tutorialGuard().clickable(exportPress, null) { act { state.playing = false; state.exportOpen = true } }, contentAlignment = Alignment.Center) {
@@ -170,6 +161,15 @@ fun EditorTopBar(state: EditorState, onExit: () -> Unit, modifier: Modifier = Mo
             BarButton(ChromeIcons.Trash, stringResource(R.string.topbar_delete_layer), cell.enterFade()) { act { state.deleteSelected() } }
             Spacer(Modifier.width(6.dp))
             BarButton(ChromeIcons.More, stringResource(R.string.topbar_layer_menu), cell.enterFade()) { act { layerMenuOpen = true } }
+        }
+        Box(
+            Modifier.width(42.dp).fillMaxHeight()
+                .buttonLabel("Project diagnostics")
+                .clickable { act { diagnosticsOpen = true } },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("DIAG", color = Am.OnDark, fontSize = 9.sp, maxLines = 1)
+            HoldName("Project diagnostics")
         }
         Presence(layer != null && !inPanel && layerMenuOpen) { LayerMenu(state) { layerMenuOpen = false } }
         Presence(settingsOpen) { ProjectSettingsPopup(state) { settingsOpen = false } }
