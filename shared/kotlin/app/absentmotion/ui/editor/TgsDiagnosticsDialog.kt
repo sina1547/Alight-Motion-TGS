@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -258,12 +257,10 @@ internal fun TgsDiagnosticsDialog(scene: Scene, onDismiss: () -> Unit) {
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
                 Text("Read-only diagnostics for the current project. Copy or export the report to share it for debugging.")
-                SelectionContainer {
-                    Text(
-                        report.text,
-                        Modifier.padding(top = 12.dp).verticalScroll(rememberScrollState()),
-                    )
-                }
+                Text(
+                    report.text,
+                    Modifier.padding(top = 12.dp).verticalScroll(rememberScrollState()),
+                )
             }
         },
         confirmButton = {

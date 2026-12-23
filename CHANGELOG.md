@@ -1,3 +1,8 @@
+## [5.5.44] - 2026-12-23
+
+### Added
+- Adds the read-only TGS Project Inspector with copyable TXT/JSON reports and file export.
+
 ## [5.5.42] - 2026-12-22
 
 ### Fixed
