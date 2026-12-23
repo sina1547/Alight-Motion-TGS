@@ -9,6 +9,7 @@ val syncTgsStudioInteropSources = tasks.register<Sync>("syncTgsStudioInteropSour
             "ir/sina/tgsstudio/AlightMotionXmlExporter.kt",
             "ir/sina/tgsstudio/AnimationKeyframeWindow.kt",
             "ir/sina/tgsstudio/AbsentMotionTgsInterop.kt",
+            "ir/sina/tgsstudio/ui/LottieFrameRenderer.kt",
         )
     }
     into(layout.buildDirectory.dir("generated/tgsstudio-interop/kotlin"))
@@ -46,4 +47,5 @@ dependencies {
     api(project(":renderer"))
     api(project(":editor"))
     api(project(":export"))
+    implementation("com.airbnb.android:lottie:6.6.7")
 }
