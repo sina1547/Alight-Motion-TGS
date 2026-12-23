@@ -37,6 +37,11 @@ internal object TgsProjectDiagnostics {
         val issues = ArrayList<String>()
         val seenIds = HashSet<String>()
         var layerCount = 0
+        var rootLayerCount = 0
+        var nestedLayerCount = 0
+        var maxDepth = 0
+        var rawNodeCount = 0
+        var mediaCount = 0
         var textLayers = 0
         var textCodePoints = 0
         var replacementCharacters = 0
@@ -45,6 +50,10 @@ internal object TgsProjectDiagnostics {
         var maskCandidates = 0
         var excludeCandidates = 0
         var shapeNodes = 0
+        var gradientNodes = 0
+        var fillNodes = 0
+        var strokeNodes = 0
+        val nodeInventory = sortedMapOf<String, Int>()
         var nestedScenes = 0
         var invalidOpacity = 0
 
@@ -72,13 +81,24 @@ internal object TgsProjectDiagnostics {
         fun vector(values: FloatArray): String = values.joinToString(prefix = "[", postfix = "]") { number(it) }
 
         fun walk(current: Scene, path: String, depth: Int) {
+            maxDepth = maxOf(maxDepth, depth)
+            mediaCount += current.media.size
             for (layer in current.layers) {
                 layerCount++
+                if (depth == 0) rootLayerCount++ else nestedLayerCount++
                 val idKey = "$path:${layer.id}"
                 if (layer.id == 0L) issues += "Layer with missing/invalid ID at $path: ${layer.label.ifBlank { layer.kind }}"
                 else if (!seenIds.add(idKey)) issues += "Duplicate layer ID ${layer.id} in $path"
 
                 val rawNodes = descendants(layer.node).toList()
+                rawNodeCount += rawNodes.size
+                rawNodes.forEach { nodeInventory[it.name] = (nodeInventory[it.name] ?: 0) + 1 }
+                val gradients = rawNodes.count { it.name.contains("gradient", ignoreCase = true) }
+                val fills = rawNodes.count { it.name == "fill" }
+                val strokes = rawNodes.count { it.name == "stroke" }
+                gradientNodes += gradients
+                fillNodes += fills
+                strokeNodes += strokes
                 val effects = rawNodes.count { it.name == "effect" }
                 val keyframes = rawNodes.count { it.name == "kf" }
                 val paths = rawNodes.count { it.name in setOf("path", "shape", "rect", "ellipse", "fill", "stroke", "gradient", "trim", "merge") }
@@ -115,7 +135,30 @@ internal object TgsProjectDiagnostics {
                     issues += "Layer ${layer.id} has opacity outside 0..1: ${number(opacity)}"
                 }
 
-                val pathLabel = "$path/${layer.label.ifBlank { layer.kind }}#${layer.id}"
+                val pathLabel = path + "/" + layer.label.ifBlank { layer.kind } + "#" + layer.id
+                if (layer.startTime < 0 || layer.endTime > current.totalTime) {
+                    issues += "Layer " + layer.id + " timing " + layer.startTime + ".." + layer.endTime + " ms exceeds its scene timeline 0.." + current.totalTime + " ms at " + path
+                }
+                val sampleTimes = listOf(0, current.totalTime / 2, current.totalTime).distinct()
+                val samples = sampleTimes.map { timeMs ->
+                    val sampled = layer.at(timeMs, current.fps)
+                    Triple(timeMs, current.frameAt(timeMs), sampled)
+                }
+                val keyframeTimesMs = layer.keyframeTimes()
+                val outOfRangeKeys = keyframeTimesMs.filter { it < layer.startTime || it > layer.endTime }
+                if (outOfRangeKeys.isNotEmpty()) issues += "Layer " + layer.id + " has keyframes outside its layer range: " + outOfRangeKeys.joinToString()
+                val sampleJson = samples.joinToString(",") { sample ->
+                    val timeMs = sample.first
+                    val frame = sample.second
+                    val sampled = sample.third
+                    "{\"timeMs\":" + timeMs + ",\"frame\":" + frame +
+                        ",\"active\":" + sampled.activeAt(timeMs) +
+                        ",\"position\":" + vector(sampled.location) +
+                        ",\"pivot\":" + vector(sampled.pivot) +
+                        ",\"scale\":" + vector(sampled.scale) +
+                        ",\"rotationDegrees\":" + number(sampled.rotation) +
+                        ",\"opacity\":" + number(sampled.opacity) + "}"
+                }
                 val transform = layer.node.child("transform")
                 val rawTransform = transform?.children.orEmpty().associate { it.name to (it["value"] ?: it.toXml()) }.toSortedMap()
                 layerJson += buildString {
@@ -141,13 +184,19 @@ internal object TgsProjectDiagnostics {
                     append("\"effectCount\":").append(effects).append(',')
                     append("\"keyframeCount\":").append(keyframes).append(',')
                     append("\"geometryNodeCount\":").append(paths).append(',')
+                    append("\"keyframeTimesMs\":[").append(keyframeTimesMs.joinToString(",")).append("],")
+                    append("\"outOfRangeKeyframeTimesMs\":[").append(outOfRangeKeys.joinToString(",")).append("],")
+                    append("\"sampledValues\":[").append(sampleJson).append("],")
+                    append("\"gradientNodeCount\":").append(gradients).append(',')
+                    append("\"fillNodeCount\":").append(fills).append(',')
+                    append("\"strokeNodeCount\":").append(strokes).append(',')
                     append("\"transformRaw\":{")
                     append(rawTransform.entries.joinToString(",") { quote(it.key) + ":" + quote(it.value) })
                     append("},")
                     append("\"rawLayerXml\":").append(quote(layer.node.toXml()))
                     append("}")
                 }
-                lines += "$pathLabel | kind=${layer.kind} | pos=${vector(layer.location)} | pivot=${vector(layer.pivot)} | scale=${vector(layer.scale)} | opacity=${number(opacity)} | blend=$rawBlend | textChars=${if (isText) textContent.codePointCount(0, textContent.length) else 0} | effects=$effects | keyframes=$keyframes"
+                lines += pathLabel + " | kind=" + layer.kind + " | time=" + layer.startTime + ".." + layer.endTime + "ms | pos=" + vector(layer.location) + " | pivot=" + vector(layer.pivot) + " | scale=" + vector(layer.scale) + " | opacity=" + number(opacity) + " | blend=" + rawBlend + " | textChars=" + (if (isText) textContent.codePointCount(0, textContent.length) else 0) + " | effects=" + effects + " | keyframes=" + keyframes + " | keyTimes=" + keyframeTimesMs.joinToString()
 
                 layer.nested?.let { nested ->
                     nestedScenes++
@@ -176,18 +225,27 @@ internal object TgsProjectDiagnostics {
             append("},\n")
             append("  \"summary\":{")
             append("\"layers\":").append(layerCount).append(',')
+            append("\"rootLayers\":").append(rootLayerCount).append(',')
+            append("\"nestedLayers\":").append(nestedLayerCount).append(',')
+            append("\"maxNestingDepth\":").append(maxDepth).append(',')
+            append("\"rawXmlNodes\":").append(rawNodeCount).append(',')
+            append("\"mediaDeclarations\":").append(mediaCount).append(',')
             append("\"textLayers\":").append(textLayers).append(',')
             append("\"textCodePoints\":").append(textCodePoints).append(',')
             append("\"replacementCharacters\":").append(replacementCharacters).append(',')
             append("\"effects\":").append(effectCount).append(',')
             append("\"keyframes\":").append(keyframeCount).append(',')
             append("\"geometryNodes\":").append(shapeNodes).append(',')
+            append("\"gradientNodes\":").append(gradientNodes).append(',')
+            append("\"fillNodes\":").append(fillNodes).append(',')
+            append("\"strokeNodes\":").append(strokeNodes).append(',')
             append("\"maskCandidates\":").append(maskCandidates).append(',')
             append("\"excludeCandidates\":").append(excludeCandidates).append(',')
             append("\"nestedScenes\":").append(nestedScenes).append(',')
             append("\"opacityOutOfRange\":").append(invalidOpacity)
             append("},\n")
-            append("  \"renderInspection\":\"Not sampled: this report inspects the live project model and raw layer XML; it does not claim pixel-level Canvas validation.\",\n")
+            append("  \"nodeInventory\":{").append(nodeInventory.entries.joinToString(",") { quote(it.key) + ":" + it.value }).append("},\n")
+            append("  \"renderInspection\":\"Model values are sampled at scene start, midpoint and end. Pixel-level Canvas output, GPU compositing and glyph rasterization are not measured.\",\n")
             append("  \"issues\":[").append(issues.joinToString(",") { quote(it) }).append("],\n")
             append("  \"layers\":[\n")
             append(layerJson.joinToString(",\n") { "    $it" })
@@ -201,9 +259,13 @@ internal object TgsProjectDiagnostics {
             appendLine("FPS: ${scene.fps} | Duration: ${scene.totalTime} ms | Last frame: ${scene.lastFrame}")
             appendLine()
             appendLine("SUMMARY")
-            appendLine("Layers: $layerCount | Text layers: $textLayers | Text code points: $textCodePoints")
+            appendLine("Layers: " + layerCount + " (root: " + rootLayerCount + ", nested: " + nestedLayerCount + ") | max nesting depth: " + maxDepth)
+            appendLine("Raw XML nodes: " + rawNodeCount + " | Media declarations: " + mediaCount)
+            appendLine("Text layers: " + textLayers + " | Text code points: " + textCodePoints)
             appendLine("Replacement characters (U+FFFD): $replacementCharacters")
-            appendLine("Effects: $effectCount | Keyframes: $keyframeCount | Geometry nodes: $shapeNodes")
+            appendLine("Effects: " + effectCount + " | Keyframes: " + keyframeCount + " | Geometry nodes: " + shapeNodes)
+            appendLine("Fill nodes: " + fillNodes + " | Stroke nodes: " + strokeNodes + " | Gradient nodes: " + gradientNodes)
+            appendLine("XML node inventory: " + nodeInventory.entries.joinToString { it.key + "=" + it.value })
             appendLine("Mask candidates: $maskCandidates | Exclude candidates: $excludeCandidates | Nested scenes: $nestedScenes")
             appendLine("Opacity values outside 0..1: $invalidOpacity")
             appendLine()
@@ -211,11 +273,14 @@ internal object TgsProjectDiagnostics {
             if (issues.isEmpty()) appendLine("No structural warnings detected by the model-level checks.")
             else issues.forEach { appendLine("- $it") }
             appendLine()
-            appendLine("LAYER TRANSFORMS")
+            appendLine("LAYER TRANSFORMS AND TIMING")
             lines.forEach { appendLine(it) }
             appendLine()
+            appendLine("FRAME SAMPLES")
+            appendLine("JSON includes model-evaluated position, pivot, scale, rotation and opacity at scene start, midpoint and end. Nested scenes use their local timeline.")
+            appendLine()
             appendLine("LIMITATION")
-            appendLine("This report captures the current imported project model and raw layer XML. Pixel-level renderer output, actual glyph rasterization, and GPU compositing are not measured.")
+            appendLine("This report captures the imported project model, per-layer keyframe times, and sampled model values. It does not yet compare against the original TGS source document and does not measure pixel-level renderer output, glyph rasterization, or GPU compositing.")
         }
         return TgsDiagnosticReport(json, text)
     }

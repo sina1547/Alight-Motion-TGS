@@ -33,5 +33,9 @@ class TgsProjectDiagnosticsTest {
         assertTrue(report.text.contains("sample-text"))
         assertTrue(report.text.contains("Text layers: 1"))
         assertTrue(report.json.contains("\"textCodePoints\":7"))
+        assertTrue(report.json.contains("\"rootLayers\":2"))
+        assertTrue(report.json.contains("\"sampledValues\":["))
+        assertTrue(report.json.contains("\"keyframeTimesMs\":["))
+        assertTrue(report.text.contains("FRAME SAMPLES"))
     }
 }

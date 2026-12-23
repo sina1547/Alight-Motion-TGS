@@ -1,3 +1,9 @@
+## [5.5.45] - 2026-12-23
+
+### Added
+- Expands Project Diagnostics with root/nested layer counts, nesting depth, XML node inventory, media/paint/gradient counts, per-layer keyframe times, timing-range warnings, and model-evaluated transform/opacity samples at start, midpoint, and end.
+- Keeps diagnostics read-only and explicitly distinguishes model sampling from pixel-level renderer validation and original-source comparison.
+
 ## [5.5.44] - 2026-12-23
 
 ### Added
