@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -27,6 +28,7 @@ import app.absentmotion.model.content
 import app.absentmotion.model.font
 import app.absentmotion.model.textSize
 import app.absentmotion.model.wrapWidth
+import app.absentmotion.tgs.TgsCodec
 
 internal data class TgsDiagnosticReport(val json: String, val text: String)
 
@@ -290,7 +292,22 @@ internal object TgsProjectDiagnostics {
 internal fun TgsDiagnosticsDialog(scene: Scene, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val report = remember(scene.node) { TgsProjectDiagnostics.create(scene) }
+    val baseReport = remember(scene.node) { TgsProjectDiagnostics.create(scene) }
+    val comparisonState = remember(scene.node) { mutableStateOf<TgsDiagnosticReport?>(null) }
+    val report = comparisonState.value ?: baseReport
+    val sourceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                val input = context.contentResolver.openInputStream(uri) ?: error("Cannot open selected TGS file")
+                input.use { TgsCodec.read(it) }
+            }.onSuccess { source ->
+                comparisonState.value = TgsSourceComparison.create(scene, source)
+                Toast.makeText(context, "Source comparison complete", Toast.LENGTH_SHORT).show()
+            }.onFailure { error ->
+                Toast.makeText(context, "TGS comparison failed: ${error.message}", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     val jsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
             runCatching {
@@ -321,7 +338,15 @@ internal fun TgsDiagnosticsDialog(scene: Scene, onDismiss: () -> Unit) {
         title = { Text("TGS Project Inspector") },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
-                Text("Read-only diagnostics for the current project. Copy or export the report to share it for debugging.")
+                Text("Read-only diagnostics for the current project. Select the original TGS to compare source layers with the imported project model.")
+                Row {
+                    TextButton(onClick = { sourceLauncher.launch(arrayOf("application/gzip", "application/json", "application/octet-stream", "*/*")) }) {
+                        Text(if (comparisonState.value == null) "Compare original TGS" else "Choose another TGS")
+                    }
+                    if (comparisonState.value != null) {
+                        TextButton(onClick = { comparisonState.value = null }) { Text("Clear comparison") }
+                    }
+                }
                 Text(
                     report.text,
                     Modifier.padding(top = 12.dp).verticalScroll(rememberScrollState()),

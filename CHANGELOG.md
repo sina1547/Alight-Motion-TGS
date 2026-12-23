@@ -1,3 +1,11 @@
+## [5.5.46] - 2026-12-23
+
+### Added
+- Adds source TGS comparison to Project Diagnostics: select the original `.tgs`/Lottie JSON and compare source layers against imported native layers by ID, name, or fallback index.
+- Reports unmatched/missing layers and model-level differences in position, pivot, scale, rotation, opacity, and layer timing; includes comparison details in copyable/exportable TXT and JSON reports.
+- Adds regression tests for transform, opacity, timing, and missing-layer comparisons.
+- Explicitly documents that this comparison does not yet verify animated curve equivalence, parent-composed world transforms, geometry/effects, or final pixel rendering.
+
 ## [5.5.45] - 2026-12-23
 
 ### Added

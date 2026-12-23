@@ -1,0 +1,1 @@
+Adds original TGS source comparison to Diagnostics, including layer matching and model-level transform, opacity, and timing difference reports.
