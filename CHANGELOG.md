@@ -1,3 +1,8 @@
+## [5.5.49] - 2026-12-23
+
+### Improved
+- Speeds up CI builds by reusing compatible Gradle dependencies and the pinned Skia/GN build output without skipping compilation, tests, or release-signature verification.
+
 ## [5.5.47] - 2026-12-23
 
 ### Fixed
