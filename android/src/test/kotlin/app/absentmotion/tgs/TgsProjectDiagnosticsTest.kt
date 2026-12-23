@@ -32,6 +32,6 @@ class TgsProjectDiagnosticsTest {
         assertTrue(report.json.contains("\"blendMaskAttributes\":{\"blending\":\"mask\"}"))
         assertTrue(report.text.contains("sample-text"))
         assertTrue(report.text.contains("Text layers: 1"))
-        assertTrue(report.json.contains("\\"textCodePoints\\":8"))
+        assertTrue(report.json.contains("\"textCodePoints\":8"))
     }
 }

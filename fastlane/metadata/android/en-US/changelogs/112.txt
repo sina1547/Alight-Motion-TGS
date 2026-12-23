@@ -1,1 +1,0 @@
-TGS Project Inspector: read-only report with copy and TXT/JSON export.
