@@ -71,6 +71,15 @@ jobs:
         run: |
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
           echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
+      - name: Cache Gradle dependencies (verification)
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-jdk17-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}-verify
+          restore-keys: |
+            ${{ runner.os }}-jdk17-gradle-
       - name: Run static checks, compilation and unit tests
         run: sh tools/check.sh --quick
       - name: Run TGS Studio module unit tests
@@ -144,8 +153,29 @@ jobs:
         run: |
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
           echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
+      - name: Cache Gradle dependencies (APK)
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-jdk17-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}-apk
+          restore-keys: |
+            ${{ runner.os }}-jdk17-gradle-
+      - name: Restore pinned Skia and GN build cache
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9
+        with:
+          path: |
+            third_party/skia
+            third_party/gn-src
+          key: ${{ runner.os }}-skia-arm64-95ee33d7ec7791ab9c071675710a14fe6408ae4f-ndk30-${{ hashFiles('tools/build_skia.sh', 'tools/build_gn.sh', 'tools/skia_sync.py', 'tools/skia-args.gn', 'tools/skia-patches/*.patch') }}
       - name: Build Skia for ARM64
-        run: tools/build_skia.sh
+        id: skia_build
+        run: |
+          START_TIME="$(date +%s)"
+          tools/build_skia.sh
+          ELAPSED="$(( $(date +%s) - START_TIME ))"
+          echo "Skia ARM64 build: ${ELAPSED}s" >> "$GITHUB_STEP_SUMMARY"
       - name: Build installable debug APK
         run: ./gradlew :app:assembleFossDebug --no-daemon
       - name: Verify debug test APK signature
