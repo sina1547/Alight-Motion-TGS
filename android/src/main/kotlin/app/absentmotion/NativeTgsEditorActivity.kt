@@ -79,8 +79,7 @@ class NativeTgsEditorActivity : ComponentActivity() {
                         val sharedUri = if (Build.VERSION.SDK_INT >= 33) {
                             intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
                         } else {
-                            @Suppress("DEPRECATION")
-                            intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                            intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
                         }
                         val uri = intent.data ?: sharedUri ?: error("No TGS document was supplied.")
                         val bytes = contentResolver.openInputStream(uri)?.use { input ->
