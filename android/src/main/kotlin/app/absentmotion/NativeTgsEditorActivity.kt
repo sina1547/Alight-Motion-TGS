@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
@@ -49,10 +50,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 
-/**
- * Native TGS editing entry point. Imported .tgs bytes remain a native TGS document:
- * no intermediate XML project is created or parsed.
- */
 class NativeTgsEditorActivity : ComponentActivity() {
     private val nativeStore by lazy { NativeTgsProjectStore(File(filesDir, "native-tgs-projects")) }
     private var session by mutableStateOf<NativeTgsSession?>(null)
@@ -79,8 +76,13 @@ class NativeTgsEditorActivity : ComponentActivity() {
                     if (id != null) {
                         nativeStore.load(id) ?: error("The saved native TGS document is missing.")
                     } else {
-                        val uri = intent.data ?: intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-                            ?: error("No TGS document was supplied.")
+                        val sharedUri = if (Build.VERSION.SDK_INT >= 33) {
+                            intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                        }
+                        val uri = intent.data ?: sharedUri ?: error("No TGS document was supplied.")
                         val bytes = contentResolver.openInputStream(uri)?.use { input ->
                             val output = ByteArrayOutputStream()
                             val buffer = ByteArray(16 * 1024)
