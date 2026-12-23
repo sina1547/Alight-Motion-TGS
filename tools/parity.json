@@ -1949,6 +1949,10 @@
       "desktop": null,
       "feature": "home.crash_logs",
       "reason": "Android keeps no ANR trace on some phones, so a watchdog saves where the screen was stuck for the next ANR entry; computers have no ANR reports"
+    },
+    "app/absentmotion/NativeTgsEditorActivity.kt": {
+      "desktop": null,
+      "reason": "Native TGS document editor is an Android-only Activity; desktop TGS editing is not implemented in this screen."
     }
   }
 }
