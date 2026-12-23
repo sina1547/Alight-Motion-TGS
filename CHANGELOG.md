@@ -1,3 +1,9 @@
+## [5.5.50] - 2026-12-23
+
+### Fixed
+- Preserve source contours when unsupported Boolean merge-path operations cannot be represented losslessly, and report the fidelity limitation instead of aborting the containing layer.
+- Consolidate TGS regression checks, engine tests, APK build, permanent-key signing, signature verification, and release publication into one Actions job.
+
 ## [5.5.49] - 2026-12-23
 
 ### Improved

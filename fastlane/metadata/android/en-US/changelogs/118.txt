@@ -1,0 +1,1 @@
+TGS import: retain editable contours when an unsupported Boolean merge-path operation is encountered. Consolidate verification and signed release build into one CI job.

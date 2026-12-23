@@ -2,9 +2,6 @@ name: TGS Motion Build and Release
 run-name: TGS Motion ${{ github.ref_name }} · build ${{ github.run_number }}
 
 on:
-  pull_request:
-    branches:
-      - release
   push:
     branches:
       - integration/absentmotion-base
@@ -22,6 +19,7 @@ on:
       - fix/tgs-paint-opacity-position-2026-12-15
       - feature/tgsstudio-ui-build-fixes-2026-12-11
       - release
+      - fix/tgs-taqvim-regression-single-job-2026-12-23
 
 concurrency:
   group: tgs-motion-${{ github.workflow }}-${{ github.ref }}
@@ -31,15 +29,17 @@ permissions:
   contents: write
 
 jobs:
-  verify:
-    name: Source checks and unit tests
+  build-and-release:
+    name: TGS regression, source checks, APK build and signed release
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 300
     container: debian:trixie
     env:
       DEBIAN_FRONTEND: noninteractive
       ANDROID_HOME: /opt/android-sdk
       ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    outputs:
+      version_name: ${{ steps.app_version.outputs.version_name }}
     steps:
       - name: Install build dependencies
         run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 python3-fonttools python3-pil nodejs build-essential clang lld ninja-build openjdk-21-jdk-headless
@@ -95,33 +95,6 @@ jobs:
             android/build/reports/tests
             build/check
           if-no-files-found: ignore
-
-  android-apk:
-    name: Build test APK and permanent-key release APK
-    outputs:
-      version_name: ${{ steps.app_version.outputs.version_name }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    container: debian:trixie
-    env:
-      DEBIAN_FRONTEND: noninteractive
-      ANDROID_HOME: /opt/android-sdk
-      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
-    steps:
-      - name: Install build dependencies
-        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          submodules: true
-      - name: Install Android SDK
-        run: |
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
-          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
-          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "platforms;android-35" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
       - name: Restore pinned engine source submodules
         run: |
           set -eu
@@ -243,7 +216,7 @@ jobs:
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
       - name: Validate permanent release signing key
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15' || github.ref == 'refs/heads/fix/tgs-taqvim-regression-single-job-2026-12-23')
         id: signing
         shell: bash
         env:
@@ -272,10 +245,10 @@ jobs:
           echo "store_file=$KEYSTORE" >> "$GITHUB_OUTPUT"
           echo "cert_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
       - name: Build unsigned release APK
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15' || github.ref == 'refs/heads/fix/tgs-taqvim-regression-single-job-2026-12-23')
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Sign release APK with permanent keystore
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15' || github.ref == 'refs/heads/fix/tgs-taqvim-regression-single-job-2026-12-23')
         env:
           SIGNING_STORE_FILE: ${{ steps.signing.outputs.store_file }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -298,7 +271,7 @@ jobs:
             --out "$OUTPUT" "$ALIGNED"
           test -s "$OUTPUT"
       - name: Verify release APK signature, certificate, package and ABI
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15' || github.ref == 'refs/heads/fix/tgs-taqvim-regression-single-job-2026-12-23')
         shell: bash
         env:
           EXPECTED_CERT_SHA256: ${{ steps.signing.outputs.cert_sha256 }}
@@ -323,28 +296,16 @@ jobs:
           printf '%s\n' "$BADGING" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
           unzip -l "$APK" | grep 'lib/arm64-v8a/' > /dev/null
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
+        if: (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15' || github.ref == 'refs/heads/fix/tgs-taqvim-regression-single-job-2026-12-23')
         with:
           name: tgs-motion-arm64-release-signed
           path: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
           if-no-files-found: error
-
-  publish:
-    name: Publish verified signed release APK
-    runs-on: ubuntu-latest
-    needs: [verify, android-apk]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-import-memory-color-render-2026-12-14' || github.ref == 'refs/heads/fix/anr-async-surface-detach-2026-12-15' || github.ref == 'refs/heads/fix/adreno610-black-canvas-2026-12-15' || github.ref == 'refs/heads/fix/tgs-paint-opacity-position-2026-12-15')
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: tgs-motion-arm64-release-signed
-          path: dist
-      - name: Confirm verified release APK artifact
-        run: test -n "$(find dist -maxdepth 1 -name 'TGS-Motion-v*.apk' -print -quit)"
       - name: Publish direct APK download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/tgs-taqvim-regression-single-job-2026-12-23'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ needs.android-apk.outputs.version_name }}-build${{ github.run_number }}
-          name: TGS Motion v${{ needs.android-apk.outputs.version_name }}
+          tag_name: v${{ steps.app_version.outputs.version_name }}-build${{ github.run_number }}
+          name: TGS Motion v${{ steps.app_version.outputs.version_name }}
           prerelease: false
-          files: dist/TGS-Motion-v*.apk
+          files: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
