@@ -1,3 +1,8 @@
+## [5.5.47] - 2026-12-23
+
+### Fixed
+- Removes a source comment that violated the repository's comment-free source check; retains the original TGS comparison implementation and tests.
+
 ## [5.5.46] - 2026-12-23
 
 ### Added

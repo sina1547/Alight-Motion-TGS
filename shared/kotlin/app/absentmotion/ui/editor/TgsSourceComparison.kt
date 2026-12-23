@@ -9,10 +9,6 @@ import app.absentmotion.tgs.json.JsonObj
 import app.absentmotion.tgs.json.JsonValue
 import kotlin.math.abs
 
-/**
- * Compares source Lottie/TGS layer metadata with the imported native scene model.
- * This is a structural/model comparison; it does not claim pixel-render equivalence.
- */
 internal object TgsSourceComparison {
     private data class SourceLayer(
         val index: Int,
