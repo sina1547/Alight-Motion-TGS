@@ -302,7 +302,7 @@ jobs:
           path: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
           if-no-files-found: error
       - name: Publish direct APK download
-        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/tgs-taqvim-regression-single-job-2026-12-23'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/fix/tgs-taqvim-regression-single-job-2026-12-23')
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.app_version.outputs.version_name }}-build${{ github.run_number }}
