@@ -16,7 +16,9 @@ import ir.sina.tgsstudio.parser.TgsCodec
 import ir.sina.tgsstudio.renderer.Scene
 import ir.sina.tgsstudio.renderer.SceneBuilder
 import ir.sina.tgsstudio.ui.LottieFrameRenderer
+import java.io.ByteArrayOutputStream
 import java.io.Closeable
+import java.io.InputStream
 
 object NativeTgsEngine {
     const val MAX_TGS_BYTES = 128 * 1024 * 1024
@@ -26,6 +28,28 @@ object NativeTgsEngine {
             "TGS file must be between 1 byte and 128 MB."
         }
         return NativeTgsSession(EditorSession(TgsCodec.read(bytes)))
+    }
+
+    /**
+     * Reads a TGS stream with a hard byte limit before handing it to the codec.
+     * The caller owns the stream and is responsible for closing it.
+     */
+    fun open(input: InputStream): NativeTgsSession {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0L
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            if (count == 0) continue
+            total += count
+            require(total <= MAX_TGS_BYTES) {
+                "TGS file exceeds the 128 MB native import limit."
+            }
+            output.write(buffer, 0, count)
+        }
+        require(total > 0L) { "TGS file is empty." }
+        return open(output.toByteArray())
     }
 
     fun parseJson(json: String): NativeTgsSession =
