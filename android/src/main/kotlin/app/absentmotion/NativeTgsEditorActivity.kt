@@ -81,9 +81,7 @@ class NativeTgsEditorActivity : ComponentActivity() {
                             intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
                         }
                         val uri = intent.data ?: sharedUri ?: error("No TGS document was supplied.")
-                        val opened = contentResolver.openInputStream(uri)?.use { input ->
-                            NativeTgsEngine.open(input)
-                        } ?: error("TGS document could not be read.")
+                        val opened = NativeTgsEngine.open(contentResolver, uri)
                         val newId = UUID.randomUUID().toString().replace("-", "")
                         nativeStore.save(newId, opened)
                         projectId = newId

@@ -2,6 +2,7 @@ package ir.sina.tgsstudio.interop
 
 import android.content.ContentResolver
 import android.graphics.Bitmap
+import android.net.Uri
 
 import ir.sina.tgsstudio.document.LottieDocument
 import ir.sina.tgsstudio.document.LayerRef
@@ -28,6 +29,13 @@ object NativeTgsEngine {
             "TGS file must be between 1 byte and 128 MB."
         }
         return NativeTgsSession(EditorSession(TgsCodec.read(bytes)))
+    }
+
+    /** Opens a TGS document directly from a content URI while keeping the size limit in one place. */
+    fun open(contentResolver: ContentResolver, uri: Uri): NativeTgsSession {
+        val input = contentResolver.openInputStream(uri)
+            ?: throw IllegalArgumentException("TGS document could not be opened.")
+        return input.use(::open)
     }
 
     fun open(input: InputStream): NativeTgsSession {
