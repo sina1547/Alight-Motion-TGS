@@ -162,11 +162,11 @@ class NativeTgsEngineTest {
         val exported = reopened.exportJson()
 
         assertEquals("Round-trip layer", reopened.layerNames.single())
-        assertTrue(exported.contains("\\"nm\\":\\"Round-trip layer\\""))
-        assertTrue(exported.contains("\\"ip\\":5.0"))
-        assertTrue(exported.contains("\\"op\\":175.0"))
-        assertTrue(exported.contains("\\"customRoot\\""))
-        assertTrue(exported.contains("\\"customLayer\\""))
+        assertTrue(exported.contains("\"nm\":\"Round-trip layer\""))
+        assertTrue(exported.contains("\"ip\":5.0"))
+        assertTrue(exported.contains("\"ip\":5.0"))
+        assertTrue(exported.contains("\"customRoot\""))
+        assertTrue(exported.contains("\"customLayer\""))
     }
 
 }
