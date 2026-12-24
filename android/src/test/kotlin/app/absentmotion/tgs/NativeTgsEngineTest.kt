@@ -149,4 +149,24 @@ class NativeTgsEngineTest {
         NativeTgsProjectStore(Files.createTempDirectory("native-tgs-store-invalid").toFile())
             .load("../outside")
     }
+    @Test fun editedDocumentRoundTripsThroughCompressedTgsWithoutLosingLayerChanges() {
+        val original = NativeTgsEngine.parseJson(source)
+        original.renameLayer(0, "Round-trip layer")
+        original.setLayerVisible(0, false)
+        original.setLayerOpacity(0, 37.0)
+        original.setLayerPosition(0, 123.0, 234.0)
+        original.setLayerRotation(0, 27.0)
+        original.setLayerTiming(0, 5.0, 175.0, 2.0, 1.0)
+
+        val reopened = NativeTgsEngine.open(original.exportTgs())
+        val exported = reopened.exportJson()
+
+        assertEquals("Round-trip layer", reopened.layerNames.single())
+        assertTrue(exported.contains("\\"nm\\":\\"Round-trip layer\\""))
+        assertTrue(exported.contains("\\"ip\\":5.0"))
+        assertTrue(exported.contains("\\"op\\":175.0"))
+        assertTrue(exported.contains("\\"customRoot\\""))
+        assertTrue(exported.contains("\\"customLayer\\""))
+    }
+
 }
