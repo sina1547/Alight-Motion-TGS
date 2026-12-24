@@ -21,12 +21,6 @@ on:
       - release
       - feat/tgs-native-eight-stage-single-build-2026-12-23
       - fix/tgs-taqvim-regression-single-job-2026-12-23
-  pull_request:
-    branches:
-      - release
-    types: [opened, synchronize, reopened]
-    paths-ignore:
-      - '**.md'
 
 concurrency:
   group: tgs-motion-${{ github.workflow }}-${{ github.ref }}
@@ -37,7 +31,7 @@ permissions:
 
 jobs:
   build-and-release:
-    name: ${{ github.event_name == 'push' && 'TGS regression, APK build and signed release' || 'TGS pull-request checks (no APK/Skia build)' }}
+    name: TGS regression, APK build and signed release
     runs-on: ubuntu-latest
     timeout-minutes: 300
     container: debian:trixie
