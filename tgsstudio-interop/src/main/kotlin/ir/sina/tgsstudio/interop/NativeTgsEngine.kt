@@ -31,7 +31,6 @@ object NativeTgsEngine {
         return NativeTgsSession(EditorSession(TgsCodec.read(bytes)))
     }
 
-    /** Opens a TGS document directly from a content URI while keeping the size limit in one place. */
     fun open(contentResolver: ContentResolver, uri: Uri): NativeTgsSession {
         val input = contentResolver.openInputStream(uri)
             ?: throw IllegalArgumentException("TGS document could not be opened.")
