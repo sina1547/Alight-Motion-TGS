@@ -30,10 +30,6 @@ object NativeTgsEngine {
         return NativeTgsSession(EditorSession(TgsCodec.read(bytes)))
     }
 
-    /**
-     * Reads a TGS stream with a hard byte limit before handing it to the codec.
-     * The caller owns the stream and is responsible for closing it.
-     */
     fun open(input: InputStream): NativeTgsSession {
         val output = ByteArrayOutputStream()
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
