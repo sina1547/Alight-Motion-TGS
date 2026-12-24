@@ -2,6 +2,7 @@ package app.absentmotion.tgs
 
 import ir.sina.tgsstudio.interop.NativeTgsEngine
 import ir.sina.tgsstudio.interop.NativeTgsProjectStore
+import java.io.ByteArrayInputStream
 import java.nio.file.Files
 import ir.sina.tgsstudio.parser.TgsCodec
 import org.junit.Assert.assertEquals
@@ -33,6 +34,22 @@ class NativeTgsEngineTest {
         assertEquals(60.0, session.frameRate, 0.0)
         assertTrue(session.exportJson().contains("\"customRoot\""))
         assertTrue(session.exportJson().contains("\"customLayer\""))
+    }
+
+    @Test fun streamingTgsOpenPreservesDocumentWithoutCallerBuffering() {
+        val original = NativeTgsEngine.parseJson(source)
+        val stream = ByteArrayInputStream(original.exportTgs())
+        val reopened = NativeTgsEngine.open(stream)
+
+        assertEquals(512, reopened.width)
+        assertEquals(512, reopened.height)
+        assertEquals(180.0, reopened.durationFrames, 0.0)
+        assertEquals(3.0, reopened.durationSeconds, 0.0)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun streamingTgsOpenRejectsEmptyInput() {
+        NativeTgsEngine.open(ByteArrayInputStream(byteArrayOf()))
     }
 
     @Test fun directTgsRoundTripDoesNotUseProjectXml() {
