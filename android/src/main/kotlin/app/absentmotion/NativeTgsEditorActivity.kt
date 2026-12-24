@@ -46,7 +46,6 @@ import ir.sina.tgsstudio.interop.NativeTgsSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 
@@ -82,20 +81,9 @@ class NativeTgsEditorActivity : ComponentActivity() {
                             intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
                         }
                         val uri = intent.data ?: sharedUri ?: error("No TGS document was supplied.")
-                        val bytes = contentResolver.openInputStream(uri)?.use { input ->
-                            val output = ByteArrayOutputStream()
-                            val buffer = ByteArray(16 * 1024)
-                            var total = 0L
-                            while (true) {
-                                val count = input.read(buffer)
-                                if (count < 0) break
-                                total += count
-                                require(total <= NativeTgsEngine.MAX_TGS_BYTES) { "TGS document exceeds the native import limit." }
-                                output.write(buffer, 0, count)
-                            }
-                            output.toByteArray()
+                        val opened = contentResolver.openInputStream(uri)?.use { input ->
+                            NativeTgsEngine.open(input)
                         } ?: error("TGS document could not be read.")
-                        val opened = NativeTgsEngine.open(bytes)
                         val newId = UUID.randomUUID().toString().replace("-", "")
                         nativeStore.save(newId, opened)
                         projectId = newId
