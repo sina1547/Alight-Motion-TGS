@@ -37,7 +37,7 @@ permissions:
 
 jobs:
   build-and-release:
-    name: TGS regression, source checks, APK build and signed release
+    name: ${{ github.event_name == 'push' && 'TGS regression, APK build and signed release' || 'TGS pull-request checks (no APK/Skia build)' }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     container: debian:trixie
@@ -103,6 +103,7 @@ jobs:
             build/check
           if-no-files-found: ignore
       - name: Restore pinned engine source submodules
+        if: github.event_name == 'push'
         run: |
           set -eu
           fetch_submodule() {
@@ -120,6 +121,7 @@ jobs:
           fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
           git -C third_party/ncnn submodule update --init --recursive
       - name: Install Java 17 toolchain
+        if: github.event_name == 'push'
         run: |
           set -eu
           curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
@@ -130,10 +132,12 @@ jobs:
           mkdir -p /opt/jdk17
           tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
       - name: Prepare Gradle
+        if: github.event_name == 'push'
         run: |
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
           echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
       - name: Cache Gradle dependencies (APK)
+        if: github.event_name == 'push'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: |
@@ -143,6 +147,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-jdk17-gradle-
       - name: Restore pinned Skia and GN build cache
+        if: github.event_name == 'push'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: |
@@ -150,6 +155,7 @@ jobs:
             third_party/gn-src
           key: ${{ runner.os }}-skia-arm64-95ee33d7ec7791ab9c071675710a14fe6408ae4f-ndk30-${{ hashFiles('tools/build_skia.sh', 'tools/build_gn.sh', 'tools/skia_sync.py', 'tools/skia-args.gn', 'tools/skia-patches/*.patch') }}
       - name: Build Skia for ARM64
+        if: github.event_name == 'push'
         id: skia_build
         run: |
           START_TIME="$(date +%s)"
@@ -157,8 +163,10 @@ jobs:
           ELAPSED="$(( $(date +%s) - START_TIME ))"
           echo "Skia ARM64 build: ${ELAPSED}s" >> "$GITHUB_STEP_SUMMARY"
       - name: Build installable debug APK
+        if: github.event_name == 'push'
         run: ./gradlew :app:assembleFossDebug --no-daemon
       - name: Verify debug test APK signature
+        if: github.event_name == 'push'
         run: |
           APK="$(find android/build/outputs/apk/foss/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
@@ -195,6 +203,7 @@ jobs:
           mv "$SIGNED" "$APK"
           echo "Test APK signed and verified with the permanent release certificate."
       - name: Verify APK version metadata
+        if: github.event_name == 'push'
         run: |
           VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
           VERSION_CODE="$(sed -n 's/^versionCode=//p' version.properties)"
@@ -202,6 +211,7 @@ jobs:
           test -n "$VERSION_NAME" && test -n "$VERSION_CODE" && test -n "$APK"
           "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
       - name: Rename debug test APK
+        if: github.event_name == 'push'
         run: |
           VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
           VERSION_CODE="$(sed -n 's/^versionCode=//p' version.properties)"
@@ -210,11 +220,13 @@ jobs:
           mv "$APK" "android/build/outputs/apk/foss/debug/TGS-Motion-DEBUG-v${VERSION_NAME}_${VERSION_CODE}.apk"
           test -s "android/build/outputs/apk/foss/debug/TGS-Motion-DEBUG-v${VERSION_NAME}_${VERSION_CODE}.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push'
         with:
           name: tgs-motion-arm64-debug-test
           path: android/build/outputs/apk/foss/debug/TGS-Motion-DEBUG-v*.apk
           if-no-files-found: error
       - name: Read APK release metadata
+        if: github.event_name == 'push'
         id: app_version
         run: |
           VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
