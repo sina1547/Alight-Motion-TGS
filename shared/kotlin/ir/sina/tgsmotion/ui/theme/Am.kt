@@ -481,7 +481,7 @@ data class Palette(
             PressHome = Color(0x12000000),
         )
 
-        val BuiltIn: List<Pair<String, Palette>> = listOf("TgsMotion" to TgsMotion, "Dark" to Dark, "Daylight" to Daylight, "LightGreen" to LightGreen)
+        val BuiltIn: List<Pair<String, Palette>> = listOf("TGS Motion" to TgsMotion, "Dark" to Dark, "Daylight" to Daylight, "LightGreen" to LightGreen)
 
         val BuiltInDevices: Map<String, Map<String, Map<String, Color>>> = mapOf(
             "LightGreen" to mapOf("tablet" to mapOf("Panel" to Color(0xFF202332), "PanelInset" to Color(0xFF262A3C))),

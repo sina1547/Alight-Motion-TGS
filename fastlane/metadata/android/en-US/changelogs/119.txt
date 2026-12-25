@@ -1,0 +1,1 @@
+Fix the TGS Motion palette identifier and align APK update filenames with published release assets.

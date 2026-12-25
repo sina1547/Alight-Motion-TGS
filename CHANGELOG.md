@@ -1,3 +1,9 @@
+## [5.5.51] - 2026-12-25
+
+### Fixed
+- Correct the TGS Motion palette identifier while preserving its display name.
+- Align release APK filenames with the updater and release asset naming contract.
+
 ## [5.5.50] - 2026-12-23
 
 ### Fixed
