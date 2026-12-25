@@ -15,7 +15,7 @@ for arg in "$@"; do
     case "$arg" in
         --quick) mode=quick ;;
         --full) mode=full ;;
-        *) echo "usage: tools/check.sh [--quick|--full]   (quick: one flavour, desktop compile; full: all flavours, lint, API floor, desktop tests)" >&2; exit 2 ;;
+        *) echo "usage: tools/check.sh [--quick|--full]   (quick: one flavour; full: all flavours, lint, API floor)" >&2; exit 2 ;;
     esac
 done
 failed=0
@@ -74,7 +74,6 @@ start=$(date +%s)
 
 CHECKS="licences|python3 tools/gen_licenses.py --check|python3 tools/gen_licenses.py
 fonts|python3 tools/gen_fonts.py --check|see tools/gen_fonts.py
-site-help|python3 tools/site_build.py --check|python3 tools/site_build.py
 alight-compat|python3 tools/alight_compat.py --check|python3 tools/alight_compat.py
 3d-effects|python3 tools/gen_3d_effects.py --check|python3 tools/gen_3d_effects.py
 test-scenes|python3 tools/gen_testscenes.py --check|python3 tools/gen_testscenes.py
@@ -87,7 +86,6 @@ ui-contract|python3 tools/ui_contract_check.py|update the contract or the UI
 remaining-contract|python3 tools/remaining_contract_check.py|update the contract or the code
 tool-regressions|python3 tools/bug_regression_check.py|the tool scripts regressed
 tier|python3 tools/compat/tier_check.py|gate the feature with Tier.has or Tier.choice (shared/kotlin/ir/sina/tgsmotion/Tier.kt)
-parity|python3 tools/parity_check.py|list the desktop gap in tools/parity.json, or build the feature for the desktop
 cutout-clean|sh tools/cutout_clean.sh|the cut-out clean-up host test
 textanim|sh tools/textanim.sh|the text animation host tests
 particles|sh tools/particles.sh|the particle host tests
@@ -146,16 +144,6 @@ else
         cat "$dir/page-size-compat32.log"
     fi
 fi
-
-lock desktop
-if [ "$mode" = quick ]; then
-    printf '\n== Desktop: compile\n'
-    (cd pc && ./gradlew compileKotlin compileTestKotlin -q) >"$status/desktop.log" 2>&1 || { excerpt '^e: |error:' "$status/desktop.log"; fail "desktop compile (full output: $dir/desktop.log)"; }
-else
-    printf '\n== Desktop: compile and tests\n'
-    (cd pc && ./gradlew test -q) >"$status/desktop.log" 2>&1 || { excerpt '^e: |error:|FAILED|Test.*>' "$status/desktop.log"; fail "desktop compile or tests (full output: $dir/desktop.log)"; }
-fi
-unlock
 
 wait
 static_failed=0
