@@ -175,9 +175,20 @@ object Backup {
             ready.clear()
         }
         try {
-            ZipInputStream(counted.buffered()).use { zip ->
-                val first = try { zip.nextEntry } catch (e: IllegalArgumentException) { throw ImportFailed(txt(R.string.library_err_malformed_package, e.message.toString())) }
-                val head = if (first?.name == MARKER) zip.readAtMost(4096).toString(Charsets.UTF_8).lines() else emptyList()
+            staging.mkdirs()
+            val archive = File(staging, "archive.zip")
+            counted.buffered().use { source -> archive.outputStream().buffered().use { sink -> source.copyTo(sink) } }
+            java.util.zip.ZipFile(archive).use { zip ->
+                val archiveEntries = ArrayList<ZipEntry>()
+                val markers = ArrayList<ZipEntry>()
+                val enumeration = zip.entries()
+                while (enumeration.hasMoreElements()) {
+                    val entry = enumeration.nextElement()
+                    archiveEntries += entry
+                    if (entry.name == MARKER) markers += entry
+                }
+                if (markers.size != 1) throw ImportFailed(txt(R.string.library_err_not_backup))
+                val head = zip.getInputStream(markers.single()).use { it.readAtMost(4096).toString(Charsets.UTF_8).lines() }
                 if (head.firstOrNull() != FORMAT) throw ImportFailed(txt(R.string.library_err_not_backup))
                 oldRoot = head.getOrNull(1).orEmpty().trim()
                 oldAi = head.getOrNull(2).orEmpty().trim()
@@ -187,10 +198,6 @@ object Backup {
                     unpacked += n
                     val allowed = UNPACKED_HEADROOM + UNPACKED_RATIO * read
                     if (unpacked > allowed) throw ImportFailed(txt(R.string.library_err_package_large, (allowed shr 20).toString()))
-                }
-                val body = object : InputStream() {
-                    override fun read(): Int = zip.read().also { if (it >= 0) charge(1) }
-                    override fun read(b: ByteArray, off: Int, len: Int): Int = zip.read(b, off, len).also { if (it > 0) charge(it) }
                 }
                 fun place(parts: List<String>, input: InputStream) {
                     if (parts.size == 1 && parts[0] == PaletteLibrary.FILE) {
@@ -265,28 +272,38 @@ object Backup {
                         }
                     }
                 }
-                while (true) {
-                    body.drain()
-                    val entry = (try { zip.nextEntry } catch (e: IllegalArgumentException) { throw ImportFailed(txt(R.string.library_err_malformed_package, e.message.toString())) }) ?: break
+                for (entry in archiveEntries) {
+                    if (entry.name == MARKER) continue
                     if (++entries > MAX_ENTRIES) throw ImportFailed(txt(R.string.library_err_too_many_files, MAX_ENTRIES.toString()))
-                    val parts = entry.name.replace('\\', '/').split('/')
-                    if (entry.isDirectory || !parts.all(::safeSegment)) continue
-                    val isScene = parts.size == 2 && parts[0] == "projects" && parts[1].endsWith(".xml")
-                    if (isScene) {
-                        val id = parts[1].removeSuffix(".xml")
-                        if (!scenes.add(id)) throw ImportFailed(txt(R.string.library_err_backup_changed))
-                        val text = readText(body)
-                        if (!ProjectId.matches(id) || runCatching { XmlNode.parse(text.removePrefix("\uFEFF"), XmlNode.PROJECT_NODES) }.getOrNull().let { it == null || Importer.checkScene(it) != null }) rejected += id
-                        else {
-                            val file = File.createTempFile("restore-", ".part", projects).also { staged += it }
-                            file.writeText(text)
-                            waiting += id to file
-                            if (entry.time > 0) stamps[id] = entry.time
+                    zip.getInputStream(entry).use { source ->
+                        val body = object : InputStream() {
+                            override fun read(): Int = source.read().also { if (it >= 0) charge(1) }
+                            override fun read(b: ByteArray, off: Int, len: Int): Int = source.read(b, off, len).also { if (it > 0) charge(it) }
                         }
-                        continue
+                        val parts = entry.name.replace('\\', '/').split('/')
+                        if (entry.isDirectory || !parts.all(::safeSegment)) {
+                            body.drain()
+                            return@use
+                        }
+                        val isScene = parts.size == 2 && parts[0] == "projects" && parts[1].endsWith(".xml")
+                        if (isScene) {
+                            val id = parts[1].removeSuffix(".xml")
+                            if (!scenes.add(id)) throw ImportFailed(txt(R.string.library_err_backup_changed))
+                            val text = readText(body)
+                            if (!ProjectId.matches(id) || runCatching { XmlNode.parse(text.removePrefix("\uFEFF"), XmlNode.PROJECT_NODES) }.getOrNull().let { it == null || Importer.checkScene(it) != null }) rejected += id
+                            else {
+                                val file = File.createTempFile("restore-", ".part", projects).also { staged += it }
+                                file.writeText(text)
+                                waiting += id to file
+                                if (entry.time > 0) stamps[id] = entry.time
+                            }
+                            body.drain()
+                            return@use
+                        }
+                        if (waiting.isNotEmpty()) settle(final = false)
+                        place(parts, body)
+                        body.drain()
                     }
-                    if (waiting.isNotEmpty()) settle(final = false)
-                    place(parts, body)
                 }
                 settle(final = true)
                 if (fonts.isNotEmpty()) for (file in texts) {
