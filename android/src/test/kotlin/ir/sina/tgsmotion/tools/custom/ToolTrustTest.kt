@@ -50,6 +50,12 @@ class ToolTrustTest {
         }
     }
 
+    @Test fun staleTextPhysicsPackageIsRejectedByTheCurrentOwnerKey() {
+        val stale = ownerSigned("text-physics")
+        assertFalse("stale text-physics package must not be treated as owner-signed", signed(stale))
+        notSigned { reviewOf(stale, Int.MAX_VALUE, emptyList(), verify = true) }
+    }
+
     @Test fun everyChangedByteBreaksTheOwnersSignature() {
         for (name in ExampleTools) {
             val files = ownerSigned(name)
