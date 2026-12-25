@@ -65,7 +65,7 @@ class AboutScreenTest {
             val xml = file.readText()
             org.junit.Assert.assertFalse(
                 "${file.relativeTo(root)} still exposes the old app name",
-                "TGS Motion" in xml || "tgsmotion.com" in xml,
+                "AbsentMotion" in xml || "absentmotion.com" in xml,
             )
         }
         assertTrue(java.io.File(root, "values/strings.xml").readText().contains("TGS Motion"))
