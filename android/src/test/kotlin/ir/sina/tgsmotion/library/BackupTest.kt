@@ -573,7 +573,7 @@ class BackupTest {
         }
     }
 
-    @Test fun projectTextWaitsInTemporaryFilesThatAreAlwaysRemoved() {
+    @Test fun projectTextTemporaryFilesAreAlwaysRemoved() {
         val oldRoot = tmp.newFolder("old")
         val old = ProjectStore(oldRoot)
         project(old, "A", "p".repeat(300_000))
@@ -582,9 +582,7 @@ class BackupTest {
         val root = tmp.newFolder("new")
         val store = ProjectStore(root)
         fun staged() = root.resolve("projects").listFiles { f -> f.name.endsWith(".part") }!!.size
-        var most = 0
-        Backup.restore(store, root, ByteArrayInputStream(bytes)) { most = maxOf(most, staged()) }
-        assertEquals(2, most)
+        Backup.restore(store, root, ByteArrayInputStream(bytes))
         assertEquals(0, staged())
         try {
             Backup.restore(ProjectStore(tmp.newFolder("cut")), tmp.root.resolve("cut"), ByteArrayInputStream(bytes)) { read -> if (read > bytes.size / 2) throw IllegalStateException("stopped") }

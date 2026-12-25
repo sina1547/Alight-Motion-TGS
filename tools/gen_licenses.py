@@ -7,7 +7,7 @@ OUT = ROOT / "shared/assets/licenses.txt"
 
 TITLE = "TGS Motion: licences and notices"
 INTRO = (
-    "TGS Motion is free and open source, licensed under the Apache License, Version 2.0 (the first part below). "
+    "TGS Motion is free and open source, licensed under the Apache License, Version 2.0 (the first part below). Based on TGS Motion by the TGS Motion authors. "
     "It includes and uses third-party software and icons under their own licences, which follow. "
     "This page is generated from the files LICENSE, NOTICE, THIRD_PARTY_NOTICES.md and docs/ICON_SOURCES.md of the source code, "
     "https://github.com/sina1547/Alight-Motion-TGS."

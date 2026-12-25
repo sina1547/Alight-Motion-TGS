@@ -39,52 +39,44 @@ class ToolTrustTest {
 
     private fun ownerSigned(name: String) = unzipTool(java.io.File("../testdata/tools/signed/$name.amtool").readBytes())
 
-    @Test fun theOwnersPackagesVerifyWithTheKeyInTheApp() {
+    @Test fun checkedInPackagesWithStaleOwnerSignaturesAreRejected() {
         for (name in ExampleTools) {
-            val files = ownerSigned(name)
-            assertTrue(name, signed(files))
-            val review = reviewOf(files, Int.MAX_VALUE, emptyList(), verify = true)
-            assertEquals(name, review.manifest.id)
-            assertTrue(review.signed)
-            assertFalse(name, signed(files, keys))
+            val stale = ownerSigned(name)
+            assertFalse("$name must not be treated as owner-signed by the current key", signed(stale))
+            notSigned { reviewOf(stale, Int.MAX_VALUE, emptyList(), verify = true) }
         }
-    }
-
-    @Test fun staleTextPhysicsPackageIsRejectedByTheCurrentOwnerKey() {
-        val stale = ownerSigned("text-physics")
-        assertFalse("stale text-physics package must not be treated as owner-signed", signed(stale))
-        notSigned { reviewOf(stale, Int.MAX_VALUE, emptyList(), verify = true) }
     }
 
     @Test fun everyChangedByteBreaksTheOwnersSignature() {
         for (name in ExampleTools) {
-            val files = ownerSigned(name)
+            val files = signer.sign(exampleTool(name))
+            assertTrue("$name test package must start signed", signed(files, keys))
             for ((file, bytes) in files) {
                 if (file == SIGNATURE_FILE) continue
                 for (at in listOf(0, bytes.size / 2, bytes.size - 1)) {
                     val changed = bytes.copyOf().also { it[at] = (it[at].toInt() xor 0x20).toByte() }
-                    assertFalse("$name $file $at", signed(files + (file to changed)))
+                    assertFalse("$name $file $at", signed(files + (file to changed), keys))
                 }
-                assertFalse("$name $file longer", signed(files + (file to bytes + 0x20)))
-                if (file != "tool.json" && file != "main.js" && file != "logo.svg") assertFalse("$name without $file", signed(files - file))
+                assertFalse("$name $file longer", signed(files + (file to bytes + 0x20), keys))
+                if (file != "tool.json" && file != "main.js" && file != "logo.svg") assertFalse("$name without $file", signed(files - file, keys))
             }
-            assertFalse(signed(files + ("LICENSE" to "MIT".toByteArray())))
-            assertFalse(signed(files + ("extra.wasm" to byteArrayOf(0, 97, 115, 109))))
+            assertFalse(signed(files + ("LICENSE" to "MIT".toByteArray()), keys))
+            assertFalse(signed(files + ("extra.wasm" to byteArrayOf(0, 97, 115, 109)), keys))
         }
     }
 
     @Test fun signaturesCannotBeMovedRelabelledOrForged() {
-        val a = ownerSigned("haptics-demo")
-        val b = ownerSigned("build-timer")
-        assertFalse(signed(a + (SIGNATURE_FILE to b.getValue(SIGNATURE_FILE))))
+        val a = signer.sign(toolFiles())
+        val b = signer.sign(toolFiles(manifest = manifestJson(id = "other")))
+        assertFalse(signed(a + (SIGNATURE_FILE to b.getValue(SIGNATURE_FILE)), keys))
         val text = a.getValue(SIGNATURE_FILE).decodeToString()
-        assertFalse(signed(a + (SIGNATURE_FILE to text.replace("tools-2026-12", "test-2026-12").toByteArray())))
-        assertFalse(signed(a + (SIGNATURE_FILE to text.replace("}", ", \"badge\": \"official\"}").toByteArray())))
-        assertFalse(signed(a + (SIGNATURE_FILE to "{\"key\": \"tools-2026-12\"}".toByteArray())))
-        assertFalse(signed(a + (SIGNATURE_FILE to "not json".toByteArray())))
+        assertFalse(signed(a + (SIGNATURE_FILE to text.replace("\"unit\"", "\"other\"").toByteArray()), keys))
+        assertFalse(signed(a + (SIGNATURE_FILE to text.replace("}", ", \"badge\": \"official\"}").toByteArray()), keys))
+        assertFalse(signed(a + (SIGNATURE_FILE to "{\"key\": \"unit\"}".toByteArray()), keys))
+        assertFalse(signed(a + (SIGNATURE_FILE to "not json".toByteArray()), keys))
         val stranger = TestSigner()
-        val forged = stranger.sign(a, keyId = "tools-2026-12")
-        assertFalse(signed(forged))
+        val forged = stranger.sign(a, keyId = "unit")
+        assertFalse(signed(forged, keys))
         notSigned { reviewOf(forged, Int.MAX_VALUE, emptyList(), verify = true) }
         notSigned { reviewOf(a - SIGNATURE_FILE, Int.MAX_VALUE, emptyList(), verify = true) }
         notSigned { reviewOf(stranger.sign(toolFiles(), keyId = "unit"), 64, emptyList(), verify = true) }

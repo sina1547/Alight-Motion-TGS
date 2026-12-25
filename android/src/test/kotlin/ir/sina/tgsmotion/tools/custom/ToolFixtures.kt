@@ -64,4 +64,4 @@ internal fun exampleTool(name: String): Map<String, ByteArray> {
     return dir.listFiles()!!.filter { it.isFile }.associate { it.name to it.readBytes() }
 }
 
-internal val ExampleTools = listOf("background-gradient", "haptics-demo", "build-timer")
+internal val ExampleTools = listOf("text-physics", "background-gradient", "haptics-demo", "build-timer")
