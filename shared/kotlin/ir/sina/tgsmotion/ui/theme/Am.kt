@@ -208,7 +208,7 @@ data class Palette(
             "SelectionHandle",
         )
 
-        fun from(colours: Map<String, Color>, base: Palette = TGS Motion): Palette = Palette(
+        fun from(colours: Map<String, Color>, base: Palette = TgsMotion): Palette = Palette(
             TopBar = colours["TopBar"] ?: base.TopBar,
             PreviewBg = colours["PreviewBg"] ?: base.PreviewBg,
             TimelineBg = colours["TimelineBg"] ?: base.TimelineBg,
@@ -275,7 +275,7 @@ data class Palette(
             SelectionHandle = colours["SelectionHandle"]?.takeIf { it != (colours["OnDark"] ?: base.OnDark) },
         )
 
-        val TGS Motion = Palette(
+        val TgsMotion = Palette(
             TopBar = Color(0xFF22242A),
             PreviewBg = Color(0xFF14161A),
             TimelineBg = Color(0xFF1C1E24),
@@ -481,7 +481,7 @@ data class Palette(
             PressHome = Color(0x12000000),
         )
 
-        val BuiltIn: List<Pair<String, Palette>> = listOf("TGS Motion" to TGS Motion, "Dark" to Dark, "Daylight" to Daylight, "LightGreen" to LightGreen)
+        val BuiltIn: List<Pair<String, Palette>> = listOf("TgsMotion" to TgsMotion, "Dark" to Dark, "Daylight" to Daylight, "LightGreen" to LightGreen)
 
         val BuiltInDevices: Map<String, Map<String, Map<String, Color>>> = mapOf(
             "LightGreen" to mapOf("tablet" to mapOf("Panel" to Color(0xFF202332), "PanelInset" to Color(0xFF262A3C))),
