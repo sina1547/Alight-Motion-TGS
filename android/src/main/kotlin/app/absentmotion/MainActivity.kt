@@ -612,7 +612,7 @@ class MainActivity : ComponentActivity() {
 
     private fun isTgsUri(uri: Uri): Boolean {
         val mime = contentResolver.getType(uri)?.lowercase().orEmpty()
-        if (mime == "application/x-tgsticker" || mime == "application/gzip") return true
+        if (mime == "application/x-tgsticker") return true
         val name = runCatching {
             contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
                 if (cursor.moveToFirst()) cursor.getString(0) else null
