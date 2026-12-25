@@ -4,7 +4,7 @@ Mọi thứ trên tab **Cộng đồng** đều được một người kiểm t
 
 ## Những gì bạn có thể chia sẻ
 
-- Dự án và preset bạn đã tạo trong AbsentMotion: bản dựng, mẫu, đoạn mở đầu, hoạt ảnh văn bản, chuyển cảnh, bộ hiệu ứng.
+- Dự án và preset bạn đã tạo trong TGS Motion: bản dựng, mẫu, đoạn mở đầu, hoạt ảnh văn bản, chuyển cảnh, bộ hiệu ứng.
 - Bản dựng, dự án, preset hoặc tranh ảnh của người khác, miễn là bạn ghi công họ: hãy ghi tên người tạo trong phần mô tả.
 - Hình ảnh, video, nhạc, âm thanh và phông chữ do bạn tạo, hoặc do người khác tạo và bạn ghi công trong phần mô tả.
 - Hiệu ứng do bạn tự viết, hoặc hiệu ứng có giấy phép cho phép chia sẻ: ghi rõ nguồn gốc trong phần mô tả.
@@ -25,11 +25,11 @@ Mọi thứ trên tab **Cộng đồng** đều được một người kiểm t
 
 ## Cần biết
 
-- Hãy giữ nội dung phù hợp với mọi người. Mọi lứa tuổi đều dùng AbsentMotion.
+- Hãy giữ nội dung phù hợp với mọi người. Mọi lứa tuổi đều dùng TGS Motion.
 - Gói dự án có thể nặng tới 20 MB, preset tới 1 MB và hiệu ứng tới 512 KB.
 - Mỗi hiệu ứng cần một ảnh thu nhỏ thể hiện nó, ở hai kích thước: nhỏ (WebP 192 × 192, ảnh tĩnh hoặc động tối đa 3 giây) và lớn (WebP 720 × 720), mỗi ảnh tối đa 150 KB.
 - Các mục được chia sẻ theo CC BY 4.0: ai cũng có thể dùng và chỉnh sửa miễn là ghi công người tạo ra chúng.
 - Tên trên mục của bạn là tên người sáng tạo mà bạn nhập. Đừng đưa bất cứ thông tin cá nhân nào vào đó.
 - Người bảo trì quyết định những gì được đăng và có thể gỡ một mục xuống bất cứ lúc nào.
 - Để báo cáo một mục, hãy dùng biểu mẫu báo cáo trong **Giới thiệu** hoặc máy chủ Discord.
-- Nếu thứ bạn tạo đã được chia sẻ ở đây và bạn muốn gỡ xuống, hãy báo cho chúng tôi trên máy chủ Discord của AbsentMotion (**Cài đặt > Tham gia Discord**).
+- Nếu thứ bạn tạo đã được chia sẻ ở đây và bạn muốn gỡ xuống, hãy báo cho chúng tôi trên máy chủ Discord của TGS Motion (**Cài đặt > Tham gia Discord**).

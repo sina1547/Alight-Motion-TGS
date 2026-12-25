@@ -228,7 +228,7 @@
     "textblips": {"layout": "text", "text": "Text Blips", "params": {"speed": 12}, "animate": 20},
     "countupdown": {"layout": "text", "text": "$12,500", "params": {"multiply": [0, 1, 1], "separator": 1}, "animate": 20, "presets": {"count-up": "1000"}},
     "timecode": {"layout": "text", "text": "x", "params": {"format": 3, "speed": 3}, "animate": 20},
-    "textpath": {"layout": "text", "text": "ABSENT MOTION", "path": [".circle", 120], "params": {"shape": 2, "position": [0.5, 1.5]}, "animate": 20},
+    "textpath": {"layout": "text", "text": "TGS MOTION", "path": [".circle", 120], "params": {"shape": 2, "position": [0.5, 1.5]}, "animate": 20},
     "drawingprogress": {"layout": "drawing", "params": {"end": [0, 1, 1]}, "animate": 20},
     "stroketaper": {"layout": "drawing", "params": {"start": [0, 0.5, 0.5], "end": [1, 0.5, 0.5]}, "animate": 16},
     "strokecolor": {"layout": "drawing", "params": {"color": "#ffff3366"}},

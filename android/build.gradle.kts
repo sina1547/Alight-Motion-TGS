@@ -19,7 +19,7 @@ if (toolVerificationOff && gradle.startParameter.taskNames.any { it.contains("Re
 }
 
 android {
-    namespace = "app.absentmotion"
+    namespace = "ir.sina.tgsmotion"
 
     packaging {
         jniLibs { useLegacyPackaging = true }
@@ -27,13 +27,13 @@ android {
     }
 
     androidResources {
-        ignoreAssetsPatterns += listOf("!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~", "!absent_bg.abg")
+        ignoreAssetsPatterns += listOf("!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~", "!tgs_bg.abg")
     }
     compileSdk = 37
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = if (testCopy) "app.absentmotion.test" else "app.absentmotion"
+        applicationId = if (testCopy) "ir.sina.tgsmotion.test" else "ir.sina.tgsmotion"
         if (testCopy) versionNameSuffix = "-test"
         manifestPlaceholders["appLabel"] = if (testCopy) "TGS Motion Test" else "TGS Motion"
         minSdk = 33

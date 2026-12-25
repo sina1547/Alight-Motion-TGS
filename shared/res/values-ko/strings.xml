@@ -87,7 +87,7 @@
     <string name="export_save_gif">GIF 저장</string>
     <string name="export_save_image">이미지 저장</string>
     <string name="export_saving">저장 중…</string>
-    <string name="keep_absentmotion_open_and_your_screen">내보내기가 끝날 때까지 TGS Motion을 열어 두고 화면을 켜 두세요.</string>
+    <string name="keep_tgsmotion_open_and_your_screen">내보내기가 끝날 때까지 TGS Motion을 열어 두고 화면을 켜 두세요.</string>
     <string name="gif">GIF</string>
     <string name="export">내보내기</string>
     <string name="also_keep_a_copy_as_a">템플릿으로 사본도 저장</string>
@@ -141,7 +141,7 @@
     <string name="could_not_open_this_project">프로젝트를 열 수 없습니다</string>
     <string name="restore">복원</string>
     <string name="discard">버리기</string>
-    <string name="absentmotion_closed_unexpectedly">TGS Motion이 예기치 않게 종료되었습니다</string>
+    <string name="tgsmotion_closed_unexpectedly">TGS Motion이 예기치 않게 종료되었습니다</string>
     <string name="restore_this_version">이 버전을 복원할까요?</string>
     <string name="no_earlier_versions_yet_a_version">이전 버전이 없습니다. 프로젝트를 열거나 닫을 때마다, 편집 중에는 2분마다 버전이 저장됩니다.</string>
     <string name="still_working">계속 작업 중…</string>

@@ -182,7 +182,7 @@ bool copy(Copier* c, AHardwareBuffer* buffer, int64_t presentNs) {
 
 extern "C" {
 
-JNIEXPORT jlong JNICALL Java_app_absentmotion_export_EncoderCopy_nativeOpen(JNIEnv* env, jclass, jobject surface, jboolean turn, jint padRight, jint padBottom) {
+JNIEXPORT jlong JNICALL Java_ir_sina_tgsmotion_export_EncoderCopy_nativeOpen(JNIEnv* env, jclass, jobject surface, jboolean turn, jint padRight, jint padBottom) {
     auto* c = new Copier();
     c->turn = turn == JNI_TRUE;
     c->padRight = padRight;
@@ -196,11 +196,11 @@ JNIEXPORT jlong JNICALL Java_app_absentmotion_export_EncoderCopy_nativeOpen(JNIE
     return reinterpret_cast<jlong>(c);
 }
 
-JNIEXPORT jboolean JNICALL Java_app_absentmotion_export_EncoderCopy_nativeCopy(JNIEnv* env, jclass, jlong handle, jobject buffer, jlong presentNs) {
+JNIEXPORT jboolean JNICALL Java_ir_sina_tgsmotion_export_EncoderCopy_nativeCopy(JNIEnv* env, jclass, jlong handle, jobject buffer, jlong presentNs) {
     return copy(reinterpret_cast<Copier*>(handle), AHardwareBuffer_fromHardwareBuffer(env, buffer), presentNs);
 }
 
-JNIEXPORT void JNICALL Java_app_absentmotion_export_EncoderCopy_nativeClose(JNIEnv*, jclass, jlong handle) {
+JNIEXPORT void JNICALL Java_ir_sina_tgsmotion_export_EncoderCopy_nativeClose(JNIEnv*, jclass, jlong handle) {
     delete reinterpret_cast<Copier*>(handle);
 }
 

@@ -33,9 +33,9 @@ target_include_directories(rnnoise PUBLIC ${RNNOISE_DIR}/include PRIVATE ${RNNOI
 target_compile_definitions(rnnoise PRIVATE RNNOISE_BUILD)
 target_compile_options(rnnoise PRIVATE -O3 -fvisibility=hidden)
 
-add_library(absent_bg OBJECT absent_bg/absent_bg.cpp absent_bg_jni.cpp)
-set_target_properties(absent_bg PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_compile_options(absent_bg PRIVATE -O3 -fvisibility=hidden)
+add_library(tgs_bg OBJECT tgs_bg/tgs_bg.cpp tgs_bg_jni.cpp)
+set_target_properties(tgs_bg PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_compile_options(tgs_bg PRIVATE -O3 -fvisibility=hidden)
 
 add_library(motion_tracker OBJECT tracker/tracker.cpp tracker_jni.cpp)
 set_target_properties(motion_tracker PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -68,7 +68,7 @@ list(TRANSFORM SKIA_LIBS APPEND .a)
 target_link_libraries(amengine PRIVATE
     -Wl,--start-group ${SKIA_LIBS} -Wl,--end-group
     -Wl,--gc-sections
-    rnnoise absent_bg motion_tracker face_detector deep_filter m vulkan android nativewindow jnigraphics mediandk EGL GLESv3 log)
+    rnnoise tgs_bg motion_tracker face_detector deep_filter m vulkan android nativewindow jnigraphics mediandk EGL GLESv3 log)
 
 set(LAME_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/lame)
 set(LAME_SOURCES bitstream encoder fft gain_analysis id3tag lame mpglib_interface newmdct presets psymodel quantize
@@ -181,10 +181,10 @@ foreach(shader ${RIFE_SHADERS})
     list(APPEND RIFE_SHADER_HEADERS ${header})
 endforeach()
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rife_warp)
-add_library(absent_ai SHARED ai_jni.cpp cutout.cpp inpaint.cpp ${RIFE_WARP_DIR}/warp.cpp ${RIFE_SHADER_HEADERS})
-target_include_directories(absent_ai PRIVATE ${RIFE_WARP_DIR} ${CMAKE_CURRENT_BINARY_DIR}/rife_warp)
-target_compile_options(absent_ai PRIVATE -O3 -g0 -fno-rtti -fno-exceptions -fvisibility=hidden -ffunction-sections -fdata-sections)
-target_link_libraries(absent_ai PRIVATE ncnn -Wl,--gc-sections -Wl,--exclude-libs,ALL jnigraphics log)
+add_library(tgs_ai SHARED ai_jni.cpp cutout.cpp inpaint.cpp ${RIFE_WARP_DIR}/warp.cpp ${RIFE_SHADER_HEADERS})
+target_include_directories(tgs_ai PRIVATE ${RIFE_WARP_DIR} ${CMAKE_CURRENT_BINARY_DIR}/rife_warp)
+target_compile_options(tgs_ai PRIVATE -O3 -g0 -fno-rtti -fno-exceptions -fvisibility=hidden -ffunction-sections -fdata-sections)
+target_link_libraries(tgs_ai PRIVATE ncnn -Wl,--gc-sections -Wl,--exclude-libs,ALL jnigraphics log)
 
 set(FFAMP_DIR ${CMAKE_CURRENT_LIST_DIR}/../../third_party/FFamp)
 if(ANDROID AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND EXISTS ${FFAMP_DIR}/include/absent/android.h)

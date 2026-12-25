@@ -182,7 +182,7 @@ The eight stages below are one coordinated delivery, not eight independent relea
 
 ### Baseline audit observations (release at 2026-12-23)
 
-- The current app entry point still imports `app.absentmotion.model.XmlNode`, `Scene`, and `ir.sina.tgsstudio.AbsentMotionTgsInterop`; the active TGS import path therefore still has XML-backed coupling.
+- The current app entry point still imports `ir.sina.tgsmotion.model.XmlNode`, `Scene`, and `ir.sina.tgsstudio.TgsMotionInterop`; the active TGS import path therefore still has XML-backed coupling.
 - The existing Gradle settings include the TGS Studio `document`, `parser`, `renderer`, `editor`, `export`, `tgsstudio-interop`, and `tgsstudio-app` modules. Their actual runtime dependency boundaries must be traced before removing or retaining them.
 - General-purpose Effects UI and assets are still present in the release tree, including `EffectRuler.kt`, effect catalog assets, and effect-focused tests.
 - The Android platform manifest/resource XML files are not project-format dependencies and must be retained where required by Android.

@@ -64,7 +64,7 @@ public class ToolPack {
     }
 
     static String listing(TreeMap<String, byte[]> files) throws Exception {
-        StringBuilder text = new StringBuilder("AbsentMotion tool v2\n");
+        StringBuilder text = new StringBuilder("TGS Motion tool v2\n");
         for (var e : files.entrySet()) {
             if (e.getKey().equals("signature.json")) continue;
             text.append(e.getKey()).append('\t').append(e.getValue().length).append('\t')
@@ -92,14 +92,14 @@ public class ToolPack {
         Matcher key = Pattern.compile("\"key\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
         Matcher sig = Pattern.compile("\"signature\"\\s*:\\s*\"([A-Za-z0-9+/=]*)\"").matcher(json);
         if (!key.find() || !sig.find() || !key.group(1).equals(KEY_ID)) {
-            System.out.println("not signed by AbsentMotion");
+            System.out.println("not signed by TGS Motion");
             return false;
         }
         Signature verifier = Signature.getInstance("Ed25519");
         verifier.initVerify(KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(PUBLIC_KEY))));
         verifier.update(listing(files).getBytes(StandardCharsets.UTF_8));
         boolean ok = verifier.verify(Base64.getDecoder().decode(sig.group(1)));
-        System.out.println(ok ? "signed by AbsentMotion" : "not signed by AbsentMotion");
+        System.out.println(ok ? "signed by TGS Motion" : "not signed by TGS Motion");
         return ok;
     }
 }

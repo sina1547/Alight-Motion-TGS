@@ -87,7 +87,7 @@
     <string name="export_save_gif">Salva GIF</string>
     <string name="export_save_image">Salva immagine</string>
     <string name="export_saving">Salvataggio…</string>
-    <string name="keep_absentmotion_open_and_your_screen">Tieni TGS Motion aperto e lo schermo acceso fino al termine dell\'esportazione.</string>
+    <string name="keep_tgsmotion_open_and_your_screen">Tieni TGS Motion aperto e lo schermo acceso fino al termine dell\'esportazione.</string>
     <string name="gif">GIF</string>
     <string name="export">Esporta</string>
     <string name="also_keep_a_copy_as_a">Salva anche una copia come modello</string>
@@ -141,7 +141,7 @@
     <string name="could_not_open_this_project">Impossibile aprire questo progetto</string>
     <string name="restore">Ripristina</string>
     <string name="discard">Scarta</string>
-    <string name="absentmotion_closed_unexpectedly">TGS Motion si è chiuso inaspettatamente</string>
+    <string name="tgsmotion_closed_unexpectedly">TGS Motion si è chiuso inaspettatamente</string>
     <string name="restore_this_version">Ripristinare questa versione?</string>
     <string name="no_earlier_versions_yet_a_version">Nessuna versione precedente. Una versione viene conservata ogni volta che il progetto viene aperto o chiuso e ogni due minuti durante la modifica.</string>
     <string name="still_working">Operazione in corso…</string>

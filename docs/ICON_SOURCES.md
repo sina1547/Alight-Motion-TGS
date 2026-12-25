@@ -1,6 +1,6 @@
 # Icon sources
 
-Every icon in AbsentMotion is either taken from an open icon set whose licence allows redistribution, or drawn for this
+Every icon in TGS Motion is either taken from an open icon set whose licence allows redistribution, or drawn for this
 project. Nothing is copied or traced from another app. This file is the single list of where each icon comes from; the
 third-party notices file is generated from it.
 
@@ -13,7 +13,7 @@ third-party notices file is generated from it.
 - **Simple Icons** (https://simpleicons.org, https://github.com/simple-icons/simple-icons), CC0-1.0: only the Discord logo, used
   as Discord publishes it, to link to the project's Discord server.
 - **Material Symbols** (https://github.com/google/material-design-icons, Apache-2.0): none are used.
-- **Own drawing**: made for AbsentMotion from circles, lines, rectangles and arcs; Apache-2.0 like the rest of the code (GPL-3.0 in 5.0 to 5.4.6).
+- **Own drawing**: made for TGS Motion from circles, lines, rectangles and arcs; Apache-2.0 like the rest of the code (GPL-3.0 in 5.0 to 5.4.6).
 - **Toji Motion logo** (`shared/assets/effect-packs/toji-motion.png`): the modder Toji Motion's own logo, shown only on the tile of
   their effect pack in More Effects to name it; supplied by the project owner for that use.
 - **Effect thumbnails** are not icons: they are small renders of six CC0 photographs, listed in `THIRD_PARTY_NOTICES.md`

@@ -243,7 +243,7 @@ bool findFlowMask(const ncnn::Net &net, int &flow, int &mask) {
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_app_absentmotion_ai_AiNative_nativeGpu(JNIEnv *env, jobject) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeGpu(JNIEnv *env, jobject) {
     int index = gpu();
     if (index < 0) return nullptr;
     const ncnn::GpuInfo &info = ncnn::get_gpu_info(index);
@@ -254,12 +254,12 @@ Java_app_absentmotion_ai_AiNative_nativeGpu(JNIEnv *env, jobject) {
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_app_absentmotion_ai_AiNative_nativeCpuCores(JNIEnv *, jobject) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeCpuCores(JNIEnv *, jobject) {
     return std::max(1, ncnn::get_big_cpu_count());
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_app_absentmotion_ai_AiNative_nativeOpen(JNIEnv *env, jobject, jstring param, jstring bin, jstring blendBin, jfloat weight, jboolean useGpu) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeOpen(JNIEnv *env, jobject, jstring param, jstring bin, jstring blendBin, jfloat weight, jboolean useGpu) {
     auto *m = new (std::nothrow) Model;
     if (!m) return 0;
     int index = useGpu ? gpu() : -1;
@@ -301,27 +301,27 @@ Java_app_absentmotion_ai_AiNative_nativeOpen(JNIEnv *env, jobject, jstring param
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_app_absentmotion_ai_AiNative_nativeOnGpu(JNIEnv *, jobject, jlong handle) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeOnGpu(JNIEnv *, jobject, jlong handle) {
     return model(handle)->vulkan;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_app_absentmotion_ai_AiNative_nativeCancel(JNIEnv *, jobject, jlong handle) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeCancel(JNIEnv *, jobject, jlong handle) {
     model(handle)->cancel = true;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_app_absentmotion_ai_AiNative_nativeClearCancel(JNIEnv *, jobject, jlong handle) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeClearCancel(JNIEnv *, jobject, jlong handle) {
     model(handle)->cancel = false;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_app_absentmotion_ai_AiNative_nativeClose(JNIEnv *, jobject, jlong handle) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeClose(JNIEnv *, jobject, jlong handle) {
     delete model(handle);
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_app_absentmotion_ai_AiNative_nativeInpaint(JNIEnv *env, jobject, jlong handle, jintArray pixels, jbyteArray mask, jint width, jint height, jintArray output) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeInpaint(JNIEnv *env, jobject, jlong handle, jintArray pixels, jbyteArray mask, jint width, jint height, jintArray output) {
     Model *m = model(handle);
     const int64_t count = static_cast<int64_t>(width) * height;
     if (!m || width < 8 || height < 8 || env->GetArrayLength(pixels) < count || env->GetArrayLength(mask) < count || env->GetArrayLength(output) < count) return -1;
@@ -345,7 +345,7 @@ Java_app_absentmotion_ai_AiNative_nativeInpaint(JNIEnv *env, jobject, jlong hand
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_app_absentmotion_ai_AiNative_nativeUpscale(JNIEnv *env, jobject, jlong handle, jintArray input, jint width, jint height, jint netScale,
+Java_ir_sina_tgsmotion_ai_AiNative_nativeUpscale(JNIEnv *env, jobject, jlong handle, jintArray input, jint width, jint height, jint netScale,
                                                 jint outScale, jint tile, jint overlap, jintArray output) {
     Model *m = model(handle);
     if (width <= 0 || height <= 0 || netScale <= 0 || outScale <= 0 || netScale % outScale || tile <= 0 || overlap < 0) return -1;
@@ -401,7 +401,7 @@ Java_app_absentmotion_ai_AiNative_nativeUpscale(JNIEnv *env, jobject, jlong hand
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_app_absentmotion_ai_AiNative_nativeInterpolate(JNIEnv *env, jobject, jlong handle, jintArray first, jintArray second, jint width, jint height,
+Java_ir_sina_tgsmotion_ai_AiNative_nativeInterpolate(JNIEnv *env, jobject, jlong handle, jintArray first, jintArray second, jint width, jint height,
                                                     jfloat t, jint padding, jint maxPixels, jintArray output) {
     Model *m = model(handle);
     if (width <= 0 || height <= 0 || padding <= 0 || maxPixels <= 0 || m->flow < 0 || m->mask < 0) return -1;
@@ -483,7 +483,7 @@ Java_app_absentmotion_ai_AiNative_nativeInterpolate(JNIEnv *env, jobject, jlong 
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_app_absentmotion_ai_AiNative_nativeCutout(JNIEnv *env, jobject, jlong handle, jobject bitmap, jint size) {
+Java_ir_sina_tgsmotion_ai_AiNative_nativeCutout(JNIEnv *env, jobject, jlong handle, jobject bitmap, jint size) {
     Model *m = model(handle);
     AndroidBitmapInfo info;
     if (size < 32 || AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||

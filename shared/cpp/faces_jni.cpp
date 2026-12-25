@@ -16,7 +16,7 @@ faces::Detector* detectorOf(jlong value) { return reinterpret_cast<faces::Detect
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_app_absentmotion_media_FaceDetector_nativeCreate(JNIEnv* env, jclass, jbyteArray model) {
+Java_ir_sina_tgsmotion_media_FaceDetector_nativeCreate(JNIEnv* env, jclass, jbyteArray model) {
     const jsize size = model ? env->GetArrayLength(model) : 0;
     std::vector<std::uint8_t> bytes(static_cast<std::size_t>(size));
     if (size > 0) env->GetByteArrayRegion(model, 0, size, reinterpret_cast<jbyte*>(bytes.data()));
@@ -32,7 +32,7 @@ Java_app_absentmotion_media_FaceDetector_nativeCreate(JNIEnv* env, jclass, jbyte
 }
 
 extern "C" JNIEXPORT jfloatArray JNICALL
-Java_app_absentmotion_media_FaceDetector_nativeDetect(JNIEnv* env, jclass, jlong handle, jbyteArray rgb, jint width, jint height, jfloat threshold) {
+Java_ir_sina_tgsmotion_media_FaceDetector_nativeDetect(JNIEnv* env, jclass, jlong handle, jbyteArray rgb, jint width, jint height, jfloat threshold) {
     faces::Detector* detector = detectorOf(handle);
     if (!detector || !rgb || width < 1 || height < 1 || env->GetArrayLength(rgb) < static_cast<int64_t>(width) * height * 3) {
         throwJava(env, "java/lang/IllegalArgumentException", "Face detection needs width x height RGB pixels");
@@ -61,6 +61,6 @@ Java_app_absentmotion_media_FaceDetector_nativeDetect(JNIEnv* env, jclass, jlong
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_app_absentmotion_media_FaceDetector_nativeRelease(JNIEnv*, jclass, jlong handle) {
+Java_ir_sina_tgsmotion_media_FaceDetector_nativeRelease(JNIEnv*, jclass, jlong handle) {
     delete detectorOf(handle);
 }

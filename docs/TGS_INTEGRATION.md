@@ -1,12 +1,12 @@
 # TGS Studio engine integration
 
-TGS Motion keeps the AbsentMotion-based editing interface and uses the TGS Studio engine modules for Telegram TGS/Lottie document handling. The integration is an engine and document adapter, not an embedded copy of TGS Studio's separate Compose UI.
+TGS Motion keeps the TgsMotion-based editing interface and uses the TGS Studio engine modules for Telegram TGS/Lottie document handling. The integration is an engine and document adapter, not an embedded copy of TGS Studio's separate Compose UI.
 
 ## Import path
 
 1. The Home/file-sharing import path recognizes `.tgs` files.
 2. The TGS Studio `TgsCodec` reads the compressed Telegram document with a 64 MB input limit.
-3. `AbsentMotionTgsInterop` validates the source and converts supported Lottie layers into the native scene XML format.
+3. `TgsMotionInterop` validates the source and converts supported Lottie layers into the native scene XML format.
 4. The normal TGS Motion project importer opens that scene in the native canvas, layer manager, timeline and property panels.
 
 ## Editing and export path

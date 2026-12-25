@@ -87,7 +87,7 @@
     <string name="export_save_gif">บันทึก GIF</string>
     <string name="export_save_image">บันทึกรูปภาพ</string>
     <string name="export_saving">กำลังบันทึก…</string>
-    <string name="keep_absentmotion_open_and_your_screen">เปิด TGS Motion ค้างไว้และเปิดหน้าจอไว้จนกว่าจะส่งออกเสร็จ</string>
+    <string name="keep_tgsmotion_open_and_your_screen">เปิด TGS Motion ค้างไว้และเปิดหน้าจอไว้จนกว่าจะส่งออกเสร็จ</string>
     <string name="gif">GIF</string>
     <string name="export">ส่งออก</string>
     <string name="also_keep_a_copy_as_a">เก็บสำเนาเป็นเทมเพลตด้วย</string>
@@ -141,7 +141,7 @@
     <string name="could_not_open_this_project">เปิดโปรเจกต์นี้ไม่ได้</string>
     <string name="restore">กู้คืน</string>
     <string name="discard">ทิ้ง</string>
-    <string name="absentmotion_closed_unexpectedly">TGS Motion ปิดโดยไม่คาดคิด</string>
+    <string name="tgsmotion_closed_unexpectedly">TGS Motion ปิดโดยไม่คาดคิด</string>
     <string name="restore_this_version">กู้คืนเวอร์ชันนี้หรือไม่?</string>
     <string name="no_earlier_versions_yet_a_version">ยังไม่มีเวอร์ชันก่อนหน้า ระบบจะเก็บเวอร์ชันทุกครั้งที่เปิดหรือปิดโปรเจกต์ และทุกสองนาทีขณะแก้ไข</string>
     <string name="still_working">กำลังดำเนินการ…</string>

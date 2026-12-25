@@ -87,7 +87,7 @@
     <string name="export_save_gif">GIF সেভ করুন</string>
     <string name="export_save_image">ছবি সেভ করুন</string>
     <string name="export_saving">সেভ হচ্ছে…</string>
-    <string name="keep_absentmotion_open_and_your_screen">এক্সপোর্ট শেষ না হওয়া পর্যন্ত TGS Motion খোলা রাখুন এবং স্ক্রিন চালু রাখুন।</string>
+    <string name="keep_tgsmotion_open_and_your_screen">এক্সপোর্ট শেষ না হওয়া পর্যন্ত TGS Motion খোলা রাখুন এবং স্ক্রিন চালু রাখুন।</string>
     <string name="gif">GIF</string>
     <string name="export">এক্সপোর্ট</string>
     <string name="also_keep_a_copy_as_a">টেমপ্লেট হিসেবে একটি কপিও রাখুন</string>
@@ -141,7 +141,7 @@
     <string name="could_not_open_this_project">এই প্রজেক্ট খোলা যায়নি</string>
     <string name="restore">পুনরুদ্ধার</string>
     <string name="discard">বাতিল</string>
-    <string name="absentmotion_closed_unexpectedly">TGS Motion অপ্রত্যাশিতভাবে বন্ধ হয়েছে</string>
+    <string name="tgsmotion_closed_unexpectedly">TGS Motion অপ্রত্যাশিতভাবে বন্ধ হয়েছে</string>
     <string name="restore_this_version">এই ভার্সন পুনরুদ্ধার করবেন?</string>
     <string name="no_earlier_versions_yet_a_version">এখনও আগের কোনো ভার্সন নেই। প্রজেক্ট খোলা বা বন্ধ করার প্রতিবার এবং এডিট করার সময় প্রতি দুই মিনিটে একটি ভার্সন রাখা হয়।</string>
     <string name="still_working">এখনও কাজ চলছে…</string>

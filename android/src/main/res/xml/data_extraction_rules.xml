@@ -7,8 +7,8 @@
         <exclude domain="file" path="downloader" />
         <exclude domain="external" path="compress" />
         <exclude domain="external" path="export-staged" />
-        <exclude domain="file" path="absent_bg.abg" />
-        <exclude domain="file" path="absent_bg.abg.stamp" />
+        <exclude domain="file" path="tgs_bg.abg" />
+        <exclude domain="file" path="tgs_bg.abg.stamp" />
         <exclude domain="file" path="fonts/google" />
         <exclude domain="file" path="fonts/builtin" />
         <exclude domain="file" path="fonts/imported" />
@@ -31,8 +31,8 @@
         <exclude domain="file" path="downloader" />
         <exclude domain="external" path="compress" />
         <exclude domain="external" path="export-staged" />
-        <exclude domain="file" path="absent_bg.abg" />
-        <exclude domain="file" path="absent_bg.abg.stamp" />
+        <exclude domain="file" path="tgs_bg.abg" />
+        <exclude domain="file" path="tgs_bg.abg.stamp" />
         <exclude domain="file" path="fonts/google" />
         <exclude domain="file" path="crashlogs" />
         <exclude domain="sharedpref" path="crashlogs.xml" />

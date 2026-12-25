@@ -29,7 +29,7 @@ Job *job(jlong handle) { return reinterpret_cast<Job *>(handle); }
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_app_absentmotion_ai_Whisper_nativeOpen(JNIEnv *env, jobject, jstring path, jint heads) {
+Java_ir_sina_tgsmotion_ai_Whisper_nativeOpen(JNIEnv *env, jobject, jstring path, jint heads) {
     const char *chars = path ? env->GetStringUTFChars(path, nullptr) : nullptr;
     if (!chars) return 0;
     whisper_context_params params = whisper_context_default_params();
@@ -54,18 +54,18 @@ Java_app_absentmotion_ai_Whisper_nativeOpen(JNIEnv *env, jobject, jstring path, 
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_app_absentmotion_ai_Whisper_nativeCancel(JNIEnv *, jobject, jlong handle) {
+Java_ir_sina_tgsmotion_ai_Whisper_nativeCancel(JNIEnv *, jobject, jlong handle) {
     job(handle)->cancel = true;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_app_absentmotion_ai_Whisper_nativeClose(JNIEnv *, jobject, jlong handle) {
+Java_ir_sina_tgsmotion_ai_Whisper_nativeClose(JNIEnv *, jobject, jlong handle) {
     whisper_free(job(handle)->ctx);
     delete job(handle);
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_app_absentmotion_ai_Whisper_nativeRun(JNIEnv *env, jobject, jlong handle, jfloatArray pcm, jboolean english,
+Java_ir_sina_tgsmotion_ai_Whisper_nativeRun(JNIEnv *env, jobject, jlong handle, jfloatArray pcm, jboolean english,
                                               jobject listener) {
     Job *j = job(handle);
     whisper_full_params p = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);

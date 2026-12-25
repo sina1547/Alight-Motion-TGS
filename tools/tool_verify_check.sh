@@ -26,8 +26,8 @@ refused "$root/pc" -PtoolVerificationOff=true packageAmpack --dry-run
 gradle "$root" -PtoolVerificationOff=true :app:assembleFossDebug --dry-run > "$log" 2>&1 || { echo "FAIL: the developer build was refused"; tail -20 "$log"; exit 1; }
 echo "ok: developer build allowed"
 gradle "$root" -q -PtoolVerificationOff=true :app:generateFossDebugBuildConfig
-grep -q "TOOL_VERIFY_OFF = true" android/build/generated/source/buildConfig/foss/debug/app/absentmotion/BuildConfig.java || { echo "FAIL: the developer build keeps verification on"; exit 1; }
+grep -q "TOOL_VERIFY_OFF = true" android/build/generated/source/buildConfig/foss/debug/ir/sina/tgsmotion/BuildConfig.java || { echo "FAIL: the developer build keeps verification on"; exit 1; }
 gradle "$root" -q :app:generateFossReleaseBuildConfig :app:generateFossDebugBuildConfig
-grep -q "TOOL_VERIFY_OFF = false" android/build/generated/source/buildConfig/foss/release/app/absentmotion/BuildConfig.java || { echo "FAIL: release BuildConfig"; exit 1; }
-grep -q "TOOL_VERIFY_OFF = false" android/build/generated/source/buildConfig/foss/debug/app/absentmotion/BuildConfig.java || { echo "FAIL: debug BuildConfig without the switch"; exit 1; }
+grep -q "TOOL_VERIFY_OFF = false" android/build/generated/source/buildConfig/foss/release/ir/sina/tgsmotion/BuildConfig.java || { echo "FAIL: release BuildConfig"; exit 1; }
+grep -q "TOOL_VERIFY_OFF = false" android/build/generated/source/buildConfig/foss/debug/ir/sina/tgsmotion/BuildConfig.java || { echo "FAIL: debug BuildConfig without the switch"; exit 1; }
 echo "ok: release and normal debug builds check tool signatures"

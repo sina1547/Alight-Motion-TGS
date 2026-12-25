@@ -1,4 +1,4 @@
-AbsentMotion is a free, open-source alternative to CapCut and Alight Motion: a motion graphics, animation and video editor. Everything runs on your phone and works offline. There is no subscription, no account and no advertising. Your projects stay on your device.
+TGS Motion is a free, open-source alternative to CapCut and Alight Motion: a motion graphics, animation and video editor. Everything runs on your phone and works offline. There is no subscription, no account and no advertising. Your projects stay on your device.
 
 <b>What you can do</b>
 
@@ -18,14 +18,14 @@ AbsentMotion is a free, open-source alternative to CapCut and Alight Motion: a m
 <li>14 languages: English, Indonesian, Hindi, Portuguese (Brazil), Spanish, Filipino, Vietnamese, Thai, Malay, Arabic, Persian, Turkish, Russian and Bengali.</li>
 </ul>
 
-AbsentMotion can open scene XML files and .amproj packages exported from Alight Motion, and it exports scene XML in the same format. Effects that AbsentMotion does not include are kept in the file and are not drawn. AbsentMotion saves its own packages as .absproj. AbsentMotion is an independent project. It is not affiliated with, endorsed by or sponsored by Alight Creative, Alight Motion, ByteDance or CapCut. Alight Motion and CapCut are trademarks of their owners.
+TGS Motion can open scene XML files and .amproj packages exported from Alight Motion, and it exports scene XML in the same format. Effects that TGS Motion does not include are kept in the file and are not drawn. TGS Motion saves its own packages as .absproj. TGS Motion is an independent project. It is not affiliated with, endorsed by or sponsored by Alight Creative, Alight Motion, ByteDance or CapCut. Alight Motion and CapCut are trademarks of their owners.
 
 <b>Good to know</b>
 
 <ul>
-<li>Some Alight Motion effects are not in AbsentMotion yet; they stay in imported files but are not drawn.</li>
+<li>Some Alight Motion effects are not in TGS Motion yet; they stay in imported files but are not drawn.</li>
 <li>Requires Android 13 or newer and a 64-bit ARM device with Vulkan 1.1 or OpenGL ES 3.0.</li>
 <li>This build contains no Google libraries. Background removal uses its own offline model.</li>
 </ul>
 
-AbsentMotion is released under the Apache License 2.0. The source code and the list of third-party software are in the project repository.
+TGS Motion is released under the Apache License 2.0. The source code and the list of third-party software are in the project repository.

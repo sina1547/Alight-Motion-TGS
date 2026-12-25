@@ -4,7 +4,7 @@ Alles auf dem Tab **Community** wird von einer Person geprüft, bevor es online 
 
 ## Was du teilen kannst
 
-- Projekte und Voreinstellungen, die du in AbsentMotion erstellt hast: Edits, Vorlagen, Intros, Textanimationen, Übergänge, Effektstapel.
+- Projekte und Voreinstellungen, die du in TGS Motion erstellt hast: Edits, Vorlagen, Intros, Textanimationen, Übergänge, Effektstapel.
 - Der Edit, das Projekt, die Voreinstellung oder die Kunst eines anderen, solange du ihn nennst: Schreib in die Beschreibung, wer es gemacht hat.
 - Bilder, Videos, Musik, Töne und Schriftarten, die du selbst gemacht hast oder die jemand gemacht hat, den du in der Beschreibung nennst.
 - Effekte, die du selbst geschrieben hast, oder Effekte, deren Lizenz das Teilen erlaubt: Schreib in die Beschreibung, woher sie stammen.
@@ -25,11 +25,11 @@ Alles auf dem Tab **Community** wird von einer Person geprüft, bevor es online 
 
 ## Gut zu wissen
 
-- Halte es für alle geeignet. Menschen jeden Alters nutzen AbsentMotion.
+- Halte es für alle geeignet. Menschen jeden Alters nutzen TGS Motion.
 - Projektpakete dürfen bis zu 20 MB groß sein, Voreinstellungen bis zu 1 MB und Effekte bis zu 512 KB.
 - Jeder Effekt braucht ein Vorschaubild, das ihn zeigt, in zwei Größen: ein kleines (192 × 192 WebP, unbewegt oder animiert bis 3 Sekunden) und ein großes (720 × 720 WebP), jeweils bis zu 150 KB.
 - Elemente werden unter CC BY 4.0 geteilt: Jeder darf sie nutzen und ändern, solange er nennt, wer sie gemacht hat.
 - Der Name bei deinem Element ist der Creator-Name, den du eingibst. Gib darin nichts Persönliches an.
 - Der Betreiber entscheidet, was veröffentlicht wird, und kann ein Element jederzeit entfernen.
 - Um ein Element zu melden, nutze das Meldeformular unter **Über** oder den Discord-Server.
-- Wurde etwas, das du gemacht hast, hier geteilt und du möchtest es entfernen lassen, sag uns auf dem Discord-Server von AbsentMotion Bescheid (**Einstellungen > Discord beitreten**).
+- Wurde etwas, das du gemacht hast, hier geteilt und du möchtest es entfernen lassen, sag uns auf dem Discord-Server von TGS Motion Bescheid (**Einstellungen > Discord beitreten**).

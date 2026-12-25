@@ -87,7 +87,7 @@
     <string name="export_save_gif">Зберегти GIF</string>
     <string name="export_save_image">Зберегти зображення</string>
     <string name="export_saving">Збереження…</string>
-    <string name="keep_absentmotion_open_and_your_screen">Не закривайте TGS Motion і не вимикайте екран, доки експорт не завершиться.</string>
+    <string name="keep_tgsmotion_open_and_your_screen">Не закривайте TGS Motion і не вимикайте екран, доки експорт не завершиться.</string>
     <string name="gif">GIF</string>
     <string name="export">Експорт</string>
     <string name="also_keep_a_copy_as_a">Також зберегти копію як шаблон</string>
@@ -141,7 +141,7 @@
     <string name="could_not_open_this_project">Не вдалося відкрити цей проєкт</string>
     <string name="restore">Відновити</string>
     <string name="discard">Відхилити</string>
-    <string name="absentmotion_closed_unexpectedly">TGS Motion несподівано закрився</string>
+    <string name="tgsmotion_closed_unexpectedly">TGS Motion несподівано закрився</string>
     <string name="restore_this_version">Відновити цю версію?</string>
     <string name="no_earlier_versions_yet_a_version">Попередніх версій поки немає. Версія зберігається щоразу, коли проєкт відкривається або закривається, а також кожні дві хвилини під час редагування.</string>
     <string name="still_working">Ще працюємо…</string>

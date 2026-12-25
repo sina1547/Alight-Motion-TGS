@@ -4,7 +4,7 @@ Tudo na aba **Comunidade** é verificado por uma pessoa antes de ser publicado. 
 
 ## O que você pode compartilhar
 
-- Projetos e predefinições que você criou no AbsentMotion: edições, modelos, introduções, animações de texto, transições, pilhas de efeitos.
+- Projetos e predefinições que você criou no TGS Motion: edições, modelos, introduções, animações de texto, transições, pilhas de efeitos.
 - Edição, projeto, predefinição ou arte de outra pessoa, desde que você dê o crédito: escreva quem fez na descrição.
 - Imagens, vídeos, músicas, sons e fontes, feitos por você ou por alguém a quem você dê crédito na descrição.
 - Efeitos que você escreveu, ou efeitos cuja licença permite compartilhar: diga na descrição de onde eles vieram.
@@ -25,11 +25,11 @@ Tudo na aba **Comunidade** é verificado por uma pessoa antes de ser publicado. 
 
 ## Bom saber
 
-- Mantenha tudo adequado para todos. Pessoas de todas as idades usam o AbsentMotion.
+- Mantenha tudo adequado para todos. Pessoas de todas as idades usam o TGS Motion.
 - Pacotes de projeto podem ter até 20 MB, predefinições até 1 MB e efeitos até 512 KB.
 - Todo efeito precisa de uma miniatura que o mostre, em dois tamanhos: uma pequena (WebP de 192 × 192, parada ou animada de até 3 segundos) e uma grande (WebP de 720 × 720), cada uma com até 150 KB.
 - Os itens são compartilhados sob a licença CC BY 4.0: qualquer pessoa pode usá-los e modificá-los desde que deem crédito a quem os criou.
 - O nome no seu item é o nome de criador que você digita. Não coloque nada pessoal nele.
 - O mantenedor decide o que é publicado e pode remover um item a qualquer momento.
 - Para denunciar um item, use o formulário de denúncia em **Sobre** ou o servidor do Discord.
-- Se algo que você criou foi compartilhado aqui e você quer que seja removido, avise a gente no servidor do Discord do AbsentMotion (**Configurações > Entrar no Discord**).
+- Se algo que você criou foi compartilhado aqui e você quer que seja removido, avise a gente no servidor do Discord do TGS Motion (**Configurações > Entrar no Discord**).

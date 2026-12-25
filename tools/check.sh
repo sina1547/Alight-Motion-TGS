@@ -33,7 +33,7 @@ lock() {
 }
 unlock() { python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_UN)'; exec 9>&-; }
 excerpt() {
-    grep -E "$1" "$2" | sed 's|file://[^ ]*/shared/kotlin/app/absentmotion/||' | head -40 >&2
+    grep -E "$1" "$2" | sed 's|file://[^ ]*/shared/kotlin/ir/sina/tgsmotion/||' | head -40 >&2
     sed -n '/What went wrong/,/^\* Try/p' "$2" | grep -v '^\* Try' | head -12 >&2
 }
 version_code=$(sed -n 's/^versionCode=//p' version.properties)
@@ -53,7 +53,7 @@ native_libs() {
             libamengine.so)
                 newer=$(find shared/cpp third_party/rnnoise -type f ! -name ai_jni.cpp ! -name whisper_jni.cpp ! -name lame_jni.cpp ! -name ffamp_jni.cpp -newer "$library" 2>/dev/null | head -n 1)
                 ;;
-            libabsent_ai.so) sources="shared/cpp/ai_jni.cpp shared/cpp/cutout.cpp shared/cpp/cutout.h third_party/rife_warp third_party/ncnn/src third_party/ncnn/glslang" ;;
+            libtgs_ai.so) sources="shared/cpp/ai_jni.cpp shared/cpp/cutout.cpp shared/cpp/cutout.h third_party/rife_warp third_party/ncnn/src third_party/ncnn/glslang" ;;
             libampy.so) sources="shared/cpp/py_bridge.c" ;;
             libwhisper_jni.so|libwhisper_jni_fast.so|libwhisper_jni_i8.so) sources="shared/cpp/whisper_jni.cpp third_party/whisper.cpp/src third_party/whisper.cpp/include third_party/whisper.cpp/ggml" ;;
             liblame_jni.so) sources="shared/cpp/lame_jni.cpp third_party/lame/include" ;;
@@ -86,7 +86,7 @@ publish|if [ -f tools/publish_forbidden.txt ]; then sh tools/publish_check.sh; e
 ui-contract|python3 tools/ui_contract_check.py|update the contract or the UI
 remaining-contract|python3 tools/remaining_contract_check.py|update the contract or the code
 tool-regressions|python3 tools/bug_regression_check.py|the tool scripts regressed
-tier|python3 tools/compat/tier_check.py|gate the feature with Tier.has or Tier.choice (shared/kotlin/app/absentmotion/Tier.kt)
+tier|python3 tools/compat/tier_check.py|gate the feature with Tier.has or Tier.choice (shared/kotlin/ir/sina/tgsmotion/Tier.kt)
 parity|python3 tools/parity_check.py|list the desktop gap in tools/parity.json, or build the feature for the desktop
 cutout-clean|sh tools/cutout_clean.sh|the cut-out clean-up host test
 textanim|sh tools/textanim.sh|the text animation host tests

@@ -4,7 +4,7 @@ Semua yang ada di tab **Komunitas** diperiksa oleh seseorang sebelum tampil. Ite
 
 ## Yang boleh Anda bagikan
 
-- Proyek dan preset yang Anda buat di AbsentMotion: hasil edit, templat, intro, animasi teks, transisi, tumpukan efek.
+- Proyek dan preset yang Anda buat di TGS Motion: hasil edit, templat, intro, animasi teks, transisi, tumpukan efek.
 - Hasil edit, proyek, preset, atau karya seni orang lain, selama Anda mencantumkan kreditnya: tulis siapa pembuatnya di deskripsi.
 - Gambar, video, musik, suara, dan font, yang dibuat oleh Anda atau oleh seseorang yang Anda beri kredit di deskripsi.
 - Efek yang kamu tulis sendiri, atau efek yang lisensinya mengizinkan untuk dibagikan: tulis asalnya di deskripsi.
@@ -25,11 +25,11 @@ Semua yang ada di tab **Komunitas** diperiksa oleh seseorang sebelum tampil. Ite
 
 ## Perlu diketahui
 
-- Buatlah sesuai untuk semua orang. Orang dari segala usia memakai AbsentMotion.
+- Buatlah sesuai untuk semua orang. Orang dari segala usia memakai TGS Motion.
 - Bundel proyek bisa berukuran hingga 20 MB, preset hingga 1 MB, dan efek hingga 512 KB.
 - Setiap efek perlu gambar mini yang menunjukkannya, dalam dua ukuran: kecil (WebP 192 × 192, diam atau animasi hingga 3 detik) dan besar (WebP 720 × 720), masing-masing hingga 150 KB.
 - Item dibagikan di bawah CC BY 4.0: siapa pun boleh memakai dan mengubahnya selama mencantumkan kredit untuk pembuatnya.
 - Nama pada item Anda adalah nama kreator yang Anda ketik. Jangan menulis hal pribadi di dalamnya.
 - Pengelola yang memutuskan apa yang tampil, dan dapat menurunkan item kapan saja.
 - Untuk melaporkan item, gunakan formulir laporan di **Tentang** atau server Discord.
-- Jika sesuatu yang Anda buat dibagikan di sini dan Anda ingin menurunkannya, beri tahu kami di server Discord AbsentMotion (**Pengaturan > Gabung ke Discord**).
+- Jika sesuatu yang Anda buat dibagikan di sini dan Anda ingin menurunkannya, beri tahu kami di server Discord TGS Motion (**Pengaturan > Gabung ke Discord**).

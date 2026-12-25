@@ -109,7 +109,7 @@ static char* copy_bytes(JNIEnv* env, jbyteArray array, size_t* length) {
     return copy;
 }
 
-JNIEXPORT jbyteArray JNICALL Java_app_absentmotion_tools_custom_ToolJs_nativeRun(
+JNIEXPORT jbyteArray JNICALL Java_ir_sina_tgsmotion_tools_custom_ToolJs_nativeRun(
     JNIEnv* env, jclass cls, jbyteArray source, jstring function, jbyteArray args, jobjectArray calls, jobject host, jlongArray limits) {
     (void)cls;
     Bridge b;

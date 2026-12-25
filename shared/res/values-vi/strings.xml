@@ -87,7 +87,7 @@
     <string name="export_save_gif">Lưu GIF</string>
     <string name="export_save_image">Lưu ảnh</string>
     <string name="export_saving">Đang lưu…</string>
-    <string name="keep_absentmotion_open_and_your_screen">Giữ TGS Motion mở và màn hình bật cho đến khi xuất xong.</string>
+    <string name="keep_tgsmotion_open_and_your_screen">Giữ TGS Motion mở và màn hình bật cho đến khi xuất xong.</string>
     <string name="gif">GIF</string>
     <string name="export">Xuất</string>
     <string name="also_keep_a_copy_as_a">Đồng thời lưu một bản sao làm Mẫu</string>
@@ -141,7 +141,7 @@
     <string name="could_not_open_this_project">Không thể mở dự án này</string>
     <string name="restore">Khôi phục</string>
     <string name="discard">Hủy bỏ</string>
-    <string name="absentmotion_closed_unexpectedly">TGS Motion đã đóng đột ngột</string>
+    <string name="tgsmotion_closed_unexpectedly">TGS Motion đã đóng đột ngột</string>
     <string name="restore_this_version">Khôi phục phiên bản này?</string>
     <string name="no_earlier_versions_yet_a_version">Chưa có phiên bản trước đó. Một phiên bản được lưu mỗi khi mở hoặc đóng dự án, và cứ hai phút một lần trong khi bạn chỉnh sửa.</string>
     <string name="still_working">Vẫn đang xử lý…</string>

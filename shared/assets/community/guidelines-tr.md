@@ -4,7 +4,7 @@
 
 ## Neleri paylaşabilirsiniz
 
-- AbsentMotion'da yaptığınız projeler ve ön ayarlar: kurgular, şablonlar, introlar, metin animasyonları, geçişler, efekt yığınları.
+- TGS Motion'da yaptığınız projeler ve ön ayarlar: kurgular, şablonlar, introlar, metin animasyonları, geçişler, efekt yığınları.
 - Başkasının kurgusu, projesi, ön ayarı veya sanat eseri, yapanı belirttiğiniz sürece: açıklamaya kimin yaptığını yazın.
 - Kendi yaptığınız ya da yapanını açıklamada belirttiğiniz görseller, videolar, müzikler, sesler ve yazı tipleri.
 - Kendi yazdığınız efektler ya da lisansı paylaşmaya izin veren efektler: nereden geldiklerini açıklamaya yazın.
@@ -25,11 +25,11 @@
 
 ## Bilmeniz gerekenler
 
-- Herkese uygun tutun. AbsentMotion'ı her yaştan insan kullanır.
+- Herkese uygun tutun. TGS Motion'ı her yaştan insan kullanır.
 - Proje paketleri en fazla 20 MB, ön ayarlar en fazla 1 MB, efektler en fazla 512 KB olabilir.
 - Her efektin onu gösteren bir küçük resmi olmalı, iki boyutta: küçük (192 × 192 WebP, sabit ya da en fazla 3 saniyelik hareketli) ve büyük (720 × 720 WebP), her biri en fazla 150 KB.
 - Öğeler CC BY 4.0 altında paylaşılır: yapanı belirttikleri sürece herkes onları kullanabilir ve değiştirebilir.
 - Öğenizdeki ad, yazdığınız yaratıcı adıdır. İçine kişisel hiçbir şey yazmayın.
 - Neyin yayınlanacağına bakımcı karar verir ve bir öğeyi istediği zaman kaldırabilir.
 - Bir öğeyi bildirmek için **Hakkında** bölümündeki bildirim formunu veya Discord sunucusunu kullanın.
-- Burada paylaşılan bir işiniz varsa ve kaldırılmasını istiyorsanız AbsentMotion'ın Discord sunucusunda bize haber verin (**Ayarlar > Discord'a katıl**).
+- Burada paylaşılan bir işiniz varsa ve kaldırılmasını istiyorsanız TGS Motion'ın Discord sunucusunda bize haber verin (**Ayarlar > Discord'a katıl**).

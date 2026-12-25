@@ -87,7 +87,7 @@
     <string name="export_save_gif">I-save ang GIF</string>
     <string name="export_save_image">I-save ang larawan</string>
     <string name="export_saving">Sine-save…</string>
-    <string name="keep_absentmotion_open_and_your_screen">Panatilihing bukas ang TGS Motion at naka-on ang screen hanggang matapos ang pag-export.</string>
+    <string name="keep_tgsmotion_open_and_your_screen">Panatilihing bukas ang TGS Motion at naka-on ang screen hanggang matapos ang pag-export.</string>
     <string name="gif">GIF</string>
     <string name="export">I-export</string>
     <string name="also_keep_a_copy_as_a">Magtabi rin ng kopya bilang Template</string>
@@ -141,7 +141,7 @@
     <string name="could_not_open_this_project">Hindi mabuksan ang proyektong ito</string>
     <string name="restore">I-restore</string>
     <string name="discard">Itapon</string>
-    <string name="absentmotion_closed_unexpectedly">Biglang nagsara ang TGS Motion</string>
+    <string name="tgsmotion_closed_unexpectedly">Biglang nagsara ang TGS Motion</string>
     <string name="restore_this_version">I-restore ang bersyong ito?</string>
     <string name="no_earlier_versions_yet_a_version">Wala pang naunang bersyon. Nagtatabi ng bersyon tuwing binubuksan o isinasara ang proyekto, at tuwing dalawang minuto habang nag-e-edit ka.</string>
     <string name="still_working">Ginagawa pa rin…</string>

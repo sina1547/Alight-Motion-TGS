@@ -87,7 +87,7 @@
     <string name="export_save_gif">Simpan GIF</string>
     <string name="export_save_image">Simpan imej</string>
     <string name="export_saving">Menyimpan…</string>
-    <string name="keep_absentmotion_open_and_your_screen">Pastikan TGS Motion dibuka dan skrin kekal hidup sehingga eksport selesai.</string>
+    <string name="keep_tgsmotion_open_and_your_screen">Pastikan TGS Motion dibuka dan skrin kekal hidup sehingga eksport selesai.</string>
     <string name="gif">GIF</string>
     <string name="export">Eksport</string>
     <string name="also_keep_a_copy_as_a">Juga simpan salinan sebagai templat</string>
@@ -141,7 +141,7 @@
     <string name="could_not_open_this_project">Tidak dapat membuka projek ini</string>
     <string name="restore">Pulihkan</string>
     <string name="discard">Buang</string>
-    <string name="absentmotion_closed_unexpectedly">TGS Motion ditutup secara tidak dijangka</string>
+    <string name="tgsmotion_closed_unexpectedly">TGS Motion ditutup secara tidak dijangka</string>
     <string name="restore_this_version">Pulihkan versi ini?</string>
     <string name="no_earlier_versions_yet_a_version">Belum ada versi terdahulu. Versi disimpan setiap kali projek dibuka atau ditutup, dan setiap dua minit semasa anda menyunting.</string>
     <string name="still_working">Masih memproses…</string>

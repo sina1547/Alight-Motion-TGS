@@ -1,4 +1,4 @@
-# Making tools for AbsentMotion
+# Making tools for TGS Motion
 
 A tool is a small add-on that anyone can write and share. It can add a button to the layer tools, show a form in Home › Tools,
 change the background of Home, vibrate the phone, show a label at the top of the editor, read and change the open project, work
@@ -8,9 +8,9 @@ Tools are written in **JavaScript**. Heavy maths can go in a **WebAssembly** mod
 JavaScript loads. Everything runs inside the app, in a sandbox, with limits on time and memory and only the permissions the
 tool asks for.
 
-People can only add tools from **Home › Community › Tools**. Every tool there is read, scanned and signed by the AbsentMotion
+People can only add tools from **Home › Community › Tools**. Every tool there is read, scanned and signed by the TGS Motion
 maintainer. The app refuses a tool that is not signed, that was changed after signing, or that was signed with another key:
-"This tool is not signed by AbsentMotion." To try your own tool before you send it, build the app with verification off
+"This tool is not signed by TGS Motion." To try your own tool before you send it, build the app with verification off
 (see [Testing your tool](#testing-your-tool)).
 
 The four example tools are in the Community repository, `tools/`: **Text Physics**, **Background Gradient**, **Haptics Demo**
@@ -94,7 +94,7 @@ java tools/ToolPack.java pack my-tool my-tool.amtool
 java tools/ToolPack.java verify my-tool.amtool
 ```
 
-`verify` says "not signed" for your own packages. Packages from Community say "signed by AbsentMotion".
+`verify` says "not signed" for your own packages. Packages from Community say "signed by TGS Motion".
 
 ## tool.json
 
@@ -267,7 +267,7 @@ Files are handles (`"f1"`), never paths. A tool can only open what the person pi
 
 | Call | What it does |
 |---|---|
-| `am.save(file)` | Saves a picture or video the tool made to the gallery (Pictures or Movies › AbsentMotion; on computers the Pictures and Videos folders). Returns where it went. At most 10 a run. |
+| `am.save(file)` | Saves a picture or video the tool made to the gallery (Pictures or Movies › TGS Motion; on computers the Pictures and Videos folders). Returns where it went. At most 10 a run. |
 
 ### Internet (`network`, `download`)
 
@@ -438,7 +438,7 @@ Every tool has `logo.svg`, drawn like the app's own icons so tools sit well next
   `stroke-linejoin`, `stroke-miterlimit`, `fill-rule`, `clip-rule`, `opacity`, `fill-opacity`, `stroke-opacity` (and `viewBox`,
   `width`, `height`, `version`, `xmlns` on the root). No colours, styles, gradients, images, links, scripts or text.
   At most 200 elements and 16 KB.
-- Do not use the AbsentMotion logo, other apps' logos or a tick mark that looks like a badge.
+- Do not use the TGS Motion logo, other apps' logos or a tick mark that looks like a badge.
 
 The app refuses a logo that breaks these rules ("The tool's logo.svg isn't a plain icon of shapes.").
 
@@ -453,7 +453,7 @@ cd pc && ./gradlew run -PtoolVerificationOff=true
 
 - It shows "Tool verification is off: tools are not checked and may be unsafe." when it starts.
 - Home › Tools › Added tools has **Add from file**. Pick your `.amtool`; the app shows its permissions as people will see them,
-  with "Not checked: tool verification is off" instead of "Signed by AbsentMotion".
+  with "Not checked: tool verification is off" instead of "Signed by TGS Motion".
 - Everything else works as in a normal build: permissions, limits, one undo step.
 - The switch only works on debug builds and `./gradlew run`. Release and packaged builds refuse it
   ("toolVerificationOff is for debug builds only ..."), and their verification is always on. `tools/tool_verify_check.sh` checks
@@ -480,17 +480,17 @@ To try the maths of a WebAssembly module quickly, keep a small `run` that calls 
   A lower version is refused, also after the tool was removed. The same version with other files is refused too.
 - A tool's page in Home › Tools turns it off and on, changes its settings, and removes it with everything it kept.
 - If a signed tool turns out to be unsafe, the maintainer lists it in Community, and every app that opens Community turns it
-  off: "AbsentMotion turned this tool off because it isn't safe."
+  off: "TGS Motion turned this tool off because it isn't safe."
 
 ## Error messages
 
 | Message | Why |
 |---|---|
-| This tool is not signed by AbsentMotion. | No signature, a changed file, or another key. |
+| This tool is not signed by TGS Motion. | No signature, a changed file, or another key. |
 | Tools can only be added from Community. | Add from file in a normal build. |
 | tool.json has a missing or wrong value: X | Check the key X against the tables above. |
 | The tool's logo.svg isn't a plain icon of shapes. | See [Logo](#logo). |
-| Update AbsentMotion to use this tool. | `minVersion` or `api` is newer than the app. |
+| Update TGS Motion to use this tool. | `minVersion` or `api` is newer than the app. |
 | A newer version of this tool was already added (N). | Raise `version`. |
 | main.js has no function onButton | Declare it with `function onButton(id, event, am) {}`. |
 | am.X is not a function / cannot read property of undefined | The tool did not ask for the permission that call needs. |

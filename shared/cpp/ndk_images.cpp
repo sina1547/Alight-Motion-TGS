@@ -42,7 +42,7 @@ void DeleteQueued(Frames* frames) {
 
 extern "C" {
 
-JNIEXPORT jlong JNICALL Java_app_absentmotion_media_NdkImages_open(JNIEnv*, jobject, jint width, jint height, jint count) {
+JNIEXPORT jlong JNICALL Java_ir_sina_tgsmotion_media_NdkImages_open(JNIEnv*, jobject, jint width, jint height, jint count) {
     auto* frames = new Frames();
     if (AImageReader_newWithUsage(width, height, AIMAGE_FORMAT_PRIVATE, AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE, count, &frames->reader) != AMEDIA_OK) {
         delete frames;
@@ -53,13 +53,13 @@ JNIEXPORT jlong JNICALL Java_app_absentmotion_media_NdkImages_open(JNIEnv*, jobj
     return reinterpret_cast<jlong>(frames);
 }
 
-JNIEXPORT jobject JNICALL Java_app_absentmotion_media_NdkImages_surface(JNIEnv* env, jobject, jlong handle) {
+JNIEXPORT jobject JNICALL Java_ir_sina_tgsmotion_media_NdkImages_surface(JNIEnv* env, jobject, jlong handle) {
     ANativeWindow* window = nullptr;
     if (AImageReader_getWindow(Of(handle)->reader, &window) != AMEDIA_OK || !window) return nullptr;
     return ANativeWindow_toSurface(env, window);
 }
 
-JNIEXPORT jlong JNICALL Java_app_absentmotion_media_NdkImages_poll(JNIEnv*, jobject, jlong handle, jlong timeoutMs) {
+JNIEXPORT jlong JNICALL Java_ir_sina_tgsmotion_media_NdkImages_poll(JNIEnv*, jobject, jlong handle, jlong timeoutMs) {
     Frames* frames = Of(handle);
     std::unique_lock<std::mutex> guard(frames->lock);
     frames->ready.wait_for(guard, std::chrono::milliseconds(timeoutMs), [&] { return !frames->images.empty() || frames->closed; });
@@ -69,13 +69,13 @@ JNIEXPORT jlong JNICALL Java_app_absentmotion_media_NdkImages_poll(JNIEnv*, jobj
     return reinterpret_cast<jlong>(image);
 }
 
-JNIEXPORT void JNICALL Java_app_absentmotion_media_NdkImages_drain(JNIEnv*, jobject, jlong handle) {
+JNIEXPORT void JNICALL Java_ir_sina_tgsmotion_media_NdkImages_drain(JNIEnv*, jobject, jlong handle) {
     Frames* frames = Of(handle);
     std::lock_guard<std::mutex> guard(frames->lock);
     DeleteQueued(frames);
 }
 
-JNIEXPORT void JNICALL Java_app_absentmotion_media_NdkImages_close(JNIEnv*, jobject, jlong handle) {
+JNIEXPORT void JNICALL Java_ir_sina_tgsmotion_media_NdkImages_close(JNIEnv*, jobject, jlong handle) {
     Frames* frames = Of(handle);
     {
         std::lock_guard<std::mutex> guard(frames->lock);
@@ -91,26 +91,26 @@ JNIEXPORT void JNICALL Java_app_absentmotion_media_NdkImages_close(JNIEnv*, jobj
     delete frames;
 }
 
-JNIEXPORT jlong JNICALL Java_app_absentmotion_media_NdkImages_timestamp(JNIEnv*, jobject, jlong image) {
+JNIEXPORT jlong JNICALL Java_ir_sina_tgsmotion_media_NdkImages_timestamp(JNIEnv*, jobject, jlong image) {
     int64_t ns = 0;
     AImage_getTimestamp(Image(image), &ns);
     return ns;
 }
 
-JNIEXPORT void JNICALL Java_app_absentmotion_media_NdkImages_crop(JNIEnv* env, jobject, jlong image, jintArray out) {
+JNIEXPORT void JNICALL Java_ir_sina_tgsmotion_media_NdkImages_crop(JNIEnv* env, jobject, jlong image, jintArray out) {
     AImageCropRect rect{};
     AImage_getCropRect(Image(image), &rect);
     const jint values[4] = {rect.left, rect.top, rect.right, rect.bottom};
     env->SetIntArrayRegion(out, 0, 4, values);
 }
 
-JNIEXPORT jobject JNICALL Java_app_absentmotion_media_NdkImages_buffer(JNIEnv* env, jobject, jlong image) {
+JNIEXPORT jobject JNICALL Java_ir_sina_tgsmotion_media_NdkImages_buffer(JNIEnv* env, jobject, jlong image) {
     AHardwareBuffer* buffer = nullptr;
     if (AImage_getHardwareBuffer(Image(image), &buffer) != AMEDIA_OK || !buffer) return nullptr;
     return AHardwareBuffer_toHardwareBuffer(env, buffer);
 }
 
-JNIEXPORT void JNICALL Java_app_absentmotion_media_NdkImages_release(JNIEnv*, jobject, jlong image) {
+JNIEXPORT void JNICALL Java_ir_sina_tgsmotion_media_NdkImages_release(JNIEnv*, jobject, jlong image) {
     AImage_delete(Image(image));
 }
 

@@ -26,8 +26,8 @@ def read(path):
 
 
 def kotlin_path(relative):
-    android = 'android/src/main/kotlin/app/absentmotion/' + relative
-    return android if (ROOT / android).exists() else 'shared/kotlin/app/absentmotion/' + relative
+    android = 'android/src/main/kotlin/ir/sina/tgsmotion/' + relative
+    return android if (ROOT / android).exists() else 'shared/kotlin/ir/sina/tgsmotion/' + relative
 
 
 def source(relative):
@@ -48,7 +48,7 @@ class UiContracts(unittest.TestCase):
         self.assertIn('bytesNeeded(AiSmooth.downloadBytes(fetching))', text)
 
     def test_export_probes_missing_media_inside_the_export_job_on_io(self):
-        before, job = source('ui/export/ExportScreen.kt').split('val job = app.absentmotion.platform.exportScope(scope).launch {', 1)
+        before, job = source('ui/export/ExportScreen.kt').split('val job = ir.sina.tgsmotion.platform.exportScope(scope).launch {', 1)
         self.assertNotIn('openAssetFileDescriptor', before)
         self.assertIn('val missing = withContext(Dispatchers.IO) {', job)
         self.assertIn('AudioClip.of(scene).isNotEmpty()', before)
@@ -175,8 +175,8 @@ class UiContracts(unittest.TestCase):
         self.assertIn('state.playing = false', text)
 
     def test_editor_menus_animate_in_and_out(self):
-        root = ROOT / 'shared/kotlin/app/absentmotion/ui/editor'
-        paths = sorted(str(p.relative_to(ROOT / 'shared/kotlin/app/absentmotion')) for p in root.rglob('*.kt'))
+        root = ROOT / 'shared/kotlin/ir/sina/tgsmotion/ui/editor'
+        paths = sorted(str(p.relative_to(ROOT / 'shared/kotlin/ir/sina/tgsmotion')) for p in root.rglob('*.kt'))
         for path in paths:
             self.assertIsNone(re.search(r'if \([^\n]*\) (MenuPopup|ChoiceList|ParentMenu|PasteStyleMenu|OverflowMenu)\(', source(path)), path)
         self.assertIn('Modifier.presence(scaleFrom = 0.92f', source('ui/editor/StructureUi.kt').split('internal fun ChoiceList', 1)[1])
@@ -185,9 +185,9 @@ class UiContracts(unittest.TestCase):
             self.assertIn('Presence(state.previewPanelOpen) { PreviewModePanel(', source(path))
 
     def test_every_editor_haptic_respects_the_vibration_setting(self):
-        root = ROOT / 'shared/kotlin/app/absentmotion/ui/editor'
+        root = ROOT / 'shared/kotlin/ir/sina/tgsmotion/ui/editor'
         for p in sorted(root.rglob('*.kt')):
-            path = str(p.relative_to(ROOT / 'shared/kotlin/app/absentmotion'))
+            path = str(p.relative_to(ROOT / 'shared/kotlin/ir/sina/tgsmotion'))
             for line in source(path).splitlines():
                 if 'performHapticFeedback(' in line:
                     self.assertTrue('state.settings.vibration' in line or 'if (vibrate)' in line, path)

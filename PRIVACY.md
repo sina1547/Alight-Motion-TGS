@@ -1,6 +1,6 @@
 # Privacy policy
 
-AbsentMotion is a free, open-source video and motion graphics editor for Android. It does not collect, store or share personal
+TGS Motion is a free, open-source video and motion graphics editor for Android. It does not collect, store or share personal
 data. There is no account, no advertising, no analytics and no tracking.
 
 ## Your projects and media
@@ -10,7 +10,7 @@ permissions let the app show your library and use the files you pick, on the dev
 
 The camera and microphone permissions are used only by the in-app camera, while it is open, to take the photos and
 videos you add to a project, and the camera to scan the code in Send between devices. Recordings are saved on the device. Backups of your projects are written to
-`Documents/AbsentMotion` on the device and stay there.
+`Documents/TgsMotion` on the device and stay there.
 
 While an export runs, the app shows its progress in a notification, so the export can continue when you switch to another app.
 On Android 13 and newer it asks for the notification permission at the first export; exports work the same if you say no.
@@ -39,7 +39,7 @@ The app asks for the internet permission for these things only:
 - **Links you give the app.** When you paste or drop an `https` link to a picture or video, or use Import project from link, the app downloads that file from the address you gave, following its redirects to other addresses. That site sees your IP address, as for any web request.
 - **Update check.** While "Check for a new version each time the app opens" is on (the app asks you once, on its first screens or at the first start after an update, and the switch is also in Settings), and when you tap Check for Update, the app makes one normal HTTPS request to GitHub (`api.github.com`) to read the latest version number. While the switch is on, the app also reads the project's README from `api.github.com` once each time it opens, to keep the Discord and feedback links up to date. With Community effect packs added, it also checks GitHub (`raw.githubusercontent.com`) once a day for changes to those packs. Nothing else is sent, and GitHub sees your IP address, as for any web request. Only if a newer version is shown and you tap Download update, the app downloads that version's app file (about 60 MB) from the GitHub release (`github.com`, which serves it from `release-assets.githubusercontent.com` or `objects.githubusercontent.com`), and for older releases its `SHA256SUMS.txt`; it is installed only after you confirm it in Android's installer.
 
-**Discord status.** On a computer, while "Show in Discord status" is on, the app tells the Discord app on the same computer that AbsentMotion is open, so Discord can show the AbsentMotion logo. No project or file details are included, and AbsentMotion itself sends nothing over the internet for this.
+**Discord status.** On a computer, while "Show in Discord status" is on, the app tells the Discord app on the same computer that TGS Motion is open, so Discord can show the TGS Motion logo. No project or file details are included, and TGS Motion itself sends nothing over the internet for this.
 
 **Send between devices** moves a project straight from one of your devices to another over your own Wi-Fi, only while you use it. The two devices connect to each other directly on the local network, nothing goes through the internet, and the transfer is encrypted with a one-time key from the QR code.
 
@@ -53,4 +53,4 @@ The app is not directed at children and collects nothing from anyone.
 ## Changes and contact
 
 If this policy changes, the new text appears in this file with the release that changes it. Questions can be asked through
-the issues page of the repository: https://github.com/Comett1225/AbsentMotion/issues
+the issues page of the repository: https://github.com/sina1547/Alight-Motion-TGS/issues

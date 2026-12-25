@@ -4,7 +4,7 @@ Which Alight Motion effects and blending modes come across when you import an Al
 
 ## Importing an Alight Motion project
 
-Export the project from Alight Motion as XML and open it in AbsentMotion. After the import, AbsentMotion shows a report that lists every effect it could not convert, how many layers use it, and any missing media, so nothing is dropped without you knowing.
+Export the project from Alight Motion as XML and open it in TGS Motion. After the import, TGS Motion shows a report that lists every effect it could not convert, how many layers use it, and any missing media, so nothing is dropped without you knowing.
 
 ## In short
 
@@ -14,11 +14,11 @@ Export the project from Alight Motion as XML and open it in AbsentMotion. After 
 - Not converted yet: **0**.
 - **Blending modes:** all of Alight's blending modes come across. Multiply, Subtract, Screen, Lighten and Darken get their opacity converted so they look the same.
 
-Something imports wrong? [Send the project as an Import problem](https://github.com/Comett1225/AbsentMotion/issues/new?template=import_problem.yml): the XML and a screenshot of the same moment in Alight Motion. That is the fastest way to get it fixed.
+Something imports wrong? [Send the project as an Import problem](https://github.com/sina1547/Alight-Motion-TGS/issues/new?template=import_problem.yml): the XML and a screenshot of the same moment in Alight Motion. That is the fastest way to get it fixed.
 
 ## Every Alight effect
 
-| Alight effect | In AbsentMotion | Result |
+| Alight effect | In TGS Motion | Result |
 |---|---|---|
 | Advanced Chroma Key | Advanced Chroma Key | Same look |
 | Auto-Shake | Auto-Shake | Same look |

@@ -4,7 +4,7 @@ Segala-galanya pada tab **Komuniti** disemak oleh seseorang sebelum ia dipaparka
 
 ## Apa yang boleh anda kongsi
 
-- Projek dan pratetap yang anda buat dalam AbsentMotion: suntingan, templat, intro, animasi teks, peralihan, timbunan kesan.
+- Projek dan pratetap yang anda buat dalam TGS Motion: suntingan, templat, intro, animasi teks, peralihan, timbunan kesan.
 - Suntingan, projek, pratetap atau seni orang lain, selagi anda memberi kredit kepada mereka: tulis siapa yang membuatnya dalam penerangan.
 - Gambar, video, muzik, bunyi dan fon, yang dibuat oleh anda atau seseorang yang anda beri kredit dalam penerangan.
 - Kesan yang anda tulis sendiri, atau kesan yang lesennya membenarkan perkongsian: nyatakan asalnya dalam penerangan.
@@ -25,11 +25,11 @@ Segala-galanya pada tab **Komuniti** disemak oleh seseorang sebelum ia dipaparka
 
 ## Baik untuk diketahui
 
-- Pastikan ia sesuai untuk semua orang. Orang pelbagai peringkat umur menggunakan AbsentMotion.
+- Pastikan ia sesuai untuk semua orang. Orang pelbagai peringkat umur menggunakan TGS Motion.
 - Bundel projek boleh sehingga 20 MB, pratetap sehingga 1 MB dan kesan sehingga 512 KB.
 - Setiap kesan memerlukan imej kecil yang menunjukkannya, dalam dua saiz: kecil (WebP 192 × 192, pegun atau beranimasi sehingga 3 saat) dan besar (WebP 720 × 720), setiap satu sehingga 150 KB.
 - Item dikongsi di bawah CC BY 4.0: sesiapa sahaja boleh menggunakan dan mengubahnya selagi mereka memberi kredit kepada pembuatnya.
 - Nama pada item anda ialah nama pencipta yang anda taip. Jangan letakkan apa-apa yang peribadi di dalamnya.
 - Penyelenggara memutuskan apa yang dipaparkan, dan boleh menurunkan item pada bila-bila masa.
 - Untuk melaporkan item, gunakan borang laporan dalam **Perihal** atau pelayan Discord.
-- Jika sesuatu yang anda buat telah dikongsi di sini dan anda mahu ia diturunkan, beritahu kami di pelayan Discord AbsentMotion (**Tetapan > Sertai Discord**).
+- Jika sesuatu yang anda buat telah dikongsi di sini dan anda mahu ia diturunkan, beritahu kami di pelayan Discord TGS Motion (**Tetapan > Sertai Discord**).

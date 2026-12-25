@@ -1,0 +1,245 @@
+name: TGS Motion Build and Release
+run-name: TGS Motion ${{ github.ref_name }} · build ${{ github.run_number }}
+
+on:
+  push:
+    branches:
+      - integration/tgsmotion-base
+      - feature/native-tgs-integration-2026-12-11
+      - feature/tgs-motion-release-2026-12-11
+      - fix/tgs-motion-ci-release-2026-12-12
+      - fix/tgs-import-path-geometry-2026-12-12
+      - fix/tgs-import-timeline-geometry-gradient
+      - fix/tgs-lottie-parent-pivot
+      - fix/tgs-import-ci-and-pivot-2026-12-14
+      - fix/tgs-import-shape-groups-2026-12-14
+      - fix/tgs-import-memory-color-render-2026-12-14
+      - fix/anr-async-surface-detach-2026-12-15
+      - fix/adreno610-black-canvas-2026-12-15
+      - fix/tgs-paint-opacity-position-2026-12-15
+      - feature/tgsstudio-ui-build-fixes-2026-12-11
+      - release
+      - feat/tgs-native-eight-stage-single-build-2026-12-23
+      - fix/tgs-taqvim-regression-single-job-2026-12-23
+
+concurrency:
+  group: tgs-motion-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: TGS regression checks and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    outputs:
+      version_name: ${{ steps.app_version.outputs.version_name }}
+    steps:
+      - name: Install build dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 python3-fonttools python3-pil nodejs build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: true
+      - name: Configure Git workspace trust
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Install Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "platforms;android-35" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Install Java 17 toolchain
+        run: |
+          set -eu
+          curl -fsSL 'https://api.adoptium.net/v3/assets/latest/17/hotspot?architecture=x64&image_type=jdk&os=linux&vendor=eclipse' -o /tmp/jdk17.json
+          JDK_URL="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["link"])')"
+          JDK_SHA="$(python3 -c 'import json; print(json.load(open("/tmp/jdk17.json"))[0]["binary"]["package"]["checksum"])')"
+          curl -fsSL "$JDK_URL" -o /tmp/jdk17.tar.gz
+          echo "$JDK_SHA  /tmp/jdk17.tar.gz" | sha256sum -c -
+          mkdir -p /opt/jdk17
+          tar -xzf /tmp/jdk17.tar.gz -C /opt/jdk17 --strip-components=1
+      - name: Prepare Gradle
+        run: |
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          echo 'org.gradle.java.installations.paths=/opt/jdk17' >> gradle.properties
+      - name: Cache Gradle dependencies (verification)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-jdk17-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}-verify
+          restore-keys: |
+            ${{ runner.os }}-jdk17-gradle-
+      - name: Run static checks, compilation and unit tests
+        run: sh tools/check.sh --quick
+      - name: Run TGS Studio module unit tests
+        run: ./gradlew :document:test :parser:test :renderer:test :editor:test :export:test --no-daemon
+      - name: Run TGS Studio app-level interop unit tests
+        run: ./gradlew :tgsstudio-app:testDebugUnitTest --no-daemon
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: integration-test-reports
+          path: |
+            android/build/test-results
+            android/build/reports/tests
+            build/check
+          if-no-files-found: ignore
+      - name: Restore pinned engine source submodules
+        if: github.ref == 'refs/heads/release'
+        run: |
+          set -eu
+          fetch_submodule() {
+            path="$1"
+            remote="$2"
+            commit="$3"
+            mkdir -p "$path"
+            git -C "$path" init -q
+            git -C "$path" remote add origin "$remote"
+            git -C "$path" fetch -q --depth 1 origin "$commit"
+            git -C "$path" checkout -q --detach FETCH_HEAD
+          }
+          fetch_submodule third_party/whisper.cpp https://github.com/ggml-org/whisper.cpp.git d1be6fde11ac6e0407606b4e42fe72d34add8037
+          fetch_submodule third_party/ncnn https://github.com/Tencent/ncnn.git 7e36d25cb153092ba87a60530455c7376fedf452
+          fetch_submodule third_party/FFamp https://github.com/Comett1225/FFamp.git f243d13f3e100dee88b62ca9f99107a27719d93d
+          git -C third_party/ncnn submodule update --init --recursive
+      - name: Cache Gradle dependencies (APK)
+        if: github.ref == 'refs/heads/release'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-jdk17-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}-apk
+          restore-keys: |
+            ${{ runner.os }}-jdk17-gradle-
+      - name: Restore pinned Skia and GN build cache
+        if: github.ref == 'refs/heads/release'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            third_party/skia
+            third_party/gn-src
+          key: ${{ runner.os }}-skia-arm64-95ee33d7ec7791ab9c071675710a14fe6408ae4f-ndk30-${{ hashFiles('tools/build_skia.sh', 'tools/build_gn.sh', 'tools/skia_sync.py', 'tools/skia-args.gn', 'tools/skia-patches/*.patch') }}
+      - name: Build Skia for ARM64
+        if: github.ref == 'refs/heads/release'
+        id: skia_build
+        run: |
+          START_TIME="$(date +%s)"
+          tools/build_skia.sh
+          ELAPSED="$(( $(date +%s) - START_TIME ))"
+          echo "Skia ARM64 build: ${ELAPSED}s" >> "$GITHUB_STEP_SUMMARY"
+      - name: Read APK release metadata
+        if: github.ref == 'refs/heads/release'
+        id: app_version
+        run: |
+          VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
+          VERSION_CODE="$(sed -n 's/^versionCode=//p' version.properties)"
+          test -n "$VERSION_NAME" && test -n "$VERSION_CODE"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+      - name: Validate permanent release signing key
+        if: github.ref == 'refs/heads/release'
+        id: signing
+        shell: bash
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "$SIGNING_KEYSTORE_BASE64" ]] || missing+=("SIGNING_KEYSTORE_BASE64")
+          [[ -n "$SIGNING_STORE_PASSWORD" ]] || missing+=("SIGNING_STORE_PASSWORD")
+          [[ -n "$SIGNING_KEY_ALIAS" ]] || missing+=("SIGNING_KEY_ALIAS")
+          [[ -n "$SIGNING_KEY_PASSWORD" ]] || missing+=("SIGNING_KEY_PASSWORD")
+          if (( ${#missing[@]} )); then
+            printf 'Missing required GitHub Actions secrets: %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/tgs-motion-release.jks"
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" >/dev/null
+          CERT_SHA256="$(keytool -exportcert -keystore "$KEYSTORE" -storepass "$SIGNING_STORE_PASSWORD" -alias "$SIGNING_KEY_ALIAS" | sha256sum | awk '{print $1}')"
+          test -n "$CERT_SHA256"
+          chmod 600 "$KEYSTORE"
+          echo "store_file=$KEYSTORE" >> "$GITHUB_OUTPUT"
+          echo "cert_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
+      - name: Build unsigned release APK
+        if: github.ref == 'refs/heads/release'
+        run: ./gradlew :app:assembleFossRelease --no-daemon
+      - name: Sign release APK with permanent keystore
+        if: github.ref == 'refs/heads/release'
+        env:
+          SIGNING_STORE_FILE: ${{ steps.signing.outputs.store_file }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -eu
+          VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
+          VERSION_CODE="$(sed -n 's/^versionCode=//p' version.properties)"
+          INPUT_APK="$(find android/build/outputs/apk/foss/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$INPUT_APK" && test -n "$VERSION_NAME" && test -n "$VERSION_CODE"
+          ALIGNED="$RUNNER_TEMP/tgs-motion-aligned.apk"
+          OUTPUT="android/build/outputs/apk/foss/release/TGS-Motion-v${VERSION_NAME}_${VERSION_CODE}.apk"
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 "$INPUT_APK" "$ALIGNED"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign \
+            --ks "$SIGNING_STORE_FILE" \
+            --ks-key-alias "$SIGNING_KEY_ALIAS" \
+            --ks-pass env:SIGNING_STORE_PASSWORD \
+            --key-pass env:SIGNING_KEY_PASSWORD \
+            --out "$OUTPUT" "$ALIGNED"
+          test -s "$OUTPUT"
+      - name: Verify release APK signature, certificate, package and ABI
+        if: github.ref == 'refs/heads/release'
+        shell: bash
+        env:
+          EXPECTED_CERT_SHA256: ${{ steps.signing.outputs.cert_sha256 }}
+        run: |
+          set -eu
+          VERSION_NAME="$(sed -n 's/^versionName=//p' version.properties)"
+          VERSION_CODE="$(sed -n 's/^versionCode=//p' version.properties)"
+          APK="android/build/outputs/apk/foss/release/TGS-Motion-v${VERSION_NAME}_${VERSION_CODE}.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/apk-signature.txt"
+          ACTUAL_SHA="$(awk '/certificate SHA-256 digest:/ {print $NF; exit}' "$RUNNER_TEMP/apk-signature.txt" | tr -d '[:space:]:')"
+          EXPECTED_SHA="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d '[:space:]:')"
+          test -n "$ACTUAL_SHA" && test -n "$EXPECTED_SHA"
+          if [ "${ACTUAL_SHA,,}" != "${EXPECTED_SHA,,}" ]; then
+            echo "APK certificate fingerprint does not match the certificate exported from the configured keystore." >&2
+            echo "Expected: $EXPECTED_SHA" >&2
+            echo "Actual:   $ACTUAL_SHA" >&2
+            exit 1
+          fi
+          BADGING="$("$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK")"
+          printf '%s\n' "$BADGING" | grep -F "package: name='ir.sina.tgsmotion'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
+          unzip -l "$APK" | grep 'lib/arm64-v8a/' > /dev/null
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.ref == 'refs/heads/release'
+        with:
+          name: tgs-motion-arm64-release-signed
+          path: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk
+          if-no-files-found: error
+      - name: Publish direct APK download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.app_version.outputs.version_name }}-build${{ github.run_number }}
+          name: TGS Motion v${{ steps.app_version.outputs.version_name }}
+          prerelease: false
+          files: android/build/outputs/apk/foss/release/TGS-Motion-v*.apk

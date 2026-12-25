@@ -9,7 +9,7 @@ DATA = ROOT / "tools/alight_compat.json"
 FOREIGN = ROOT / "shared/assets/effects/foreign.json"
 EFFECTS = ROOT / "shared/assets/effects"
 PAGE = ROOT / "docs/ALIGHT_COMPATIBILITY.md"
-ISSUE = "https://github.com/Comett1225/AbsentMotion/issues/new?template=import_problem.yml"
+ISSUE = "https://github.com/sina1547/Alight-Motion-TGS/issues/new?template=import_problem.yml"
 LABELS = {"same": "Same look", "close": "Very close", "similar": "Similar, not identical", "unmeasured": "Converted, not compared yet", "none": "Not converted yet"}
 ORDER = ["same", "close", "similar", "unmeasured", "none"]
 
@@ -51,7 +51,7 @@ def build():
         "",
         "## Importing an Alight Motion project",
         "",
-        "Export the project from Alight Motion as XML and open it in AbsentMotion. After the import, AbsentMotion shows a report that lists every effect it could not convert, how many layers use it, and any missing media, so nothing is dropped without you knowing.",
+        "Export the project from Alight Motion as XML and open it in TGS Motion. After the import, TGS Motion shows a report that lists every effect it could not convert, how many layers use it, and any missing media, so nothing is dropped without you knowing.",
         "",
         "## In short",
         "",
@@ -65,7 +65,7 @@ def build():
         "",
         "## Every Alight effect",
         "",
-        "| Alight effect | In AbsentMotion | Result |",
+        "| Alight effect | In TGS Motion | Result |",
         "|---|---|---|",
     ]
     lines += ["| %s | %s | %s |" % (t[2], t[3], t[4]) for t in table]
