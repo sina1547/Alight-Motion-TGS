@@ -594,10 +594,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun importUris(uris: List<Uri>, classifyEffects: Boolean = true) {
-        if (uris.size == 1 && isTgsUri(uris.single())) {
-            startActivity(NativeTgsEditorActivity.intent(this, uris.single()))
-            return
-        }
         lifecycleScope.launch {
             val projects = if (classifyEffects) {
                 val (effects, remaining) = withContext(Dispatchers.IO) {
