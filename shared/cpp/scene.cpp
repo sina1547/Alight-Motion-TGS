@@ -957,7 +957,11 @@ void DrawScene(SkCanvas* canvas, const Scene& scene, double timeMs, const MediaP
     ClipSceneToPixels(canvas, scene.width, scene.height);
     canvas->drawColor(scene.bgColor);
     SetLayerEffects(effects, &scene);
+    bool cuts = false;
+    for (const auto& layer : scene.layers) cuts |= layer.blending == "mask" || layer.blending == "exclude";
+    if (cuts) canvas->saveLayer(nullptr, nullptr);
     DrawLayerList(canvas, scene, scene.layers, timeMs, pictures);
+    if (cuts) canvas->restore();
     SetLayerEffects(nullptr, nullptr);
     canvas->restore();
 }

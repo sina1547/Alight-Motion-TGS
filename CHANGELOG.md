@@ -1,3 +1,8 @@
+## [5.5.53] - 2026-12-26
+
+### Fixed
+- Nested scenes keep their start time on TGS export.
+
 ## [5.5.52] - 2026-12-25
 
 ### Fixed
