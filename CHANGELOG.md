@@ -1,3 +1,9 @@
+## [5.5.52] - 2026-12-25
+
+### Fixed
+- TGS import keeps gradient type and static or animated start and end points instead of resetting them.
+- Layer masks that cannot be kept are now reported on import instead of being dropped silently.
+
 ## [5.5.51] - 2026-12-25
 
 ### Fixed

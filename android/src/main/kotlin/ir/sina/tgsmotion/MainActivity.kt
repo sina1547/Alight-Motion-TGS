@@ -666,6 +666,9 @@ class MainActivity : ComponentActivity() {
                             val converted = TgsMotionInterop.toTgsMotionProject(tgsBytes, displayName)
                             if (converted.skippedLayers > 0) Log.w("AMImport", "TGS import skipped ${converted.skippedLayers} unsupported layers")
                             converted.warnings.forEach { warning -> Log.w("AMImport", "TGS import fidelity: $warning") }
+                            if (converted.warnings.isNotEmpty() && !quiet) withContext(Dispatchers.Main) {
+                                Toast.makeText(this@MainActivity, converted.warnings.joinToString("\n"), Toast.LENGTH_LONG).show()
+                            }
                             importer.import { ByteArrayInputStream(converted.projectXml) }
                         } else importer.import { contentResolver.openInputStream(uri)?.stoppableImport(job) }
                         withContext(Dispatchers.Main) { addedEffects.confirmImported(items, store) }
