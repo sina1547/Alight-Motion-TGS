@@ -1,0 +1,1 @@
+TGS import now keeps gradient type and endpoints, and warns when a layer mask cannot be kept.
