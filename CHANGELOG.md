@@ -1,3 +1,8 @@
+## [5.5.55] - 2026-12-26
+
+### Fixed
+- Layers inside nested TGS scenes stay where they belong.
+
 ## [5.5.54] - 2026-12-26
 
 ### Fixed

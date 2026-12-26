@@ -1,0 +1,1 @@
+Layers inside nested TGS scenes now stay in place.
