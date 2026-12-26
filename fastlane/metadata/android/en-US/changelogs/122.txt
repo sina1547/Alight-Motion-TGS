@@ -1,0 +1,1 @@
+TGS holes and grouped shapes are kept; radial gradients stay circular.

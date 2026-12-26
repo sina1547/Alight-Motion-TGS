@@ -215,13 +215,16 @@ half4 sampleGradient(float f) {
 }
 half4 main(float2 xy) {
     float2 st = (xy - box.xy) / box.zw;
+    float2 q = st * box.zw;
+    float2 q0 = p0 * box.zw;
+    float2 q1 = p1 * box.zw;
     float f;
     if (kind < 0.5) {
-        float2 b = p1 - p0;
-        float u = clamp(dot(st - p0, b) / max(dot(b, b), 1.0e-9), 0.0, 1.0);
+        float2 b = q1 - q0;
+        float u = clamp(dot(q - q0, b) / max(dot(b, b), 1.0e-9), 0.0, 1.0);
         f = smoothstep(0.0, 1.0, u);
     } else if (kind < 1.5) {
-        f = smoothstep(0.0, 1.0, distance(st, p0) / max(distance(p1, p0), 1.0e-6));
+        f = smoothstep(0.0, 1.0, distance(q, q0) / max(distance(q1, q0), 1.0e-6));
     } else {
         float2 xy2 = st - p0;
         float2 zw = p1 - p0;

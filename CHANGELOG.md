@@ -1,3 +1,8 @@
+## [5.5.54] - 2026-12-26
+
+### Fixed
+- TGS holes and shapes inside subgroups are kept, and radial gradients stay circular.
+
 ## [5.5.53] - 2026-12-26
 
 ### Fixed
