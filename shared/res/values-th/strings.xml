@@ -3240,4 +3240,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">ส่งออก TGS ไม่สำเร็จ: %1$s</string>
     <string name="home_import_tgs">นำเข้า Telegram TGS</string>
+    <string name="blend_cat_track_matte">แทร็กแมตต์</string>
+    <string name="blend_alpha_matte">อัลฟาแมตต์</string>
+    <string name="blend_alpha_inverted_matte">อัลฟาแมตต์กลับด้าน</string>
+    <string name="blend_luma_matte">ลูมาแมตต์</string>
+    <string name="blend_luma_inverted_matte">ลูมาแมตต์กลับด้าน</string>
 </resources>
