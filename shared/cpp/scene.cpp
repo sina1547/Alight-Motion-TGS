@@ -961,7 +961,7 @@ void DrawScene(SkCanvas* canvas, const Scene& scene, double timeMs, const MediaP
     canvas->drawColor(scene.bgColor);
     SetLayerEffects(effects, &scene);
     bool cuts = false;
-    for (const auto& layer : scene.layers) cuts |= layer.blending == "mask" || layer.blending == "exclude";
+    for (const auto& layer : scene.layers) cuts |= layer.blending == "mask" || layer.blending == "exclude" || layer.blending == "inverted mask" || layer.blending == "luma mask" || layer.blending == "inverted luma mask";
     if (cuts) canvas->saveLayer(nullptr, nullptr);
     DrawLayerList(canvas, scene, scene.layers, timeMs, pictures);
     if (cuts) canvas->restore();
