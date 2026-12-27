@@ -3326,4 +3326,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">Échec de l’exportation TGS : %1$s</string>
     <string name="home_import_tgs">Importer Telegram TGS</string>
+    <string name="blend_cat_track_matte">Cache de suivi</string>
+    <string name="blend_alpha_matte">Cache alpha</string>
+    <string name="blend_alpha_inverted_matte">Cache alpha inversé</string>
+    <string name="blend_luma_matte">Cache de luminance</string>
+    <string name="blend_luma_inverted_matte">Cache de luminance inversé</string>
 </resources>

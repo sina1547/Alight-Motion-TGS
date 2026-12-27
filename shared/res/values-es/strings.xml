@@ -3326,4 +3326,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">Error al exportar TGS: %1$s</string>
     <string name="home_import_tgs">Importar Telegram TGS</string>
+    <string name="blend_cat_track_matte">Mate de seguimiento</string>
+    <string name="blend_alpha_matte">Mate alfa</string>
+    <string name="blend_alpha_inverted_matte">Mate alfa invertido</string>
+    <string name="blend_luma_matte">Mate de luminancia</string>
+    <string name="blend_luma_inverted_matte">Mate de luminancia invertido</string>
 </resources>

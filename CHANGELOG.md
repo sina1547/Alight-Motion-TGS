@@ -1,3 +1,11 @@
+## [5.5.57] - 2026-12-27
+
+### Added
+- Adds Alpha Inverted, Luma and Luma Inverted Track Matte modes to the Blending panel and native renderer.
+
+### Changed
+- Labels the existing Mask mode as Alpha Matte while preserving Exclude as a separate mode.
+
 ## [5.5.56] - 2026-12-27
 
 ### Fixed

@@ -1597,6 +1597,7 @@
     <string name="blend_cat_difference">Difference</string>
     <string name="blend_cat_color">Color</string>
     <string name="blend_cat_mask">Mask</string>
+    <string name="blend_cat_track_matte">Track Matte</string>
     <string name="blend_normal">Normal</string>
     <string name="blend_multiply">Multiply</string>
     <string name="blend_darken">Darken</string>
@@ -1625,6 +1626,10 @@
     <string name="blend_luminance">Luminance</string>
     <string name="blend_mask">Mask</string>
     <string name="blend_exclude">Exclude</string>
+    <string name="blend_alpha_matte">Alpha Matte</string>
+    <string name="blend_alpha_inverted_matte">Alpha Inverted Matte</string>
+    <string name="blend_luma_matte">Luma Matte</string>
+    <string name="blend_luma_inverted_matte">Luma Inverted Matte</string>
     <string name="camerapanel_view_angle">View Angle</string>
     <string name="camerapanel_zoom">Zoom</string>
     <string name="camerapanel_focus_distance">Focus Distance</string>

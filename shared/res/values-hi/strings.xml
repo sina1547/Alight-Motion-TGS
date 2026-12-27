@@ -3283,4 +3283,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">TGS निर्यात विफल: %1$s</string>
     <string name="home_import_tgs">Telegram TGS आयात करें</string>
+    <string name="blend_cat_track_matte">ट्रैक मैट</string>
+    <string name="blend_alpha_matte">अल्फ़ा मैट</string>
+    <string name="blend_alpha_inverted_matte">उल्टा अल्फ़ा मैट</string>
+    <string name="blend_luma_matte">लूमा मैट</string>
+    <string name="blend_luma_inverted_matte">उल्टा लूमा मैट</string>
 </resources>

@@ -3283,4 +3283,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">‏TGS برآمد ناکام: %1$s</string>
     <string name="home_import_tgs">‏Telegram TGS درآمد کریں</string>
+    <string name="blend_cat_track_matte">ٹریک میٹ</string>
+    <string name="blend_alpha_matte">الفا میٹ</string>
+    <string name="blend_alpha_inverted_matte">الٹا الفا میٹ</string>
+    <string name="blend_luma_matte">لوما میٹ</string>
+    <string name="blend_luma_inverted_matte">الٹا لوما میٹ</string>
 </resources>

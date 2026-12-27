@@ -3240,4 +3240,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">TGS 导出失败：%1$s</string>
     <string name="home_import_tgs">导入 Telegram TGS</string>
+    <string name="blend_cat_track_matte">轨道遮罩</string>
+    <string name="blend_alpha_matte">Alpha 遮罩</string>
+    <string name="blend_alpha_inverted_matte">反转 Alpha 遮罩</string>
+    <string name="blend_luma_matte">亮度遮罩</string>
+    <string name="blend_luma_inverted_matte">反转亮度遮罩</string>
 </resources>

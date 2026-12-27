@@ -3455,4 +3455,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">تعذّر تصدير TGS: %1$s</string>
     <string name="home_import_tgs">استيراد Telegram TGS</string>
+    <string name="blend_cat_track_matte">قناع التتبّع</string>
+    <string name="blend_alpha_matte">قناع ألفا</string>
+    <string name="blend_alpha_inverted_matte">قناع ألفا معكوس</string>
+    <string name="blend_luma_matte">قناع الإضاءة</string>
+    <string name="blend_luma_inverted_matte">قناع الإضاءة المعكوس</string>
 </resources>

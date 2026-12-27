@@ -3240,4 +3240,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">Ekspor TGS gagal: %1$s</string>
     <string name="home_import_tgs">Impor Telegram TGS</string>
+    <string name="blend_cat_track_matte">Track Matte</string>
+    <string name="blend_alpha_matte">Matte Alfa</string>
+    <string name="blend_alpha_inverted_matte">Matte Alfa Terbalik</string>
+    <string name="blend_luma_matte">Matte Luma</string>
+    <string name="blend_luma_inverted_matte">Matte Luma Terbalik</string>
 </resources>

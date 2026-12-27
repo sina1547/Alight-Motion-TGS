@@ -3369,4 +3369,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">Не вдалося експортувати TGS: %1$s</string>
     <string name="home_import_tgs">Імпортувати Telegram TGS</string>
+    <string name="blend_cat_track_matte">Трек-мат</string>
+    <string name="blend_alpha_matte">Альфа-мат</string>
+    <string name="blend_alpha_inverted_matte">Інвертований альфа-мат</string>
+    <string name="blend_luma_matte">Мат за яскравістю</string>
+    <string name="blend_luma_inverted_matte">Інвертований мат за яскравістю</string>
 </resources>
