@@ -3240,4 +3240,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">TGS 내보내기 실패: %1$s</string>
     <string name="home_import_tgs">Telegram TGS 가져오기</string>
+    <string name="blend_cat_track_matte">트랙 매트</string>
+    <string name="blend_alpha_matte">알파 매트</string>
+    <string name="blend_alpha_inverted_matte">반전 알파 매트</string>
+    <string name="blend_luma_matte">루마 매트</string>
+    <string name="blend_luma_inverted_matte">반전 루마 매트</string>
 </resources>
