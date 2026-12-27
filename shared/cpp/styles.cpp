@@ -188,6 +188,12 @@ float PremulOpacity(const Layer& l, double timeMs) {
 
 bool IsNormal(const std::string& id) { return id.empty() || id == "normal"; }
 
+bool IsTrackMatte(const std::string& id) {
+    return id == "alpha-matte" || id == "alpha-inverted-matte" || id == "luma-matte" || id == "luma-inverted-matte";
+}
+bool IsLumaMatte(const std::string& id) { return id == "luma-matte" || id == "luma-inverted-matte"; }
+bool IsInvertedMatte(const std::string& id) { return id == "alpha-inverted-matte" || id == "luma-inverted-matte"; }
+
 sk_sp<SkShader> GradientShader(const Gradient& g, const SkRect& bounds, float alpha, float t) {
     static sk_sp<SkRuntimeEffect> effect = [] {
         auto result = SkRuntimeEffect::MakeForShader(SkString(R"(
@@ -2607,6 +2613,43 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
     gEffectList = &layers;
     const auto drawStackOf = [&](size_t i, size_t end) {
         const Layer& base = layers[i];
+        const bool trackMatteStack = end > i + 1 &&
+            std::all_of(layers.begin() + i + 1, layers.begin() + end,
+                        [](const Layer& layer) { return IsTrackMatte(layer.blending); });
+        if (trackMatteStack) {
+            for (size_t k = i + 1; k < end; ++k) {
+                const Layer& target = layers[k];
+                canvas->saveLayer(nullptr, nullptr);
+                SkPaint mattePaint;
+                if (IsLumaMatte(target.blending)) {
+                    const bool inverted = IsInvertedMatte(target.blending);
+                    const float matrix[20] = {
+                        0, 0, 0, 0, 0,
+                        0, 0, 0, 0, 0,
+                        0, 0, 0, 0, 0,
+                        inverted ? -0.299f : 0.299f,
+                        inverted ? -0.587f : 0.587f,
+                        inverted ? -0.114f : 0.114f,
+                        inverted ? 1.0f : 0.0f,
+                        0,
+                    };
+                    mattePaint.setColorFilter(SkColorFilters::Matrix(matrix));
+                }
+                canvas->saveLayer(nullptr, &mattePaint);
+                Override matte;
+                matte.blend = true;
+                matte.mode = SkBlendMode::kSrcOver;
+                DrawOne(canvas, layers, base, timeMs, pictures, matte);
+                canvas->restore();
+
+                Override composited;
+                composited.blend = true;
+                composited.mode = IsInvertedMatte(target.blending) ? SkBlendMode::kSrcOut : SkBlendMode::kSrcIn;
+                DrawOne(canvas, layers, target, timeMs, pictures, composited);
+                canvas->restore();
+            }
+            return;
+        }
         if (end == i + 1) {
             DrawOne(canvas, layers, base, timeMs, pictures, Override());
             if (EffectsApply(layers, base)) Pulse();

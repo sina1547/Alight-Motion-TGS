@@ -1,0 +1,1 @@
+Adds Alpha, Alpha Inverted, Luma and Luma Inverted Track Matte modes to the Blending panel and native renderer.

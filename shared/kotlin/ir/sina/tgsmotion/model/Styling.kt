@@ -127,6 +127,11 @@ val Layer.blend: String get() = node["blending"] ?: "normal"
 
 fun Layer.withBlend(id: String): Layer = copy(node = node.with("blending", id.takeUnless { it == "normal" }))
 
+fun Layer.withTrackMatte(id: String): Layer {
+    require(id in setOf("alpha-matte", "alpha-inverted-matte", "luma-matte", "luma-inverted-matte"))
+    return copy(node = node.with("blending", id).with("clippingMask", "true"))
+}
+
 object StyleColors {
     const val White = 0xFFFFFFFF.toInt()
     const val Black = 0xFF000000.toInt()

@@ -1574,6 +1574,7 @@
     <string name="blend_cat_difference">تفاوت</string>
     <string name="blend_cat_color">رنگ</string>
     <string name="blend_cat_mask">ماسک</string>
+    <string name="blend_cat_track_matte">ترک مت</string>
     <string name="blend_normal">عادی</string>
     <string name="blend_multiply">ضرب</string>
     <string name="blend_darken">تیره‌کردن</string>
@@ -1602,6 +1603,10 @@
     <string name="blend_luminance">روشنایی</string>
     <string name="blend_mask">ماسک</string>
     <string name="blend_exclude">استثنا</string>
+    <string name="blend_alpha_matte">آلفا مت</string>
+    <string name="blend_alpha_inverted_matte">آلفا مت معکوس</string>
+    <string name="blend_luma_matte">لوما مت</string>
+    <string name="blend_luma_inverted_matte">لوما مت معکوس</string>
     <string name="camerapanel_view_angle">زاویه دید</string>
     <string name="camerapanel_zoom">بزرگ‌نمایی</string>
     <string name="camerapanel_focus_distance">فاصله فوکوس</string>
