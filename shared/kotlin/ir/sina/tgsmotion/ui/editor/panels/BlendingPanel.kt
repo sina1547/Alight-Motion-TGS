@@ -59,7 +59,6 @@ import ir.sina.tgsmotion.model.Layer
 import ir.sina.tgsmotion.model.PropRef
 import ir.sina.tgsmotion.model.blend
 import ir.sina.tgsmotion.model.withBlend
-import ir.sina.tgsmotion.model.withTrackMatte
 import ir.sina.tgsmotion.ui.editor.PanelIcons
 import ir.sina.tgsmotion.ui.theme.Am
 import ir.sina.tgsmotion.ui.theme.Motion
@@ -73,16 +72,14 @@ private val Categories: List<Pair<Int, List<Mode>>> = listOf(
     R.string.blend_cat_contrast to listOf(Mode("overlay", R.string.blend_overlay), Mode("soft-light", R.string.blend_soft_light), Mode("hard-light", R.string.blend_hard_light), Mode("soft-overlay", R.string.blend_soft_overlay), Mode("vivid-light", R.string.blend_vivid_light), Mode("linear-light", R.string.blend_linear_light), Mode("pin-light", R.string.blend_pin_light)),
     R.string.blend_cat_difference to listOf(Mode("diff", R.string.blend_difference), Mode("exclusion", R.string.blend_exclusion), Mode("subtract", R.string.blend_subtract), Mode("divide", R.string.blend_divide)),
     R.string.blend_cat_color to listOf(Mode("hue", R.string.blend_hue), Mode("saturation", R.string.blend_saturation), Mode("color", R.string.blend_color), Mode("luminance", R.string.blend_luminance)),
-    R.string.blend_cat_mask to listOf(Mode("mask", R.string.blend_mask), Mode("exclude", R.string.blend_exclude)),
+    R.string.blend_cat_mask to listOf(Mode("exclude", R.string.blend_exclude)),
     R.string.blend_cat_track_matte to listOf(
-        Mode("alpha-matte", R.string.blend_alpha_matte),
-        Mode("alpha-inverted-matte", R.string.blend_alpha_inverted_matte),
-        Mode("luma-matte", R.string.blend_luma_matte),
-        Mode("luma-inverted-matte", R.string.blend_luma_inverted_matte),
+        Mode("mask", R.string.blend_alpha_matte),
+        Mode("inverted mask", R.string.blend_alpha_inverted_matte),
+        Mode("luma mask", R.string.blend_luma_matte),
+        Mode("inverted luma mask", R.string.blend_luma_inverted_matte),
     ),
 )
-
-private val TRACK_MATTE_MODES = setOf("alpha-matte", "alpha-inverted-matte", "luma-matte", "luma-inverted-matte")
 
 private val RowFill get() = Am.Button
 private val ValueFill get() = Am.Well
@@ -143,7 +140,7 @@ internal fun BlendingPanel(state: EditorState, layer: Layer, modifier: Modifier 
                             modes.forEach { mode ->
                                 val selected = mode.id == blend
                                 Row(
-                                    Modifier.fillMaxWidth().height(104.px).clip(PanelShape).background(Am.Field).clickable { state.editSelected { layer -> if (mode.id in TRACK_MATTE_MODES) layer.withTrackMatte(mode.id) else layer.withBlend(mode.id) } },
+                                    Modifier.fillMaxWidth().height(104.px).clip(PanelShape).background(Am.Field).clickable { state.editSelected { it.withBlend(mode.id) } },
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(stringResource(mode.name), Modifier.padding(start = 101.px).weight(1f), color = if (selected) Am.Accent else Am.OnDark, fontSize = 15.sp, maxLines = 1, softWrap = false)
