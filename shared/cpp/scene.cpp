@@ -628,6 +628,9 @@ bool ParseLayer(const XmlNode& node, int fps, Layer* out) {
         ParseOutline(*path, &l);
         const char* d = path->attr("d");
         l.outlineEdited = !l.outlineShape.empty() && (!d || StrAttr(*n, "outlineMark") != OutlineMark(d));
+        for (const auto& other : n->children) {
+            if (other->name == "path" && other.get() != path) ParseOutline(*other, &l);
+        }
     }
     if (l.kind == "drawing") ParseStrokes(*n, &l);
     ParsePaint(*n, &l);
