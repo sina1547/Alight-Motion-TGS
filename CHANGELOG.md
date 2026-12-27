@@ -1,3 +1,8 @@
+## [5.5.56] - 2026-12-27
+
+### Fixed
+- Radial gradients in delayed nested scenes, shapes with several paths, trim path order and empty parent layers from TGS files.
+
 ## [5.5.55] - 2026-12-26
 
 ### Fixed

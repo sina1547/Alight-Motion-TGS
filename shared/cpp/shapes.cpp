@@ -978,7 +978,7 @@ SkPath TrimPathGeometry(const SkPath& path, const Layer& layer, float t) {
     }
 
     SkPathBuilder result(path.getFillType());
-    if (layer.trimPath.mode == 2) {
+    if (layer.trimPath.mode != 2) {
         SkPathMeasure measure(path, false);
         do {
             const float length = measure.getLength();

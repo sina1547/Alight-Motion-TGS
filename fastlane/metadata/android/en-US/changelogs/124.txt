@@ -1,0 +1,1 @@
+Fixes TGS radial gradients, missing paths, trim order and empty parent layers.
