@@ -125,7 +125,12 @@ fun Layer.withStrokeAttr(key: String, value: String): Layer =
 
 val Layer.blend: String get() = node["blending"] ?: "normal"
 
-fun Layer.withBlend(id: String): Layer = copy(node = node.with("blending", id.takeUnless { it == "normal" }))
+fun Layer.withBlend(id: String): Layer {
+    val updated = node.with("blending", id.takeUnless { it == "normal" })
+    return copy(node = if (blend in TRACK_MATTE_MODES) updated.with("clippingMask", null) else updated)
+}
+
+private val TRACK_MATTE_MODES = setOf("alpha-matte", "alpha-inverted-matte", "luma-matte", "luma-inverted-matte")
 
 fun Layer.withTrackMatte(id: String): Layer {
     require(id in setOf("alpha-matte", "alpha-inverted-matte", "luma-matte", "luma-inverted-matte"))

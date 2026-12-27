@@ -59,6 +59,7 @@ import ir.sina.tgsmotion.model.Layer
 import ir.sina.tgsmotion.model.PropRef
 import ir.sina.tgsmotion.model.blend
 import ir.sina.tgsmotion.model.withBlend
+import ir.sina.tgsmotion.model.withTrackMatte
 import ir.sina.tgsmotion.ui.editor.PanelIcons
 import ir.sina.tgsmotion.ui.theme.Am
 import ir.sina.tgsmotion.ui.theme.Motion
