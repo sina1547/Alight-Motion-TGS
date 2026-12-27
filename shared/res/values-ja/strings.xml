@@ -3240,4 +3240,9 @@
     <string name="export_kind_tgs">Telegram TGS</string>
     <string name="export_tgs_invalid">TGSの書き出しに失敗しました: %1$s</string>
     <string name="home_import_tgs">Telegram TGSを読み込む</string>
+    <string name="blend_cat_track_matte">トラックマット</string>
+    <string name="blend_alpha_matte">アルファマット</string>
+    <string name="blend_alpha_inverted_matte">反転アルファマット</string>
+    <string name="blend_luma_matte">ルーママット</string>
+    <string name="blend_luma_inverted_matte">反転ルーママット</string>
 </resources>
