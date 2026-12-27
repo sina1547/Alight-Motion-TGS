@@ -164,6 +164,24 @@ sk_sp<SkBlender> ShaderBlender(const std::string& id) {
     cache[id] = blender;
     return blender;
 }
+sk_sp<SkBlender> LumaMatteBlender(bool inverted) {
+    thread_local std::map<bool, sk_sp<SkBlender>> cache;
+    if (auto hit = cache.find(inverted); hit != cache.end()) return hit->second;
+    const char* coverage = inverted ? "1.0 - matte" : "matte";
+    const std::string sksl = std::string(R"(
+half4 main(half4 src, half4 dst) {
+    float a = float(src.a);
+    float3 rgb = a > 0.0 ? float3(src.rgb) / a : float3(0.0);
+    float matte = clamp(dot(rgb, float3(0.2126, 0.7152, 0.0722)) * a, 0.0, 1.0);
+    float coverage = )") + coverage + R"(;
+    return half4(half3(dst.rgb * coverage), half(dst.a * coverage));
+})";
+    auto result = SkRuntimeEffect::MakeForBlender(SkString(sksl.c_str()));
+    sk_sp<SkBlender> blender = result.effect ? result.effect->makeBlender(nullptr) : nullptr;
+    if (!result.effect) __android_log_print(ANDROID_LOG_ERROR, "AMStyles", "luma matte: %s", result.errorText.c_str());
+    cache[inverted] = blender;
+    return blender;
+}
 
 static const std::string& CanonicalBlend(const std::string& id) {
     static const std::map<std::string, std::string> aliases = {{"difference", "diff"}, {"add", "linear-dodge"}, {"luminosity", "luminance"}};
@@ -178,14 +196,7 @@ void SetBlend(SkPaint* paint, const std::string& name, float again = -1) {
     else if (id == "mask") paint->setBlendMode(SkBlendMode::kDstIn);
     else if (id == "exclude" || id == "inverted mask") paint->setBlendMode(SkBlendMode::kDstOut);
     else if (id == "luma mask" || id == "inverted luma mask") {
-        static const float lumaMatrix[20] = {
-            0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0,
-            0, 0, 0, 0, 0,
-            0.2126f, 0.7152f, 0.0722f, 0, 0,
-        };
-        paint->setColorFilter(SkColorFilters::Matrix(lumaMatrix));
-        paint->setBlendMode(id == "luma mask" ? SkBlendMode::kDstIn : SkBlendMode::kDstOut);
+        if (auto blender = LumaMatteBlender(id == "inverted luma mask")) paint->setBlender(blender);
     }
     else if (id == "clipping-mask") paint->setBlendMode(SkBlendMode::kSrcATop);
     else if (sk_sp<SkRuntimeEffect> premul = again >= 0 ? ShaderBlend(id, true) : nullptr) paint->setBlender(premul->makeBlender(SkData::MakeWithCopy(&again, sizeof again)));
