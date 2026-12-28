@@ -1,3 +1,8 @@
+## [5.5.58] - 2026-12-28
+
+### Fixed
+- Fits Telegram TGS artwork to the full 512×512 canvas without an artificial 8 px inset, preserving more of the original composition.
+
 ## [5.5.57] - 2026-12-27
 
 ### Added
