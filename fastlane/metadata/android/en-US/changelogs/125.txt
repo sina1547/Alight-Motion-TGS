@@ -1,1 +1,1 @@
-Preserves the full 512×512 TGS canvas during export fitting instead of shrinking artwork by an unnecessary safety inset.
+Adds Alpha Inverted, Luma and Luma Inverted Track Matte modes while keeping the existing Alpha Matte and Exclude modes.
