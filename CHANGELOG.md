@@ -1,3 +1,8 @@
+## [5.5.60] - 2026-12-29
+
+### Fixed
+- TGS layer-level Trim Paths, group anchors, children of nested layers and unsupported-feature errors with layer and frame.
+
 ## [5.5.59] - 2026-12-28
 
 ### Changed
