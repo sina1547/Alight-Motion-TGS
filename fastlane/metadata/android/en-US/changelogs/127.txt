@@ -1,0 +1,1 @@
+Better TGS export: original size, smaller files and Drawing Progress as Trim Paths.

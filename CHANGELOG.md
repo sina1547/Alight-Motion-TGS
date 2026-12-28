@@ -1,3 +1,8 @@
+## [5.5.59] - 2026-12-28
+
+### Changed
+- TGS export writes gradient strokes as solid strokes, compacts large files, keeps the original size of overflowing art and turns Drawing Progress into Trim Paths.
+
 ## [5.5.58] - 2026-12-28
 
 ### Fixed
