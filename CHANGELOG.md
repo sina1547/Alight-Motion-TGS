@@ -1,3 +1,8 @@
+## [5.5.62] - 2026-12-29
+
+### Fixed
+- Repeated TGS exports keep the .tgs extension at the end of the file name.
+
 ## [5.5.61] - 2026-12-29
 
 ### Fixed

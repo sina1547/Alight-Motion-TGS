@@ -130,7 +130,7 @@ class Exporter(context: Context, private val engine: EngineThread, private val s
                         } catch (error: IllegalArgumentException) {
                             throw ExportError(txt(R.string.export_tgs_invalid, error.message ?: "Unsupported project content."), error)
                         }
-                        save(saved, null, "$name.tgs", "application/x-tgsticker", targetFor(kind)) { it.write(bytes) }
+                        save(saved, null, "$name.tgs", "application/octet-stream", targetFor(kind)) { it.write(bytes) }
                         ExportResult(saved, "application/x-tgsticker", store.location("Documents/$AppFolder"))
                     }
                     ExportKind.Package -> {

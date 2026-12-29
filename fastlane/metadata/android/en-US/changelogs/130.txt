@@ -1,0 +1,1 @@
+Repeated TGS exports keep the .tgs extension.
