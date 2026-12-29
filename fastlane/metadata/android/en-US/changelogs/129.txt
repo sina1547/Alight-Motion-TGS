@@ -1,0 +1,1 @@
+TGS export writes composition sizes and whole frame numbers.

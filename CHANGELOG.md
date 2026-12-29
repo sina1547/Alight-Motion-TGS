@@ -1,3 +1,8 @@
+## [5.5.61] - 2026-12-29
+
+### Fixed
+- TGS export writes composition sizes and whole frame numbers and drops the private matte key.
+
 ## [5.5.60] - 2026-12-29
 
 ### Fixed
