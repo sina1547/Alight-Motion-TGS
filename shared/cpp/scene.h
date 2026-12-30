@@ -205,6 +205,7 @@ struct Layer {
     std::string blending;
     bool premulBlend = false;
     bool clippingMask = false;
+    bool trackMatte = false;
     int64_t parent = 0;
     bool lottieParentTransform = false;
     int64_t pathLayer = 0;

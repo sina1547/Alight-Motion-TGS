@@ -1,0 +1,1 @@
+TGS track mattes no longer hide the layers below them.

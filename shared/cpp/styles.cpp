@@ -2236,6 +2236,7 @@ void ParseStyle(const XmlNode& n, Layer* l) {
     l->blending = AttrOf(n, "blending");
     l->premulBlend = AttrOf(n, "blendSource") == "premul";
     l->clippingMask = AttrOf(n, "clippingMask") == "true";
+    l->trackMatte = AttrOf(n, "trackMatte") == "true";
     l->parent = strtoll(AttrOf(n, "parent").c_str(), nullptr, 10);
     l->pathLayer = strtoll(AttrOf(n, "pathLayer").c_str(), nullptr, 10);
     for (const auto& c : n.children) {
@@ -2680,6 +2681,15 @@ void DrawList(SkCanvas* canvas, const std::vector<Layer>& listed, int width, int
     for (size_t i = 0; i < layers.size();) {
         if (!mixing || layers[i].sight.run == 0) {
             const size_t end = after(i);
+            if (end < layers.size() && layers[end].trackMatte) {
+                const size_t last = after(end);
+                canvas->saveLayer(nullptr, nullptr);
+                drawStack(i, end);
+                drawStack(end, last);
+                canvas->restore();
+                i = last;
+                continue;
+            }
             drawStack(i, end);
             i = end;
             continue;

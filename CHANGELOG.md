@@ -1,3 +1,8 @@
+## [5.5.63] - 2026-12-30
+
+### Fixed
+- TGS track mattes only cut their own layer instead of hiding everything below.
+
 ## [5.5.62] - 2026-12-29
 
 ### Fixed
