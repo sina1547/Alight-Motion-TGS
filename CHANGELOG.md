@@ -1,3 +1,8 @@
+## [5.5.64] - 2026-12-30
+
+### Fixed
+- TGS layers without a position no longer move to the canvas centre.
+
 ## [5.5.63] - 2026-12-30
 
 ### Fixed

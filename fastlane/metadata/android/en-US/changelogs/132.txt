@@ -1,0 +1,1 @@
+TGS layers without a position stay in place.
