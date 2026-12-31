@@ -1,3 +1,8 @@
+## [5.5.65] - 2026-12-30
+
+### Fixed
+- TGS nested layers are no longer clipped and separate X and Y positions are kept.
+
 ## [5.5.64] - 2026-12-30
 
 ### Fixed

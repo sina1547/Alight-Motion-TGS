@@ -1,0 +1,1 @@
+TGS layers are no longer clipped and separate positions are kept.
