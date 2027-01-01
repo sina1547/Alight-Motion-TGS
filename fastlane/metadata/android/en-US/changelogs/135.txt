@@ -1,0 +1,1 @@
+SVG files are recognized by their file name and imported as shapes.

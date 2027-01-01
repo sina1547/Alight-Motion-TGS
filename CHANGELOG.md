@@ -1,3 +1,8 @@
+## [5.5.67] - 2027-01-01
+
+### Fixed
+- SVG files picked without an extension in their address are imported as shapes.
+
 ## [5.5.66] - 2026-12-31
 
 ### Fixed

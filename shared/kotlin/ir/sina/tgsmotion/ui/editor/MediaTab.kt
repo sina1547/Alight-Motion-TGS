@@ -188,7 +188,11 @@ internal suspend fun EditorState.addToolResult(context: Context, uri: Uri) {
 
 internal suspend fun EditorState.addPicked(context: Context, uri: Uri, video: Boolean? = null, svg: Boolean = false, alwaysCopy: Boolean = false, mime: String? = null) {
     val type = mime ?: runCatching { context.contentResolver.getType(uri) }.getOrNull().orEmpty()
-    val name = uri.lastPathSegment.orEmpty()
+    val name = runCatching {
+        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment.orEmpty()
     when {
         svg || type == "image/svg+xml" || name.endsWith(".svg", ignoreCase = true) -> importSvgFile(context, uri)
         video == null && (type.startsWith("audio/") || type == "application/ogg" || type == "application/x-flac") -> {
