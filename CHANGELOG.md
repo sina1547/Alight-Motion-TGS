@@ -1,3 +1,8 @@
+## [5.5.66] - 2026-12-31
+
+### Fixed
+- TGS export flattens plain nested scenes, keeps parent animation and compacts large files earlier.
+
 ## [5.5.65] - 2026-12-30
 
 ### Fixed
